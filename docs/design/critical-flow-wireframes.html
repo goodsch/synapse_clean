@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude-flow Critical Flow Wireframes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .flow-section {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .flow-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #0f172a;
+        }
+
+        .flow-subtitle {
+            font-size: 1.1rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .step-flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 3rem;
+            padding: 1.5rem;
+            background: #f1f5f9;
+            border-radius: 12px;
+            align-items: center;
+        }
+
+        .step {
+            background: #3b82f6;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .step-arrow {
+            color: #64748b;
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .wireframe-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .wireframe {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            min-height: 500px;
+            position: relative;
+        }
+
+        .wireframe-header {
+            background: #f8fafc;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .wireframe-content {
+            padding: 1.5rem;
+            height: calc(100% - 60px);
+            position: relative;
+        }
+
+        /* NeuroGarden Specific Styles */
+        .reading-layout {
+            display: grid;
+            grid-template-columns: 60px 1fr 280px;
+            gap: 1rem;
+            height: 100%;
+        }
+
+        .margin-column {
+            background: #f1f5f9;
+            border-radius: 6px;
+            position: relative;
+        }
+
+        .reading-column {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .context-panel {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .mock-text {
+            font-family: 'Source Serif Pro', serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #1e293b;
+            margin-bottom: 1rem;
+        }
+
+        .concept-link {
+            color: #3b82f6;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .highlight-text {
+            background: #fef3c7;
+            padding: 0.1rem 0.3rem;
+            border-radius: 3px;
+            border-left: 2px solid #f59e0b;
+            cursor: pointer;
+        }
+
+        .entity-card {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            width: 300px;
+            z-index: 100;
+        }
+
+        .entity-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.5rem;
+        }
+
+        .entity-description {
+            font-size: 0.9rem;
+            color: #64748b;
+            margin-bottom: 1rem;
+        }
+
+        .entity-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+        }
+
+        .action-btn.secondary {
+            background: #e2e8f0;
+            color: #475569;
+        }
+
+        .command-palette {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            width: 500px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            z-index: 200;
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 1rem 1.5rem;
+            border: none;
+            font-size: 1rem;
+            outline: none;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .command-results {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .command-item {
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            transition: background 0.1s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .command-item:hover {
+            background: #f1f5f9;
+        }
+
+        .command-item.selected {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .command-icon {
+            width: 20px;
+            height: 20px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        .selected .command-icon {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Cortex Specific Styles */
+        .cortex-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            gap: 1rem;
+            height: 100%;
+        }
+
+        .cortex-sidebar {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .cortex-main {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .pipeline-stage {
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        .pipeline-stage.active {
+            background: #dbeafe;
+            border-color: #3b82f6;
+        }
+
+        .pipeline-stage.complete {
+            background: #dcfce7;
+            border-color: #16a34a;
+        }
+
+        .stage-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .stage-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .stage-status {
+            background: #e2e8f0;
+            color: #475569;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .stage-status.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .stage-status.complete {
+            background: #16a34a;
+            color: white;
+        }
+
+        .source-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .source-title {
+            font-weight: 500;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+
+        .source-status {
+            color: #64748b;
+            font-size: 0.7rem;
+        }
+
+        .diff-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            height: 300px;
+        }
+
+        .diff-panel {
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .diff-header {
+            background: #f1f5f9;
+            padding: 0.5rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #475569;
+        }
+
+        .diff-content {
+            padding: 0.75rem;
+            font-family: 'Monaco', monospace;
+            font-size: 0.7rem;
+            color: #1e293b;
+            background: white;
+            height: calc(100% - 40px);
+            overflow-y: auto;
+        }
+
+        .entity-editor {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.25rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .form-textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .relationship-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: #f8fafc;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .note-block {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .note-quote {
+            font-style: italic;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+            padding-left: 0.75rem;
+            border-left: 2px solid #3b82f6;
+        }
+
+        .note-content {
+            font-size: 0.9rem;
+            color: #1e293b;
+        }
+
+        .step-indicator {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: #3b82f6;
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        @media (max-width: 1200px) {
+            .wireframe-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .reading-layout, .cortex-layout {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .diff-view {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- NeuroGarden Flow -->
+        <div class="flow-section">
+            <h1 class="flow-title">NeuroGarden Critical Flow</h1>
+            <p class="flow-subtitle">Reading-first workflow: read → select → open entity card → add to notes → view connections → command palette action</p>
+            
+            <div class="step-flow">
+                <div class="step">1. Read Content</div>
+                <div class="step-arrow">→</div>
+                <div class="step">2. Select Text</div>
+                <div class="step-arrow">→</div>
+                <div class="step">3. Open Entity Card</div>
+                <div class="step-arrow">→</div>
+                <div class="step">4. Add to Notes</div>
+                <div class="step-arrow">→</div>
+                <div class="step">5. View Connections</div>
+                <div class="step-arrow">→</div>
+                <div class="step">6. Command Action</div>
+            </div>
+
+            <div class="wireframe-grid">
+                <!-- Step 1: Reading Content -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 1: Reading Content (Three-Zone Layout)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 1</div>
+                        <div class="reading-layout">
+                            <div class="margin-column">
+                                <div style="position: absolute; top: 20px; left: 10px; width: 4px; height: 15px; background: #f59e0b; border-radius: 2px;"></div>
+                                <div style="position: absolute; top: 60px; left: 10px; width: 4px; height: 10px; background: #3b82f6; border-radius: 2px;"></div>
+                            </div>
+                            <div class="reading-column">
+                                <div class="mock-text">
+                                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span class="concept-link">Lean Startups</span> is <span class="highlight-text">validated learning</span>—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                                </div>
+                                <div class="mock-text">
+                                    Validated learning is the process of demonstrating empirically that a team has discovered valuable truths about a startup's present and future business prospects. It is more concrete, more accurate, and faster than <span class="concept-link">market forecasting</span> or classical business planning.
+                                </div>
+                            </div>
+                            <div class="context-panel">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Context Panel</div>
+                                <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem;">TOPICS</div>
+                                <div style="background: #dbeafe; color: #1e40af; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.7rem; display: inline-block; margin-right: 0.5rem;">Startup Methodology</div>
+                                <div style="background: #dcfce7; color: #166534; padding: 0.25rem 0.5rem; border-radius: 12px; font-size: 0.7rem; display: inline-block;">Learning</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Text Selection -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 2: Text Selection (Readwise Reader Pattern)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 2</div>
+                        <div class="reading-layout">
+                            <div class="margin-column"></div>
+                            <div class="reading-column">
+                                <div class="mock-text">
+                                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span class="concept-link">Lean Startups</span> is <span style="background: #3b82f6; color: white; padding: 0.1rem 0.3rem; border-radius: 3px;">validated learning</span>—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                                </div>
+                                <!-- Selection Tooltip -->
+                                <div style="position: absolute; top: 80px; right: 50px; background: #1e293b; color: white; padding: 0.5rem; border-radius: 6px; font-size: 0.8rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <button style="background: #3b82f6; color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem;">Highlight</button>
+                                        <button style="background: #16a34a; color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem;">Note</button>
+                                        <button style="background: #f59e0b; color: white; border: none; padding: 0.3rem 0.6rem; border-radius: 4px; font-size: 0.7rem;">Define</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="context-panel">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Selection Actions</div>
+                                <div style="font-size: 0.8rem; color: #64748b;">Selected: "validated learning"</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Entity Card -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 3: Entity Card (Kindle X-Ray + Logseq Pattern)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 3</div>
+                        <div class="reading-layout">
+                            <div class="margin-column"></div>
+                            <div class="reading-column">
+                                <div class="mock-text">
+                                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span class="concept-link" style="background: #dbeafe;">Lean Startups
+                                        <div class="entity-card">
+                                            <div class="entity-title">Validated Learning</div>
+                                            <div class="entity-description">The process of demonstrating empirically that a team has discovered valuable truths about future business prospects.</div>
+                                            <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 1rem;">
+                                                <strong>Connections:</strong> Build-Measure-Learn Loop, Customer Development, MVP
+                                            </div>
+                                            <div class="entity-actions">
+                                                <button class="action-btn">Add to Notes</button>
+                                                <button class="action-btn secondary">View Graph</button>
+                                                <button class="action-btn secondary">Sources</button>
+                                            </div>
+                                        </div>
+                                    </span> is validated learning—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                                </div>
+                            </div>
+                            <div class="context-panel">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Entity Details</div>
+                                <div style="font-size: 0.8rem; color: #64748b; margin-bottom: 0.5rem;">BACKLINKS (3)</div>
+                                <div style="font-size: 0.8rem; margin-bottom: 0.5rem;">• Build-Measure-Learn</div>
+                                <div style="font-size: 0.8rem; margin-bottom: 0.5rem;">• Customer Development</div>
+                                <div style="font-size: 0.8rem;">• Minimum Viable Product</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Add to Notes -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 4: Add to Notes (Logseq Block Pattern)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 4</div>
+                        <div class="reading-layout">
+                            <div class="margin-column"></div>
+                            <div class="reading-column">
+                                <div class="mock-text">
+                                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span class="concept-link">Lean Startups</span> is <span class="highlight-text">validated learning</span>—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                                </div>
+                            </div>
+                            <div class="context-panel">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Notes</div>
+                                <div class="note-block">
+                                    <div class="note-quote">"validated learning—a rigorous method for demonstrating progress"</div>
+                                    <div class="note-content">Key insight: Progress in uncertainty requires empirical validation, not just execution.</div>
+                                    <div style="font-size: 0.7rem; color: #64748b; margin-top: 0.5rem;">
+                                        Source: The Lean Startup, Ch. 3 | Entity: [[Validated Learning]]
+                                    </div>
+                                </div>
+                                <div style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 6px; padding: 0.75rem;">
+                                    <textarea placeholder="Add your thoughts..." style="width: 100%; border: none; background: transparent; resize: none; outline: none; font-size: 0.9rem;"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: View Connections -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 5: View Connections (Graph Snippet)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 5</div>
+                        <div class="reading-layout">
+                            <div class="margin-column"></div>
+                            <div class="reading-column">
+                                <div class="mock-text">
+                                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span class="concept-link">Lean Startups</span> is <span class="highlight-text">validated learning</span>—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                                </div>
+                            </div>
+                            <div class="context-panel">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Knowledge Graph</div>
+                                <!-- Mini Graph Visualization -->
+                                <div style="background: white; border: 1px solid #e2e8f0; border-radius: 6px; padding: 1rem; height: 200px; position: relative;">
+                                    <!-- Central Node -->
+                                    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 60px; height: 60px; background: #3b82f6; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 0.7rem; font-weight: 600;">Validated Learning</div>
+                                    <!-- Connected Nodes -->
+                                    <div style="position: absolute; top: 20%; left: 30%; width: 40px; height: 40px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem;">MVP</div>
+                                    <div style="position: absolute; top: 70%; left: 70%; width: 40px; height: 40px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.6rem;">Lean</div>
+                                    <div style="position: absolute; top: 30%; left: 80%; width: 35px; height: 35px; background: #e2e8f0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.5rem;">Build</div>
+                                    <!-- Connection Lines -->
+                                    <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                        <line x1="50%" y1="50%" x2="35%" y2="25%" stroke="#cbd5e1" stroke-width="1"/>
+                                        <line x1="50%" y1="50%" x2="70%" y2="70%" stroke="#cbd5e1" stroke-width="1"/>
+                                        <line x1="50%" y1="50%" x2="80%" y2="35%" stroke="#cbd5e1" stroke-width="1"/>
+                                    </svg>
+                                </div>
+                                <button style="width: 100%; margin-top: 0.5rem; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 0.5rem; border-radius: 6px; font-size: 0.8rem; cursor: pointer;">Explore Full Graph</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 6: Command Palette -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 6: Command Palette (VS Code/Linear Pattern)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 6</div>
+                        <div class="reading-layout">
+                            <div class="margin-column"></div>
+                            <div class="reading-column">
+                                <div class="mock-text" style="opacity: 0.3;">
+                                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span class="concept-link">Lean Startups</span> is <span class="highlight-text">validated learning</span>—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                                </div>
+                                <!-- Command Palette Overlay -->
+                                <div class="command-palette">
+                                    <input type="text" class="command-input" placeholder="Search commands..." value="compare">
+                                    <div class="command-results">
+                                        <div class="command-item selected">
+                                            <div class="command-icon">⚖️</div>
+                                            <div>
+                                                <div style="font-weight: 500;">Compare in Parallel Read</div>
+                                                <div style="font-size: 0.8rem; opacity: 0.7;">Open side-by-side comparison</div>
+                                            </div>
+                                        </div>
+                                        <div class="command-item">
+                                            <div class="command-icon">🔗</div>
+                                            <div>
+                                                <div style="font-weight: 500;">Compare with...</div>
+                                                <div style="font-size: 0.8rem; opacity: 0.7;">Select source to compare</div>
+                                            </div>
+                                        </div>
+                                        <div class="command-item">
+                                            <div class="command-icon">📊</div>
+                                            <div>
+                                                <div style="font-weight: 500;">View Concept Timeline</div>
+                                                <div style="font-size: 0.8rem; opacity: 0.7;">See concept evolution</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="context-panel" style="opacity: 0.3;">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Context Panel</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Cortex Flow -->
+        <div class="flow-section">
+            <h1 class="flow-title">Cortex Critical Flow</h1>
+            <p class="flow-subtitle">Processing-first workflow: import → pipeline view → inspect overlay → fix entity → regenerate</p>
+            
+            <div class="step-flow">
+                <div class="step">1. Import Source</div>
+                <div class="step-arrow">→</div>
+                <div class="step">2. Pipeline View</div>
+                <div class="step-arrow">→</div>
+                <div class="step">3. Inspect Overlay</div>
+                <div class="step-arrow">→</div>
+                <div class="step">4. Fix Entity</div>
+                <div class="step-arrow">→</div>
+                <div class="step">5. Regenerate</div>
+            </div>
+
+            <div class="wireframe-grid">
+                <!-- Step 1: Import Source -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 1: Import Source (Multi-source Ingestion)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 1</div>
+                        <div style="padding: 2rem;">
+                            <div style="border: 2px dashed #cbd5e1; border-radius: 12px; padding: 3rem; text-align: center; background: #f8fafc;">
+                                <div style="font-size: 3rem; margin-bottom: 1rem;">📚</div>
+                                <div style="font-weight: 600; margin-bottom: 0.5rem;">Drop files or paste URLs</div>
+                                <div style="font-size: 0.9rem; color: #64748b; margin-bottom: 2rem;">EPUB, PDF, YouTube, Podcast, Article URLs</div>
+                                <div style="display: flex; gap: 1rem; justify-content: center;">
+                                    <button style="background: #3b82f6; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;">Browse Files</button>
+                                    <button style="background: white; color: #475569; border: 1px solid #e2e8f0; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer;">Paste URL</button>
+                                </div>
+                            </div>
+                            <div style="margin-top: 2rem;">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Recent Imports</div>
+                                <div class="source-card">
+                                    <div class="source-title">The Lean Startup.epub</div>
+                                    <div class="source-status">Processed • 2.3k concepts</div>
+                                </div>
+                                <div class="source-card">
+                                    <div class="source-title">Y Combinator Startup School</div>
+                                    <div class="source-status">Processing • 45% complete</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Pipeline View -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 2: Pipeline View (Linear-style Density)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 2</div>
+                        <div class="cortex-layout">
+                            <div class="cortex-sidebar">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Sources</div>
+                                <div class="source-card" style="border-left: 3px solid #3b82f6;">
+                                    <div class="source-title">The Lean Startup</div>
+                                    <div class="source-status">Processing</div>
+                                </div>
+                                <div class="source-card">
+                                    <div class="source-title">Business Model Gen</div>
+                                    <div class="source-status">Queued</div>
+                                </div>
+                            </div>
+                            <div class="cortex-main">
+                                <div style="font-weight: 600; margin-bottom: 1.5rem;">15-Layer Processing Pipeline</div>
+                                <!-- Pipeline Stages -->
+                                <div class="pipeline-stage complete">
+                                    <div class="stage-header">
+                                        <div class="stage-title">1. Ingest</div>
+                                        <div class="stage-status complete">✓</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Raw content extraction</div>
+                                </div>
+                                <div class="pipeline-stage complete">
+                                    <div class="stage-header">
+                                        <div class="stage-title">2. Parse</div>
+                                        <div class="stage-status complete">✓</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Structure recognition</div>
+                                </div>
+                                <div class="pipeline-stage active">
+                                    <div class="stage-header">
+                                        <div class="stage-title">3. Extract</div>
+                                        <div class="stage-status active">⚡</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Entity extraction in progress</div>
+                                    <div style="width: 100%; height: 4px; background: #f1f5f9; border-radius: 2px; margin-top: 0.5rem;">
+                                        <div style="width: 67%; height: 100%; background: #3b82f6; border-radius: 2px;"></div>
+                                    </div>
+                                </div>
+                                <div class="pipeline-stage">
+                                    <div class="stage-header">
+                                        <div class="stage-title">4. Chunk</div>
+                                        <div class="stage-status">⏳</div>
+                                    </div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Semantic segmentation</div>
+                                </div>
+                            </div>
+                            <div class="cortex-sidebar">
+                                <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Live Metrics</div>
+                                <div style="background: white; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #3b82f6;">1,247</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Entities Found</div>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #16a34a;">892</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Relationships</div>
+                                </div>
+                                <div style="background: white; padding: 1rem; border-radius: 6px;">
+                                    <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">94.2%</div>
+                                    <div style="font-size: 0.8rem; color: #64748b;">Accuracy</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Inspect Overlay -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 3: Inspect Overlay (Two-Panel Diff)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 3</div>
+                        <div style="padding: 1rem;">
+                            <div style="display: flex; justify-content: between; align-items: center; margin-bottom: 1rem;">
+                                <div style="font-weight: 600;">Source Inspector</div>
+                                <div style="font-size: 0.8rem; color: #64748b;">The Lean Startup - Chapter 3</div>
+                            </div>
+                            <div class="diff-view">
+                                <div class="diff-panel">
+                                    <div class="diff-header">Clean Text</div>
+                                    <div class="diff-content">
+Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for Lean Startups is validated learning—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+
+Validated learning is the process of demonstrating empirically that a team has discovered valuable truths about a startup's present and future business prospects.
+                                    </div>
+                                </div>
+                                <div class="diff-panel">
+                                    <div class="diff-header">Overlay JSON</div>
+                                    <div class="diff-content">
+{
+  "entities": [
+    {
+      "text": "Lean Startups",
+      "type": "methodology",
+      "confidence": 0.94,
+      "position": [68, 80]
+    },
+    {
+      "text": "validated learning",
+      "type": "concept",
+      "confidence": 0.97,
+      "position": [84, 102],
+      "definition": "Process of empirical validation..."
+    }
+  ],
+  "relationships": [
+    {
+      "source": "Lean Startups",
+      "target": "validated learning",
+      "type": "uses_method"
+    }
+  ]
+}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="margin-top: 1rem; display: flex; gap: 0.5rem;">
+                                <button style="background: #3b82f6; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem;">Approve All</button>
+                                <button style="background: #f59e0b; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem;">Flag Issues</button>
+                                <button style="background: #e2e8f0; color: #475569; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.8rem;">Edit Entity</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Fix Entity -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 4: Fix Entity (X-Ray Author Tool Pattern)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 4</div>
+                        <div class="entity-editor">
+                            <div style="font-weight: 600; margin-bottom: 1.5rem;">Entity Editor</div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Canonical Name</label>
+                                <input type="text" class="form-input" value="Validated Learning">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Aliases</label>
+                                <input type="text" class="form-input" value="empirical validation, learning validation" placeholder="Comma-separated aliases">
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Type</label>
+                                <select class="form-input">
+                                    <option>Concept</option>
+                                    <option>Methodology</option>
+                                    <option>Person</option>
+                                    <option>Organization</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Description</label>
+                                <textarea class="form-textarea" placeholder="Brief description of this entity">The process of demonstrating empirically that a team has discovered valuable truths about a startup's present and future business prospects.</textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Relationships</label>
+                                <div class="relationship-item">
+                                    <span>Build-Measure-Learn Loop</span>
+                                    <select style="font-size: 0.7rem; padding: 0.2rem;">
+                                        <option>part_of</option>
+                                        <option>enables</option>
+                                        <option>requires</option>
+                                    </select>
+                                </div>
+                                <div class="relationship-item">
+                                    <span>Customer Development</span>
+                                    <select style="font-size: 0.7rem; padding: 0.2rem;">
+                                        <option>related_to</option>
+                                        <option>enables</option>
+                                        <option>requires</option>
+                                    </select>
+                                </div>
+                                <button style="background: #f1f5f9; border: 1px solid #e2e8f0; padding: 0.4rem 0.8rem; border-radius: 4px; font-size: 0.8rem; width: 100%; margin-top: 0.5rem;">+ Add Relationship</button>
+                            </div>
+                            
+                            <div style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+                                <button style="background: #16a34a; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.9rem;">Save Changes</button>
+                                <button style="background: #e2e8f0; color: #475569; border: none; padding: 0.5rem 1rem; border-radius: 6px; font-size: 0.9rem;">Cancel</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Regenerate -->
+                <div class="wireframe">
+                    <div class="wireframe-header">Step 5: Regenerate (Propagate Changes)</div>
+                    <div class="wireframe-content">
+                        <div class="step-indicator">Step 5</div>
+                        <div style="padding: 2rem;">
+                            <div style="background: #f0f9ff; border: 1px solid #0ea5e9; border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem;">
+                                <div style="font-weight: 600; margin-bottom: 0.5rem; color: #0369a1;">Regenerating Overlays</div>
+                                <div style="font-size: 0.9rem; color: #0369a1; margin-bottom: 1rem;">Updating all content that references "Validated Learning"</div>
+                                <div style="width: 100%; height: 8px; background: #e0f2fe; border-radius: 4px;">
+                                    <div style="width: 78%; height: 100%; background: #0ea5e9; border-radius: 4px; transition: width 0.3s ease;"></div>
+                                </div>
+                                <div style="font-size: 0.8rem; color: #0369a1; margin-top: 0.5rem;">78% complete • 12 of 15 sources updated</div>
+                            </div>
+                            
+                            <div style="font-weight: 600; margin-bottom: 1rem; font-size: 0.9rem;">Impact Summary</div>
+                            <div style="background: white; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem; margin-bottom: 1rem;">
+                                <div style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>3 sources</strong> with updated entity references</div>
+                                <div style="font-size: 0.9rem; margin-bottom: 0.5rem;"><strong>7 relationships</strong> modified or added</div>
+                                <div style="font-size: 0.9rem;"><strong>24 concept links</strong> updated in NeuroGarden</div>
+                            </div>
+                            
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button style="background: #16a34a; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 0.9rem;">Complete Regeneration</button>
+                                <button style="background: #e2e8f0; color: #475569; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-size: 0.9rem;">Preview Changes</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Patterns Summary -->
+        <div class="flow-section">
+            <h2 class="flow-title">Key Patterns Identified</h2>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #3b82f6; margin-bottom: 1rem;">NeuroGarden Patterns</h3>
+                    <ul style="list-style: none; font-size: 0.9rem; line-height: 1.6;">
+                        <li>• Three-zone layout (Hypothes.is + X-Ray)</li>
+                        <li>• Hover entity cards with actions</li>
+                        <li>• Block-based notes with properties</li>
+                        <li>• Graph snippets in context panel</li>
+                        <li>• Universal command palette (⌘K)</li>
+                    </ul>
+                </div>
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.5rem;">
+                    <h3 style="color: #16a34a; margin-bottom: 1rem;">Cortex Patterns</h3>
+                    <ul style="list-style: none; font-size: 0.9rem; line-height: 1.6;">
+                        <li>• Linear-style pipeline density</li>
+                        <li>• Two-panel diff inspection</li>
+                        <li>• Live metrics sidebar</li>
+                        <li>• Entity editor with relationships</li>
+                        <li>• Batch operations and regeneration</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

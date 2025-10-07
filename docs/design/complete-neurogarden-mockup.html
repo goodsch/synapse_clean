@@ -1,0 +1,1451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroGarden - The Lean Startup</title>
+    <style>
+        :root {
+            /* Editorial Reader Design Tokens */
+            --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-reading: 'Source Serif Pro', 'Georgia', serif;
+            --font-mono: 'SF Mono', 'Monaco', monospace;
+            
+            --color-paper: #fafaf9;
+            --color-paper-warm: #f9f8f6;
+            --color-ink: #1c1917;
+            --color-ink-light: #44403c;
+            --color-ink-lighter: #78716c;
+            --color-ink-lightest: #a8a29e;
+            
+            --color-accent: #2563eb;
+            --color-accent-light: #3b82f6;
+            --color-accent-lighter: #93c5fd;
+            --color-accent-lightest: #dbeafe;
+            
+            --color-highlight: #fef3c7;
+            --color-highlight-border: #f59e0b;
+            --color-success: #dcfce7;
+            --color-warning: #fef3c7;
+            --color-error: #fecaca;
+            
+            --space-1: 0.25rem;
+            --space-2: 0.5rem;
+            --space-3: 0.75rem;
+            --space-4: 1rem;
+            --space-6: 1.5rem;
+            --space-8: 2rem;
+            --space-12: 3rem;
+            
+            --radius: 0.25rem;
+            --radius-md: 0.375rem;
+            --radius-lg: 0.5rem;
+            --radius-xl: 0.75rem;
+            --radius-2xl: 1rem;
+            
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-ui);
+            background: var(--color-paper);
+            color: var(--color-ink);
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        /* Main Layout - Three Zone */
+        .app-container {
+            display: grid;
+            grid-template-columns: 80px 1fr 400px;
+            height: 100vh;
+            background: var(--color-paper);
+        }
+
+        /* Header Bar */
+        .header {
+            grid-column: 1 / -1;
+            background: var(--color-paper);
+            border-bottom: 1px solid #e7e5e4;
+            padding: var(--space-3) var(--space-6);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: var(--space-6);
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--color-accent);
+        }
+
+        .book-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .book-title {
+            font-family: var(--font-reading);
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--color-ink);
+        }
+
+        .book-chapter {
+            font-size: 0.9rem;
+            color: var(--color-ink-lighter);
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .control-btn {
+            background: transparent;
+            border: 1px solid #e7e5e4;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            color: var(--color-ink-lighter);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-ui);
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover {
+            background: var(--color-paper-warm);
+            border-color: var(--color-accent-lighter);
+            color: var(--color-ink);
+        }
+
+        .control-btn.primary {
+            background: var(--color-accent);
+            color: white;
+            border-color: var(--color-accent);
+        }
+
+        .control-btn.primary:hover {
+            background: var(--color-accent-light);
+        }
+
+        /* Left Margin Column */
+        .margin-column {
+            background: var(--color-paper-warm);
+            border-right: 1px solid #e7e5e4;
+            padding: var(--space-4) var(--space-2);
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .margin-note {
+            position: absolute;
+            width: 4px;
+            background: var(--color-highlight-border);
+            border-radius: 2px;
+            left: var(--space-3);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .margin-note:hover {
+            width: 6px;
+            background: var(--color-accent);
+        }
+
+        .margin-note.highlight {
+            background: var(--color-highlight-border);
+            height: 16px;
+        }
+
+        .margin-note.concept {
+            background: var(--color-accent);
+            height: 12px;
+        }
+
+        .margin-note.note {
+            background: #16a34a;
+            height: 20px;
+        }
+
+        /* Main Reading Column */
+        .reading-column {
+            background: var(--color-paper);
+            padding: var(--space-8) var(--space-12);
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .reading-content {
+            max-width: 65ch; /* Optimal reading line length */
+            margin: 0 auto;
+        }
+
+        .chapter-title {
+            font-family: var(--font-reading);
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--color-ink);
+            margin-bottom: var(--space-8);
+            line-height: 1.2;
+        }
+
+        .reading-text {
+            font-family: var(--font-reading);
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--color-ink);
+            margin-bottom: var(--space-6);
+        }
+
+        /* Concept Links */
+        .concept-link {
+            color: var(--color-accent);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--color-accent-lighter);
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0.1rem 0.2rem;
+            border-radius: var(--radius);
+        }
+
+        .concept-link:hover {
+            background: var(--color-accent-lightest);
+            border-bottom-style: solid;
+            border-bottom-color: var(--color-accent);
+        }
+
+        /* Entity Hover Card */
+        .entity-card {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: var(--color-paper);
+            border: 1px solid #e7e5e4;
+            border-radius: var(--radius-xl);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-xl);
+            width: 380px;
+            z-index: 200;
+            opacity: 0;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+
+        .concept-link:hover .entity-card {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .entity-header {
+            display: flex;
+            align-items: flex-start;
+            gap: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+
+        .entity-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--color-accent), var(--color-accent-light));
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .entity-info {
+            flex: 1;
+        }
+
+        .entity-title {
+            font-family: var(--font-reading);
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--color-ink);
+            margin-bottom: var(--space-1);
+        }
+
+        .entity-type {
+            font-size: 0.8rem;
+            color: var(--color-ink-lighter);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 500;
+        }
+
+        .entity-description {
+            color: var(--color-ink-light);
+            line-height: 1.6;
+            margin-bottom: var(--space-4);
+        }
+
+        .entity-connections {
+            margin-bottom: var(--space-4);
+        }
+
+        .connections-title {
+            font-size: 0.8rem;
+            color: var(--color-ink-lighter);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: var(--space-2);
+        }
+
+        .connection-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-2);
+        }
+
+        .connection-tag {
+            background: var(--color-accent-lightest);
+            color: var(--color-accent);
+            padding: var(--space-1) var(--space-3);
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .connection-tag:hover {
+            background: var(--color-accent);
+            color: white;
+        }
+
+        /* Mini Graph in Entity Card */
+        .mini-graph {
+            background: var(--color-paper-warm);
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+            position: relative;
+            height: 100px;
+            overflow: hidden;
+        }
+
+        .graph-node {
+            position: absolute;
+            background: var(--color-accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .graph-node:hover {
+            transform: scale(1.1);
+        }
+
+        .graph-node.center {
+            width: 32px;
+            height: 32px;
+            background: var(--color-accent-light);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .graph-node.connected {
+            width: 24px;
+            height: 24px;
+            background: var(--color-ink-lightest);
+        }
+
+        .entity-actions {
+            display: flex;
+            gap: var(--space-2);
+        }
+
+        .entity-action {
+            background: var(--color-paper-warm);
+            color: var(--color-ink-light);
+            border: 1px solid #e7e5e4;
+            padding: var(--space-2) var(--space-4);
+            border-radius: var(--radius-md);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: var(--font-ui);
+        }
+
+        .entity-action:hover {
+            background: var(--color-accent-lightest);
+            border-color: var(--color-accent-lighter);
+            color: var(--color-accent);
+        }
+
+        .entity-action.primary {
+            background: var(--color-accent);
+            color: white;
+            border-color: var(--color-accent);
+        }
+
+        .entity-action.primary:hover {
+            background: var(--color-accent-light);
+        }
+
+        /* Highlight */
+        .highlight {
+            background: var(--color-highlight);
+            padding: 0.1rem 0.3rem;
+            border-radius: var(--radius);
+            border-left: 2px solid var(--color-highlight-border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .highlight:hover {
+            background: #fed7aa;
+            border-left-color: #ea580c;
+        }
+
+        /* Right Context Panel */
+        .context-panel {
+            background: var(--color-paper-warm);
+            border-left: 1px solid #e7e5e4;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Context Tabs */
+        .context-tabs {
+            display: flex;
+            background: var(--color-paper);
+            border-bottom: 1px solid #e7e5e4;
+        }
+
+        .context-tab {
+            flex: 1;
+            padding: var(--space-4);
+            text-align: center;
+            cursor: pointer;
+            color: var(--color-ink-lighter);
+            transition: all 0.2s ease;
+            border-bottom: 2px solid transparent;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .context-tab:hover {
+            color: var(--color-ink);
+            background: var(--color-paper-warm);
+        }
+
+        .context-tab.active {
+            color: var(--color-accent);
+            border-bottom-color: var(--color-accent);
+            background: var(--color-paper-warm);
+        }
+
+        /* Context Content */
+        .context-content {
+            flex: 1;
+            padding: var(--space-6);
+        }
+
+        .context-section {
+            margin-bottom: var(--space-8);
+        }
+
+        .context-section-title {
+            font-size: 0.8rem;
+            color: var(--color-ink-lighter);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+            margin-bottom: var(--space-4);
+        }
+
+        /* Notes */
+        .note-block {
+            background: var(--color-paper);
+            border: 1px solid #e7e5e4;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .note-block:hover {
+            border-color: var(--color-accent-lighter);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .note-quote {
+            font-family: var(--font-reading);
+            font-style: italic;
+            color: var(--color-ink-lighter);
+            margin-bottom: var(--space-3);
+            padding-left: var(--space-4);
+            border-left: 3px solid var(--color-accent);
+            line-height: 1.6;
+        }
+
+        .note-content {
+            color: var(--color-ink);
+            line-height: 1.6;
+            margin-bottom: var(--space-2);
+        }
+
+        .note-meta {
+            font-size: 0.8rem;
+            color: var(--color-ink-lighter);
+        }
+
+        /* Knowledge Graph Section */
+        .graph-preview {
+            background: var(--color-paper);
+            border: 1px solid #e7e5e4;
+            border-radius: var(--radius-lg);
+            padding: var(--space-4);
+            margin-bottom: var(--space-4);
+        }
+
+        .graph-title {
+            font-weight: 600;
+            color: var(--color-ink);
+            margin-bottom: var(--space-4);
+        }
+
+        .graph-canvas {
+            height: 180px;
+            position: relative;
+            background: var(--color-paper-warm);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .graph-controls {
+            display: flex;
+            gap: var(--space-2);
+            margin-top: var(--space-3);
+        }
+
+        .graph-btn {
+            background: var(--color-paper-warm);
+            border: 1px solid #e7e5e4;
+            padding: var(--space-2) var(--space-3);
+            border-radius: var(--radius-md);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--color-ink-light);
+        }
+
+        .graph-btn:hover {
+            background: var(--color-accent-lightest);
+            border-color: var(--color-accent-lighter);
+            color: var(--color-accent);
+        }
+
+        /* Command Palette Overlay */
+        .command-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(28, 25, 23, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 15vh;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .command-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .command-palette {
+            background: var(--color-paper);
+            border: 1px solid #e7e5e4;
+            border-radius: var(--radius-2xl);
+            width: 600px;
+            max-width: 90vw;
+            box-shadow: var(--shadow-xl);
+            transform: translateY(-20px);
+            transition: transform 0.2s ease;
+            overflow: hidden;
+        }
+
+        .command-overlay.active .command-palette {
+            transform: translateY(0);
+        }
+
+        .command-input {
+            width: 100%;
+            padding: var(--space-6);
+            border: none;
+            font-size: 1.1rem;
+            font-family: var(--font-ui);
+            outline: none;
+            background: transparent;
+            color: var(--color-ink);
+            border-bottom: 1px solid #e7e5e4;
+        }
+
+        .command-input::placeholder {
+            color: var(--color-ink-lighter);
+        }
+
+        .command-results {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .command-item {
+            padding: var(--space-4) var(--space-6);
+            cursor: pointer;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+            border-left: 3px solid transparent;
+        }
+
+        .command-item:hover {
+            background: var(--color-paper-warm);
+        }
+
+        .command-item.selected {
+            background: var(--color-accent);
+            color: white;
+            border-left-color: var(--color-accent-light);
+        }
+
+        .command-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--color-paper-warm);
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .selected .command-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .command-details {
+            flex: 1;
+        }
+
+        .command-title {
+            font-weight: 600;
+            margin-bottom: var(--space-1);
+        }
+
+        .command-description {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .command-shortcut {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            background: rgba(0, 0, 0, 0.1);
+            padding: var(--space-1) var(--space-2);
+            border-radius: var(--radius);
+            font-family: var(--font-mono);
+        }
+
+        .selected .command-shortcut {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Status Bar */
+        .status-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-paper);
+            border-top: 1px solid #e7e5e4;
+            padding: var(--space-2) var(--space-6);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            color: var(--color-ink-lighter);
+            z-index: 50;
+        }
+
+        .status-left, .status-right {
+            display: flex;
+            align-items: center;
+            gap: var(--space-4);
+        }
+
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-1);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: #16a34a;
+            border-radius: 50%;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: 60px 1fr;
+            }
+            
+            .margin-column {
+                display: none;
+            }
+            
+            .context-panel {
+                position: fixed;
+                right: 0;
+                top: 60px;
+                bottom: 30px;
+                width: 350px;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+                z-index: 100;
+            }
+            
+            .context-panel.open {
+                transform: translateX(0);
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(37, 99, 235, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+        }
+
+        .note-block {
+            animation: fadeIn 0.3s ease;
+        }
+
+        .concept-link.active {
+            animation: pulse 2s infinite;
+        }
+
+        /* Print Styles */
+        @media print {
+            .margin-column, .context-panel, .header, .status-bar, .command-overlay {
+                display: none !important;
+            }
+            
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .reading-column {
+                padding: var(--space-4);
+            }
+            
+            .concept-link {
+                color: var(--color-ink) !important;
+                border-bottom: none !important;
+            }
+            
+            .highlight {
+                background: transparent !important;
+                border: 1px solid var(--color-ink) !important;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="header-left">
+            <div class="logo">NeuroGarden</div>
+            <div class="book-info">
+                <div class="book-title">The Lean Startup</div>
+                <div class="book-chapter">Chapter 3: Learn</div>
+            </div>
+        </div>
+        <div class="header-controls">
+            <button class="control-btn" onclick="togglePanel()">📊 Graph</button>
+            <button class="control-btn">🎨 Theme</button>
+            <button class="control-btn primary" onclick="openCommandPalette()">⌘K Commands</button>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div class="app-container">
+        <!-- Left Margin Column -->
+        <div class="margin-column">
+            <div class="margin-note highlight" style="top: 120px;"></div>
+            <div class="margin-note concept" style="top: 180px;"></div>
+            <div class="margin-note note" style="top: 320px;"></div>
+            <div class="margin-note concept" style="top: 420px;"></div>
+            <div class="margin-note highlight" style="top: 520px;"></div>
+            <div class="margin-note concept" style="top: 680px;"></div>
+        </div>
+
+        <!-- Main Reading Column -->
+        <div class="reading-column">
+            <div class="reading-content">
+                <h1 class="chapter-title">Learn</h1>
+                
+                <p class="reading-text">
+                    Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for 
+                    <span class="concept-link">Lean Startups
+                        <div class="entity-card">
+                            <div class="entity-header">
+                                <div class="entity-icon">LS</div>
+                                <div class="entity-info">
+                                    <div class="entity-title">Lean Startup</div>
+                                    <div class="entity-type">Methodology</div>
+                                </div>
+                            </div>
+                            <div class="entity-description">
+                                A methodology for developing businesses and products through validated learning and iterative design cycles to minimize waste and maximize learning.
+                            </div>
+                            <div class="entity-connections">
+                                <div class="connections-title">Connected Concepts</div>
+                                <div class="connection-tags">
+                                    <div class="connection-tag">Validated Learning</div>
+                                    <div class="connection-tag">Build-Measure-Learn</div>
+                                    <div class="connection-tag">MVP</div>
+                                    <div class="connection-tag">Customer Development</div>
+                                </div>
+                            </div>
+                            <div class="mini-graph">
+                                <div class="graph-node center">LS</div>
+                                <div class="graph-node connected" style="top: 20%; left: 25%; width: 20px; height: 20px;">VL</div>
+                                <div class="graph-node connected" style="top: 70%; right: 25%; width: 18px; height: 18px;">MVP</div>
+                                <div class="graph-node connected" style="top: 30%; right: 15%; width: 16px; height: 16px;">BML</div>
+                                <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                    <line x1="50%" y1="50%" x2="30%" y2="25%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="75%" y2="70%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="85%" y2="35%" stroke="#a8a29e" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="entity-actions">
+                                <button class="entity-action primary">Add to Notes</button>
+                                <button class="entity-action">View Graph</button>
+                                <button class="entity-action">Sources (3)</button>
+                            </div>
+                        </div>
+                    </span> 
+                    is <span class="highlight">validated learning</span>—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                </p>
+
+                <p class="reading-text">
+                    Validated learning is the process of demonstrating empirically that a team has discovered valuable truths about a startup's present and future business prospects. It is more concrete, more accurate, and faster than 
+                    <span class="concept-link">market forecasting
+                        <div class="entity-card">
+                            <div class="entity-header">
+                                <div class="entity-icon">MF</div>
+                                <div class="entity-info">
+                                    <div class="entity-title">Market Forecasting</div>
+                                    <div class="entity-type">Technique</div>
+                                </div>
+                            </div>
+                            <div class="entity-description">
+                                Traditional business planning approach that attempts to predict future market conditions and customer behavior through analysis and projection.
+                            </div>
+                            <div class="entity-connections">
+                                <div class="connections-title">Related Concepts</div>
+                                <div class="connection-tags">
+                                    <div class="connection-tag">Business Planning</div>
+                                    <div class="connection-tag">Market Research</div>
+                                    <div class="connection-tag">Predictions</div>
+                                </div>
+                            </div>
+                            <div class="mini-graph">
+                                <div class="graph-node center">MF</div>
+                                <div class="graph-node connected" style="top: 25%; left: 20%; width: 18px; height: 18px;">BP</div>
+                                <div class="graph-node connected" style="top: 65%; right: 30%; width: 16px; height: 16px;">MR</div>
+                                <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                    <line x1="50%" y1="50%" x2="25%" y2="30%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="70%" y2="65%" stroke="#a8a29e" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="entity-actions">
+                                <button class="entity-action primary">Compare Methods</button>
+                                <button class="entity-action">Add to Notes</button>
+                                <button class="entity-action">Examples</button>
+                            </div>
+                        </div>
+                    </span> 
+                    or classical business planning. It is a new way of thinking about business that allows entrepreneurs to be both visionary and practical.
+                </p>
+
+                <p class="reading-text">
+                    The <span class="concept-link">Build-Measure-Learn feedback loop
+                        <div class="entity-card">
+                            <div class="entity-header">
+                                <div class="entity-icon">BML</div>
+                                <div class="entity-info">
+                                    <div class="entity-title">Build-Measure-Learn Loop</div>
+                                    <div class="entity-type">Process</div>
+                                </div>
+                            </div>
+                            <div class="entity-description">
+                                The core methodology of lean startup: build a minimum viable product, measure customer response, and learn from the data to inform the next iteration.
+                            </div>
+                            <div class="entity-connections">
+                                <div class="connections-title">Loop Components</div>
+                                <div class="connection-tags">
+                                    <div class="connection-tag">Build Phase</div>
+                                    <div class="connection-tag">Measure Phase</div>
+                                    <div class="connection-tag">Learn Phase</div>
+                                    <div class="connection-tag">MVP</div>
+                                </div>
+                            </div>
+                            <div class="mini-graph">
+                                <div class="graph-node center">BML</div>
+                                <div class="graph-node connected" style="top: 10%; left: 50%; width: 20px; height: 20px;">B</div>
+                                <div class="graph-node connected" style="top: 50%; right: 10%; width: 20px; height: 20px;">M</div>
+                                <div class="graph-node connected" style="top: 90%; left: 50%; width: 20px; height: 20px;">L</div>
+                                <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                    <line x1="50%" y1="50%" x2="50%" y2="15%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="85%" y2="50%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="50%" y2="85%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <!-- Circular arrow suggestion -->
+                                    <path d="M 60 20 Q 80 30 80 50" stroke="#a8a29e" stroke-width="1" fill="none"/>
+                                    <path d="M 80 60 Q 70 80 50 80" stroke="#a8a29e" stroke-width="1" fill="none"/>
+                                    <path d="M 40 80 Q 20 70 20 50" stroke="#a8a29e" stroke-width="1" fill="none"/>
+                                </svg>
+                            </div>
+                            <div class="entity-actions">
+                                <button class="entity-action primary">View Process</button>
+                                <button class="entity-action">Add to Notes</button>
+                                <button class="entity-action">Examples</button>
+                            </div>
+                        </div>
+                    </span> 
+                    is at the heart of the Lean Startup model. Through this process of steering, we can learn when and if it's time to make a sharp turn called a <span class="highlight">pivot</span> or whether we should persevere along our current path.
+                </p>
+
+                <p class="reading-text">
+                    Many entrepreneurs take a "just do it" attitude, avoiding all forms of management, process, and discipline. They take pride in the chaos and order that they have achieved through their own force of will. Eventually, though, they pay a price for this approach when they fail to scale or achieve the impact they sought. Without a formal process for learning, they are unable to develop the discipline required for sustainable growth.
+                </p>
+
+                <p class="reading-text">
+                    The goal of a startup is to figure out the right thing to build—the thing customers want and will pay for—as quickly as possible. In other words, the Lean Startup is a new way of looking at the development of innovative new products that emphasizes 
+                    <span class="concept-link">fast iteration
+                        <div class="entity-card">
+                            <div class="entity-header">
+                                <div class="entity-icon">FI</div>
+                                <div class="entity-info">
+                                    <div class="entity-title">Fast Iteration</div>
+                                    <div class="entity-type">Principle</div>
+                                </div>
+                            </div>
+                            <div class="entity-description">
+                                The practice of rapidly cycling through build-measure-learn loops to minimize time spent on unvalidated assumptions and maximize learning velocity.
+                            </div>
+                            <div class="entity-connections">
+                                <div class="connections-title">Enables</div>
+                                <div class="connection-tags">
+                                    <div class="connection-tag">Rapid Learning</div>
+                                    <div class="connection-tag">Risk Reduction</div>
+                                    <div class="connection-tag">Agile Development</div>
+                                </div>
+                            </div>
+                            <div class="mini-graph">
+                                <div class="graph-node center">FI</div>
+                                <div class="graph-node connected" style="top: 20%; left: 30%; width: 18px; height: 18px;">RL</div>
+                                <div class="graph-node connected" style="top: 70%; right: 25%; width: 18px; height: 18px;">RR</div>
+                                <div class="graph-node connected" style="top: 30%; right: 20%; width: 16px; height: 16px;">AD</div>
+                                <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                    <line x1="50%" y1="50%" x2="35%" y2="25%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="75%" y2="70%" stroke="#a8a29e" stroke-width="1.5"/>
+                                    <line x1="50%" y1="50%" x2="80%" y2="35%" stroke="#a8a29e" stroke-width="1.5"/>
+                                </svg>
+                            </div>
+                            <div class="entity-actions">
+                                <button class="entity-action primary">Best Practices</button>
+                                <button class="entity-action">Add to Notes</button>
+                                <button class="entity-action">Case Studies</button>
+                            </div>
+                        </div>
+                    </span> 
+                    and customer insight, leading to products that customers actually want.
+                </p>
+            </div>
+        </div>
+
+        <!-- Right Context Panel -->
+        <div class="context-panel">
+            <div class="context-tabs">
+                <div class="context-tab active">Notes</div>
+                <div class="context-tab">Graph</div>
+                <div class="context-tab">Sources</div>
+            </div>
+            
+            <div class="context-content">
+                <div class="context-section">
+                    <div class="context-section-title">Recent Notes</div>
+                    
+                    <div class="note-block">
+                        <div class="note-quote">"validated learning—a rigorous method for demonstrating progress"</div>
+                        <div class="note-content">This is the key differentiator from traditional business planning. Instead of assumptions, we need empirical evidence of progress.</div>
+                        <div class="note-meta">5 minutes ago • [[Validated Learning]]</div>
+                    </div>
+                    
+                    <div class="note-block">
+                        <div class="note-quote">"Build-Measure-Learn feedback loop"</div>
+                        <div class="note-content">Core methodology - reminds me of the scientific method but applied to business. Each loop should teach us something concrete.</div>
+                        <div class="note-meta">8 minutes ago • [[Build-Measure-Learn Loop]]</div>
+                    </div>
+                    
+                    <div class="note-block" style="border-left: 3px solid #f59e0b;">
+                        <div class="note-content">💡 <strong>Insight:</strong> Fast iteration isn't just about speed - it's about learning velocity. Quality of learning > speed of building.</div>
+                        <div class="note-meta">12 minutes ago • Personal insight</div>
+                    </div>
+                </div>
+
+                <div class="context-section">
+                    <div class="context-section-title">Knowledge Graph</div>
+                    
+                    <div class="graph-preview">
+                        <div class="graph-title">Current Context</div>
+                        <div class="graph-canvas">
+                            <!-- Central concepts for current reading -->
+                            <div class="graph-node center" style="top: 45%; left: 45%;">VL</div>
+                            <div class="graph-node connected" style="top: 25%; left: 25%; width: 24px; height: 24px;">LS</div>
+                            <div class="graph-node connected" style="top: 65%; right: 30%; width: 22px; height: 22px;">BML</div>
+                            <div class="graph-node connected" style="top: 30%; right: 25%; width: 20px; height: 20px;">FI</div>
+                            <div class="graph-node connected" style="top: 70%; left: 20%; width: 18px; height: 18px;">MF</div>
+                            <div class="graph-node connected" style="top: 15%; right: 45%; width: 16px; height: 16px;">MVP</div>
+                            
+                            <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                <line x1="50%" y1="50%" x2="30%" y2="30%" stroke="#2563eb" stroke-width="2"/>
+                                <line x1="50%" y1="50%" x2="70%" y2="65%" stroke="#2563eb" stroke-width="2"/>
+                                <line x1="50%" y1="50%" x2="75%" y2="35%" stroke="#2563eb" stroke-width="1.5"/>
+                                <line x1="50%" y1="50%" x2="25%" y2="70%" stroke="#a8a29e" stroke-width="1"/>
+                                <line x1="50%" y1="50%" x2="75%" y2="20%" stroke="#a8a29e" stroke-width="1"/>
+                                <line x1="30%" y1="30%" x2="70%" y2="65%" stroke="#e7e5e4" stroke-width="1"/>
+                            </svg>
+                        </div>
+                        <div class="graph-controls">
+                            <button class="graph-btn">Expand Graph</button>
+                            <button class="graph-btn">Filter Connections</button>
+                            <button class="graph-btn">Export View</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="context-section">
+                    <div class="context-section-title">Page Context</div>
+                    <div style="background: var(--color-paper); border-radius: var(--radius-lg); padding: var(--space-4); border: 1px solid #e7e5e4;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3);">
+                            <span style="font-weight: 600; color: var(--color-ink);">Chapter Progress</span>
+                            <span style="font-size: 0.9rem; color: var(--color-ink-lighter);">73%</span>
+                        </div>
+                        <div style="width: 100%; height: 6px; background: #e7e5e4; border-radius: 3px; margin-bottom: var(--space-4);">
+                            <div style="width: 73%; height: 100%; background: var(--color-accent); border-radius: 3px;"></div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); font-size: 0.9rem; color: var(--color-ink-light);">
+                            <div>
+                                <div style="color: var(--color-ink-lighter); margin-bottom: var(--space-1);">Concepts</div>
+                                <div style="font-weight: 600;">6 identified</div>
+                            </div>
+                            <div>
+                                <div style="color: var(--color-ink-lighter); margin-bottom: var(--space-1);">Reading Time</div>
+                                <div style="font-weight: 600;">12 min left</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Command Palette -->
+    <div class="command-overlay" id="commandOverlay">
+        <div class="command-palette">
+            <input type="text" class="command-input" id="commandInput" placeholder="Search commands..." autocomplete="off">
+            <div class="command-results" id="commandResults">
+                <!-- Commands populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+        <div class="status-left">
+            <div class="status-item">
+                <div class="status-dot"></div>
+                <span>Cortex Processing</span>
+            </div>
+            <div class="status-item">📖 2,847 concepts indexed</div>
+            <div class="status-item">🔗 1,203 relationships mapped</div>
+        </div>
+        <div class="status-right">
+            <div class="status-item">Page 47 of 86</div>
+            <div class="status-item">⌘K for commands</div>
+            <div class="status-item">🎯 5 highlights, 3 notes</div>
+        </div>
+    </div>
+
+    <script>
+        // Command Palette Data
+        const commands = [
+            {
+                icon: '🎯',
+                title: 'Highlight selected text',
+                description: 'Create a highlighted annotation with optional note',
+                shortcut: '⌘H',
+                keywords: ['highlight', 'mark', 'annotate', 'yellow']
+            },
+            {
+                icon: '📝',
+                title: 'Add to notes',
+                description: 'Create a new note block with quote and commentary',
+                shortcut: '⌘N',
+                keywords: ['note', 'add', 'create', 'write', 'block']
+            },
+            {
+                icon: '🔗',
+                title: 'Create concept link',
+                description: 'Link selected text to existing or new concept',
+                shortcut: '⌘L',
+                keywords: ['link', 'concept', 'connect', 'entity', 'define']
+            },
+            {
+                icon: '⚖️',
+                title: 'Compare in Parallel Read',
+                description: 'Open side-by-side comparison with another source',
+                shortcut: '⌘P',
+                keywords: ['compare', 'parallel', 'split', 'side', 'versus']
+            },
+            {
+                icon: '🌐',
+                title: 'Explore in knowledge graph',
+                description: 'Open full graph explorer focused on current concepts',
+                shortcut: '⌘G',
+                keywords: ['graph', 'explore', 'network', 'connections', 'map']
+            },
+            {
+                icon: '📊',
+                title: 'View concept timeline',
+                description: 'See how concepts evolve across different sources',
+                shortcut: '⌘T',
+                keywords: ['timeline', 'history', 'evolution', 'time', 'progression']
+            },
+            {
+                icon: '🔍',
+                title: 'Search across all sources',
+                description: 'Global search in your entire knowledge base',
+                shortcut: '⌘F',
+                keywords: ['search', 'find', 'global', 'all', 'everywhere']
+            },
+            {
+                icon: '📋',
+                title: 'Copy as citation',
+                description: 'Copy selected text with proper attribution',
+                shortcut: '⌘C',
+                keywords: ['copy', 'cite', 'citation', 'reference', 'quote']
+            },
+            {
+                icon: '🎨',
+                title: 'Change theme',
+                description: 'Switch between light, dark, and sepia themes',
+                shortcut: '⌘⇧T',
+                keywords: ['theme', 'dark', 'light', 'sepia', 'appearance']
+            },
+            {
+                icon: '📖',
+                title: 'Reading focus mode',
+                description: 'Hide distractions and focus on reading',
+                shortcut: '⌘⇧F',
+                keywords: ['focus', 'distraction', 'reading', 'zen', 'minimal']
+            },
+            {
+                icon: '🗂️',
+                title: 'Jump to chapter',
+                description: 'Navigate to any chapter or section',
+                shortcut: '⌘J',
+                keywords: ['jump', 'navigate', 'chapter', 'section', 'goto']
+            },
+            {
+                icon: '💾',
+                title: 'Export annotations',
+                description: 'Export all highlights and notes for this source',
+                shortcut: '⌘E',
+                keywords: ['export', 'save', 'download', 'annotations', 'backup']
+            }
+        ];
+
+        let selectedIndex = 0;
+        let filteredCommands = [...commands];
+        let panelOpen = true;
+
+        // Command Palette Functions
+        function openCommandPalette() {
+            document.getElementById('commandOverlay').classList.add('active');
+            document.getElementById('commandInput').focus();
+            selectedIndex = 0;
+            renderCommands('');
+        }
+
+        function closeCommandPalette() {
+            document.getElementById('commandOverlay').classList.remove('active');
+            document.getElementById('commandInput').value = '';
+            selectedIndex = 0;
+        }
+
+        function renderCommands(query) {
+            const resultsContainer = document.getElementById('commandResults');
+            
+            if (query.trim() === '') {
+                filteredCommands = [...commands];
+            } else {
+                filteredCommands = commands.filter(cmd => 
+                    cmd.keywords.some(keyword => keyword.includes(query.toLowerCase())) ||
+                    cmd.title.toLowerCase().includes(query.toLowerCase()) ||
+                    cmd.description.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+
+            resultsContainer.innerHTML = filteredCommands.map((cmd, index) => `
+                <div class="command-item ${index === selectedIndex ? 'selected' : ''}" onclick="executeCommand(${index})">
+                    <div class="command-icon">${cmd.icon}</div>
+                    <div class="command-details">
+                        <div class="command-title">${cmd.title}</div>
+                        <div class="command-description">${cmd.description}</div>
+                    </div>
+                    <div class="command-shortcut">${cmd.shortcut}</div>
+                </div>
+            `).join('');
+        }
+
+        function executeCommand(index) {
+            const command = filteredCommands[index];
+            
+            // Simulate command execution with visual feedback
+            switch(command.title) {
+                case 'Highlight selected text':
+                    showNotification('Text highlighted and saved to notes');
+                    break;
+                case 'Add to notes':
+                    showNotification('Note created successfully');
+                    break;
+                case 'Create concept link':
+                    showNotification('Concept link created');
+                    break;
+                case 'Explore in knowledge graph':
+                    showNotification('Opening knowledge graph...');
+                    break;
+                default:
+                    showNotification(`Executing: ${command.title}`);
+            }
+            
+            closeCommandPalette();
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background: var(--color-success);
+                color: var(--color-ink);
+                padding: var(--space-4) var(--space-6);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-lg);
+                z-index: 2000;
+                font-size: 0.9rem;
+                font-weight: 500;
+                opacity: 0;
+                transform: translateX(100%);
+                transition: all 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '1';
+                notification.style.transform = 'translateX(0)';
+            }, 100);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transform = 'translateX(100%)';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        function togglePanel() {
+            const panel = document.querySelector('.context-panel');
+            panelOpen = !panelOpen;
+            if (window.innerWidth <= 1024) {
+                panel.classList.toggle('open');
+            }
+        }
+
+        // Keyboard Events
+        document.addEventListener('keydown', function(e) {
+            // Open command palette with Cmd+K or Ctrl+K
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                openCommandPalette();
+                return;
+            }
+
+            // Handle command palette navigation
+            if (document.getElementById('commandOverlay').classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeCommandPalette();
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    selectedIndex = Math.min(selectedIndex + 1, filteredCommands.length - 1);
+                    renderCommands(document.getElementById('commandInput').value);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    selectedIndex = Math.max(selectedIndex - 1, 0);
+                    renderCommands(document.getElementById('commandInput').value);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (filteredCommands[selectedIndex]) {
+                        executeCommand(selectedIndex);
+                    }
+                }
+            }
+        });
+
+        // Command input handling
+        document.getElementById('commandInput').addEventListener('input', function(e) {
+            selectedIndex = 0;
+            renderCommands(e.target.value);
+        });
+
+        // Close command palette when clicking outside
+        document.getElementById('commandOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCommandPalette();
+            }
+        });
+
+        // Tab switching
+        document.querySelectorAll('.context-tab').forEach((tab, index) => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.context-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                // In a real implementation, this would switch the content
+                showNotification(`Switched to ${this.textContent} view`);
+            });
+        });
+
+        // Concept link interactions
+        document.querySelectorAll('.concept-link').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                // Visual feedback for interaction
+                this.style.background = 'var(--color-accent-lightest)';
+                setTimeout(() => {
+                    this.style.background = '';
+                }, 1000);
+            });
+        });
+
+        // Note block interactions
+        document.querySelectorAll('.note-block').forEach(note => {
+            note.addEventListener('click', function() {
+                // Scroll to related content
+                this.style.borderColor = 'var(--color-accent)';
+                setTimeout(() => {
+                    this.style.borderColor = '#e7e5e4';
+                }, 1000);
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render initial command palette state
+            renderCommands('');
+            
+            // Add some subtle animations on load
+            setTimeout(() => {
+                document.querySelectorAll('.note-block').forEach((note, index) => {
+                    note.style.animationDelay = `${index * 0.1}s`;
+                });
+            }, 500);
+        });
+
+        // Responsive handling
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 1024) {
+                document.querySelector('.context-panel').classList.remove('open');
+                panelOpen = true;
+            }
+        });
+
+        // Simulate real-time updates
+        setInterval(() => {
+            const conceptCount = document.querySelector('.status-item:nth-child(2)');
+            if (conceptCount) {
+                const currentCount = parseInt(conceptCount.textContent.match(/\d+/)[0]);
+                conceptCount.textContent = `📖 ${currentCount + Math.floor(Math.random() * 3)} concepts indexed`;
+            }
+        }, 30000);
+    </script>
+</body>
+</html>

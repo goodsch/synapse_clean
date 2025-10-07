@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics Dashboard</title>
+    <link rel="stylesheet" href="../../styles/common.css">
+    <style>
+        /* Dashboard Specific Styles */
+        .dashboard-layout {
+            display: grid;
+            grid-template-areas: 
+                "header header"
+                "sidebar main";
+            grid-template-rows: auto 1fr;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+        
+        .dashboard-header {
+            grid-area: header;
+            background-color: var(--bg-primary);
+            border-bottom: 1px solid var(--border-color);
+            padding: var(--space-4) var(--space-6);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+        
+        .dashboard-sidebar {
+            grid-area: sidebar;
+            background-color: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            padding: var(--space-4);
+            overflow-y: auto;
+        }
+        
+        .dashboard-main {
+            grid-area: main;
+            padding: var(--space-6);
+            overflow-y: auto;
+            background-color: var(--bg-tertiary);
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-600);
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: var(--space-2);
+        }
+        
+        .user-avatar {
+            width: 2rem;
+            height: 2rem;
+            background: linear-gradient(45deg, var(--primary-500), var(--primary-700));
+            border-radius: var(--radius-full);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .nav-item {
+            margin-bottom: var(--space-2);
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+            padding: var(--space-3);
+            border-radius: var(--radius-md);
+            text-decoration: none;
+            color: var(--text-secondary);
+            transition: all var(--transition-fast);
+        }
+        
+        .nav-link:hover, .nav-link.active {
+            background-color: var(--primary-50);
+            color: var(--primary-600);
+        }
+        
+        [data-theme="dark"] .nav-link:hover,
+        [data-theme="dark"] .nav-link.active {
+            background-color: var(--primary-900);
+            color: var(--primary-400);
+        }
+        
+        .nav-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            fill: currentColor;
+        }
+        
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: var(--space-6);
+            margin-bottom: var(--space-8);
+        }
+        
+        .kpi-card {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            transition: all var(--transition-fast);
+        }
+        
+        .kpi-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-2px);
+        }
+        
+        .kpi-value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin-bottom: var(--space-2);
+        }
+        
+        .kpi-change {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-1);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+        
+        .kpi-change.positive {
+            color: var(--success-500);
+        }
+        
+        .kpi-change.negative {
+            color: var(--error-500);
+        }
+        
+        .chart-container {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: var(--space-6);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-6);
+        }
+        
+        .chart-placeholder {
+            height: 300px;
+            background: linear-gradient(45deg, var(--primary-50), var(--primary-100));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary-600);
+            font-weight: 600;
+        }
+        
+        [data-theme="dark"] .chart-placeholder {
+            background: linear-gradient(45deg, var(--primary-900), var(--primary-800));
+            color: var(--primary-400);
+        }
+        
+        .data-table {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .data-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .data-table th,
+        .data-table td {
+            padding: var(--space-4);
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .data-table th {
+            background-color: var(--bg-tertiary);
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+        
+        .data-table tbody tr:hover {
+            background-color: var(--bg-secondary);
+        }
+        
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-4);
+            border-top: 1px solid var(--border-color);
+            background-color: var(--bg-secondary);
+        }
+        
+        .pagination-buttons {
+            display: flex;
+            gap: var(--space-2);
+        }
+        
+        .pagination-btn {
+            padding: var(--space-2) var(--space-3);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+        
+        .pagination-btn:hover {
+            background-color: var(--bg-tertiary);
+        }
+        
+        .pagination-btn.active {
+            background-color: var(--primary-600);
+            color: white;
+            border-color: var(--primary-600);
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-layout {
+                grid-template-areas: 
+                    "header"
+                    "main";
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-sidebar {
+                display: none;
+            }
+            
+            .kpi-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="dark-mode-toggle" onclick="toggleDarkMode()" aria-label="Toggle dark mode"></button>
+    
+    <div class="dashboard-layout">
+        <!-- Header -->
+        <header class="dashboard-header">
+            <div class="flex justify-between items-center">
+                <div class="logo">Dashboard</div>
+                <div class="user-profile">
+                    <span class="text-sm text-secondary">John Doe</span>
+                    <div class="user-avatar">JD</div>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Sidebar -->
+        <aside class="dashboard-sidebar">
+            <nav>
+                <ul class="nav-menu">
+                    <li class="nav-item">
+                        <a href="#" class="nav-link active">
+                            <svg class="nav-icon" viewBox="0 0 24 24">
+                                <path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                            </svg>
+                            Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24">
+                                <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                            </svg>
+                            Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24">
+                                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+                            </svg>
+                            Reports
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24">
+                                <path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/>
+                            </svg>
+                            Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <svg class="nav-icon" viewBox="0 0 24 24">
+                                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+                            </svg>
+                            Settings
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
+                    <div class="text-muted text-sm mb-2">Total Revenue</div>
+                    <div class="kpi-value text-primary">$124,592</div>
+                    <div class="kpi-change positive">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 14l5-5 5 5z"/>
+                        </svg>
+                        +12.5%
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="text-muted text-sm mb-2">Active Users</div>
+                    <div class="kpi-value text-primary">8,549</div>
+                    <div class="kpi-change positive">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 14l5-5 5 5z"/>
+                        </svg>
+                        +8.2%
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="text-muted text-sm mb-2">Conversion Rate</div>
+                    <div class="kpi-value text-primary">3.24%</div>
+                    <div class="kpi-change negative">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 10l5 5 5-5z"/>
+                        </svg>
+                        -2.1%
+                    </div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="text-muted text-sm mb-2">Avg. Order Value</div>
+                    <div class="kpi-value text-primary">$67.89</div>
+                    <div class="kpi-change positive">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M7 14l5-5 5 5z"/>
+                        </svg>
+                        +5.7%
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Charts Section -->
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="chart-container">
+                    <h3 class="text-lg font-semibold mb-4">Revenue Trend</h3>
+                    <div class="chart-placeholder">
+                        Line Chart Placeholder
+                        <br>
+                        <span class="text-sm">Revenue over time</span>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <h3 class="text-lg font-semibold mb-4">User Acquisition</h3>
+                    <div class="chart-placeholder">
+                        Bar Chart Placeholder
+                        <br>
+                        <span class="text-sm">Users by channel</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Data Table -->
+            <div class="data-table">
+                <div class="p-4 border-b border-color">
+                    <h3 class="text-lg font-semibold">Recent Orders</h3>
+                </div>
+                
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>#ORD-001</td>
+                            <td>Alice Johnson</td>
+                            <td>2024-01-15</td>
+                            <td>$89.99</td>
+                            <td><span class="px-2 py-1 bg-success text-white rounded-full text-xs">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-002</td>
+                            <td>Bob Smith</td>
+                            <td>2024-01-15</td>
+                            <td>$156.50</td>
+                            <td><span class="px-2 py-1 bg-warning text-white rounded-full text-xs">Processing</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-003</td>
+                            <td>Carol Davis</td>
+                            <td>2024-01-14</td>
+                            <td>$45.00</td>
+                            <td><span class="px-2 py-1 bg-success text-white rounded-full text-xs">Completed</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-004</td>
+                            <td>David Wilson</td>
+                            <td>2024-01-14</td>
+                            <td>$234.75</td>
+                            <td><span class="px-2 py-1 bg-error text-white rounded-full text-xs">Cancelled</span></td>
+                        </tr>
+                        <tr>
+                            <td>#ORD-005</td>
+                            <td>Eva Brown</td>
+                            <td>2024-01-13</td>
+                            <td>$78.25</td>
+                            <td><span class="px-2 py-1 bg-success text-white rounded-full text-xs">Completed</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div class="pagination">
+                    <div class="text-sm text-muted">
+                        Showing 1-5 of 127 results
+                    </div>
+                    <div class="pagination-buttons">
+                        <button class="pagination-btn">Previous</button>
+                        <button class="pagination-btn active">1</button>
+                        <button class="pagination-btn">2</button>
+                        <button class="pagination-btn">3</button>
+                        <button class="pagination-btn">Next</button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <script>
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+        
+        // Initialize theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        
+        // Add some interactive behavior
+        document.querySelectorAll('.kpi-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.classList.add('scale-up');
+            });
+            card.addEventListener('mouseleave', () => {
+                card.classList.remove('scale-up');
+            });
+        });
+    </script>
+</body>
+</html>

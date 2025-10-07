@@ -1,0 +1,15 @@
+# The Neural Garden
+
+This is a test document for verifying the document viewer functionality.
+
+## Chapter 1: Introduction
+
+The neural garden is a metaphor for how our minds organize and connect information. Like a garden, knowledge grows, branches, and sometimes needs pruning.
+
+## Chapter 2: Connections
+
+Neural pathways form between related concepts, strengthening with use and fading without reinforcement. This biological inspiration guides our approach to knowledge management.
+
+## Chapter 3: Growth
+
+As we learn, our mental gardens expand. New connections form, old ones strengthen or decay based on relevance and use.

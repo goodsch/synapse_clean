@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Knowledge Graph - Interactive Demo</title>
+    
+    <!-- External dependencies -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://unpkg.com/vis-network@latest/dist/vis-network.min.js"></script>
+    
+    <style>
+        /* Base styles */
+        :root {
+            --primary-bg: #0f0f23;
+            --secondary-bg: rgba(15, 15, 35, 0.95);
+            --accent-purple: #8b5cf6;
+            --accent-orange: #d97706;
+            --text-primary: #a5b4fc;
+            --text-secondary: #6b7280;
+            --border-color: #333;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, var(--primary-bg), #1a1a2e);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            position: relative;
+        }
+
+        .header h1 {
+            color: var(--accent-purple);
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid var(--accent-purple);
+            color: var(--accent-purple);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn:hover {
+            background: rgba(139, 92, 246, 0.4);
+            border-color: #a78bfa;
+            transform: translateY(-1px);
+        }
+
+        .btn.secondary {
+            border-color: var(--text-secondary);
+            color: var(--text-secondary);
+        }
+
+        .btn.secondary:hover {
+            background: rgba(107, 114, 128, 0.2);
+            border-color: var(--text-primary);
+            color: var(--text-primary);
+        }
+
+        .btn.success {
+            border-color: var(--success-color);
+            color: var(--success-color);
+        }
+
+        .btn.success:hover {
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .btn.warning {
+            border-color: var(--warning-color);
+            color: var(--warning-color);
+        }
+
+        .btn.warning:hover {
+            background: rgba(245, 158, 11, 0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Main layout */
+        .main-container {
+            display: flex;
+            height: calc(100vh - 80px);
+        }
+
+        .graph-container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .controls-panel {
+            width: 300px;
+            background: var(--secondary-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Graph controls */
+        .graph-controls {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            z-index: 100;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.5rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--accent-purple);
+            color: var(--accent-purple);
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .control-btn:hover {
+            background: rgba(139, 92, 246, 0.3);
+        }
+
+        .control-btn.active {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        /* Selection info */
+        .selection-info {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1rem;
+            backdrop-filter: blur(10px);
+            min-width: 200px;
+            z-index: 100;
+        }
+
+        .selection-info h4 {
+            color: var(--accent-orange);
+            margin-bottom: 0.5rem;
+        }
+
+        .selection-stats {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* Control panel sections */
+        .panel-section {
+            margin-bottom: 2rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        .panel-section:last-child {
+            border-bottom: none;
+        }
+
+        .panel-section h3 {
+            color: var(--accent-orange);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-purple);
+            box-shadow: 0 0 0 2px rgba(139, 92, 246, 0.2);
+        }
+
+        .slider-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .slider {
+            flex: 1;
+        }
+
+        .slider-value {
+            color: var(--accent-purple);
+            font-weight: 600;
+            min-width: 40px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--accent-purple);
+        }
+
+        /* Statistics display */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .stat-item {
+            background: rgba(139, 92, 246, 0.1);
+            padding: 0.75rem;
+            border-radius: 4px;
+            text-align: center;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        .stat-label {
+            display: block;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--accent-purple);
+        }
+
+        /* Layout controls */
+        .layout-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+        }
+
+        .layout-btn {
+            background: rgba(139, 92, 246, 0.1);
+            border: 1px solid var(--accent-purple);
+            color: var(--accent-purple);
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            text-align: center;
+        }
+
+        .layout-btn:hover {
+            background: rgba(139, 92, 246, 0.3);
+        }
+
+        .layout-btn.active {
+            background: var(--accent-purple);
+            color: white;
+        }
+
+        /* Export options */
+        .export-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .export-btn {
+            background: rgba(217, 119, 6, 0.1);
+            border: 1px solid var(--accent-orange);
+            color: var(--accent-orange);
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+
+        .export-btn:hover {
+            background: rgba(217, 119, 6, 0.3);
+            text-decoration: none;
+        }
+
+        /* Performance indicator */
+        .performance-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.75rem 1rem;
+            backdrop-filter: blur(10px);
+            z-index: 100;
+            font-size: 0.8rem;
+        }
+
+        .fps-counter {
+            color: var(--success-color);
+            font-weight: 600;
+        }
+
+        .node-count {
+            color: var(--text-secondary);
+            margin-left: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .controls-panel {
+                width: 100%;
+                height: 300px;
+            }
+            
+            .header {
+                flex-direction: column;
+                gap: 1rem;
+                padding: 1rem;
+            }
+            
+            .header-controls {
+                width: 100%;
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+        }
+
+        /* Loading spinner */
+        .loading-spinner {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border: 3px solid rgba(139, 92, 246, 0.3);
+            border-top: 3px solid var(--accent-purple);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            z-index: 200;
+        }
+
+        @keyframes spin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            z-index: 1000;
+            max-width: 200px;
+            word-wrap: break-word;
+        }
+
+        /* Demo data indicators */
+        .demo-indicator {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(245, 158, 11, 0.9);
+            color: black;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 100;
+        }
+
+        /* Analysis results */
+        .analysis-results {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 4px;
+            padding: 0.5rem;
+            margin-top: 0.5rem;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .result-item {
+            padding: 0.5rem;
+            border-left: 3px solid var(--accent-purple);
+            margin-bottom: 0.5rem;
+            background: rgba(139, 92, 246, 0.1);
+            font-size: 0.8rem;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .result-value {
+            color: var(--accent-orange);
+        }
+
+        /* Edge case: very small screens */
+        @media (max-width: 480px) {
+            .header {
+                padding: 0.5rem;
+            }
+            
+            .header h1 {
+                font-size: 1.2rem;
+            }
+            
+            .btn {
+                padding: 0.4rem 0.8rem;
+                font-size: 0.8rem;
+            }
+            
+            .graph-controls {
+                top: 10px;
+                left: 10px;
+            }
+            
+            .control-btn {
+                padding: 0.4rem;
+                min-width: 50px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <h1>🔗 Advanced Knowledge Graph</h1>
+        <div class="header-controls">
+            <button class="btn" onclick="addRandomNode()">
+                <span>➕</span> Add Node
+            </button>
+            <button class="btn secondary" onclick="addRandomLink()">
+                <span>🔗</span> Add Link
+            </button>
+            <button class="btn warning" onclick="removeSelected()">
+                <span>🗑️</span> Remove Selected
+            </button>
+            <button class="btn success" onclick="analyzeGraph()">
+                <span>📊</span> Analyze
+            </button>
+            <button class="btn" onclick="exportGraph()">
+                <span>💾</span> Export
+            </button>
+            <button class="btn secondary" onclick="resetGraph()">
+                <span>🔄</span> Reset
+            </button>
+        </div>
+    </div>
+
+    <!-- Main container -->
+    <div class="main-container">
+        <!-- Graph visualization area -->
+        <div class="graph-container">
+            <div id="knowledge-graph"></div>
+            
+            <!-- Loading spinner -->
+            <div id="loading-spinner" class="loading-spinner" style="display: none;"></div>
+            
+            <!-- Graph controls -->
+            <div class="graph-controls">
+                <div class="control-group">
+                    <button class="control-btn" onclick="graph.fitToView()" title="Fit to view">🎯 Fit</button>
+                    <button class="control-btn" onclick="graph.clusterByType()" title="Cluster by type">🎪 Cluster</button>
+                    <button class="control-btn" onclick="togglePhysics()" title="Toggle physics">⚛️ Physics</button>
+                </div>
+                <div class="control-group">
+                    <button class="control-btn layout-toggle active" data-layout="force" onclick="setLayout('force')">Force</button>
+                    <button class="control-btn layout-toggle" data-layout="hierarchical" onclick="setLayout('hierarchical')">Tree</button>
+                    <button class="control-btn layout-toggle" data-layout="circular" onclick="setLayout('circular')">Circle</button>
+                    <button class="control-btn layout-toggle" data-layout="grid" onclick="setLayout('grid')">Grid</button>
+                </div>
+            </div>
+
+            <!-- Selection info -->
+            <div class="selection-info">
+                <h4>Selection</h4>
+                <div class="selection-stats">
+                    <div id="selection-count">0 nodes, 0 links selected</div>
+                    <div id="selection-details" style="margin-top: 0.5rem; font-size: 0.8rem; color: #6b7280;"></div>
+                </div>
+            </div>
+
+            <!-- Performance indicator -->
+            <div class="performance-indicator">
+                <span class="fps-counter" id="fps-counter">60 FPS</span>
+                <span class="node-count" id="node-counter">0 nodes</span>
+            </div>
+
+            <!-- Demo data indicator -->
+            <div class="demo-indicator">
+                📚 Demo Data - Real API Integration Available
+            </div>
+        </div>
+
+        <!-- Controls panel -->
+        <div class="controls-panel">
+            <!-- Graph Statistics -->
+            <div class="panel-section">
+                <h3>📊 Graph Statistics</h3>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <span class="stat-label">Nodes</span>
+                        <span class="stat-value" id="stat-nodes">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Links</span>
+                        <span class="stat-value" id="stat-links">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Density</span>
+                        <span class="stat-value" id="stat-density">0.00</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Avg Degree</span>
+                        <span class="stat-value" id="stat-avg-degree">0.00</span>
+                    </div>
+                </div>
+                <button class="btn" style="width: 100%; margin-top: 1rem;" onclick="updateStatistics()">
+                    Update Statistics
+                </button>
+            </div>
+
+            <!-- Analysis Tools -->
+            <div class="panel-section">
+                <h3>🔍 Analysis Tools</h3>
+                <div class="form-group">
+                    <label>Centrality Measures</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button class="control-btn" onclick="calculateCentrality('degree')">Degree</button>
+                        <button class="control-btn" onclick="calculateCentrality('betweenness')">Between</button>
+                        <button class="control-btn" onclick="calculateCentrality('closeness')">Close</button>
+                        <button class="control-btn" onclick="calculateCentrality('pagerank')">PageRank</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Community Detection</label>
+                    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                        <button class="control-btn" onclick="detectCommunities('louvain')">Louvain</button>
+                        <button class="control-btn" onclick="detectCommunities('label')">Label Prop</button>
+                        <button class="control-btn" onclick="findCliques()">Cliques</button>
+                    </div>
+                </div>
+                <div class="analysis-results" id="analysis-results" style="display: none;">
+                    <!-- Analysis results will be displayed here -->
+                </div>
+            </div>
+
+            <!-- Path Finding -->
+            <div class="panel-section">
+                <h3>🗺️ Path Analysis</h3>
+                <div class="form-group">
+                    <label>Source Node</label>
+                    <select class="form-control" id="source-node">
+                        <option value="">Select source...</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Target Node</label>
+                    <select class="form-control" id="target-node">
+                        <option value="">Select target...</option>
+                    </select>
+                </div>
+                <button class="btn" style="width: 100%;" onclick="findShortestPath()">
+                    Find Shortest Path
+                </button>
+                <div id="path-results" style="margin-top: 0.5rem; font-size: 0.8rem; color: #6b7280;"></div>
+            </div>
+
+            <!-- Graph Settings -->
+            <div class="panel-section">
+                <h3>⚙️ Settings</h3>
+                <div class="form-group">
+                    <label>Node Radius</label>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="node-radius" min="4" max="20" value="8" 
+                               onchange="updateNodeRadius(this.value)">
+                        <span class="slider-value" id="node-radius-value">8</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Link Distance</label>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="link-distance" min="20" max="200" value="60" 
+                               onchange="updateLinkDistance(this.value)">
+                        <span class="slider-value" id="link-distance-value">60</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Charge Strength</label>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="charge-strength" min="-1000" max="-50" value="-300" 
+                               onchange="updateChargeStrength(this.value)">
+                        <span class="slider-value" id="charge-strength-value">-300</span>
+                    </div>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="enable-clustering" checked 
+                           onchange="toggleClustering(this.checked)">
+                    <label for="enable-clustering">Enable Clustering</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="show-labels" checked 
+                           onchange="toggleLabels(this.checked)">
+                    <label for="show-labels">Show Labels</label>
+                </div>
+            </div>
+
+            <!-- Real-time Features -->
+            <div class="panel-section">
+                <h3>🔄 Real-time Features</h3>
+                <div class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="enable-websocket" 
+                           onchange="toggleWebSocket(this.checked)">
+                    <label for="enable-websocket">WebSocket Updates</label>
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" class="checkbox" id="enable-collaboration" 
+                           onchange="toggleCollaboration(this.checked)">
+                    <label for="enable-collaboration">Collaborative Mode</label>
+                </div>
+                <div class="form-group">
+                    <label>Confidence Threshold</label>
+                    <div class="slider-container">
+                        <input type="range" class="slider" id="confidence-threshold" min="0" max="1" step="0.1" value="0.7" 
+                               onchange="updateConfidenceThreshold(this.value)">
+                        <span class="slider-value" id="confidence-threshold-value">0.7</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Options -->
+            <div class="panel-section">
+                <h3>💾 Export</h3>
+                <div class="export-options">
+                    <a href="#" class="export-btn" onclick="exportFormat('json')">JSON</a>
+                    <a href="#" class="export-btn" onclick="exportFormat('graphml')">GraphML</a>
+                    <a href="#" class="export-btn" onclick="exportFormat('gexf')">GEXF</a>
+                    <a href="#" class="export-btn" onclick="exportFormat('csv')">CSV</a>
+                </div>
+                <button class="btn" style="width: 100%; margin-top: 1rem;" onclick="generateReport()">
+                    Generate Analysis Report
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load our custom components -->
+    <script src="advanced-knowledge-graph.js"></script>
+    <script src="graph-analysis-tools.js"></script>
+    <script src="graph-real-time-integration.js"></script>
+
+    <script>
+        // Global variables
+        let graph = null;
+        let analysisTools = null;
+        let realTimeIntegration = null;
+        let performanceMonitor = null;
+
+        // Sample node types and their configurations
+        const nodeTypes = [
+            { type: 'concept', label: 'Concept', color: '#6366f1', weight: 3 },
+            { type: 'entity', label: 'Entity', color: '#8b5cf6', weight: 2 },
+            { type: 'person', label: 'Person', color: '#ef4444', weight: 1 },
+            { type: 'organization', label: 'Organization', color: '#10b981', weight: 1 },
+            { type: 'relationship', label: 'Relationship', color: '#d97706', weight: 2 }
+        ];
+
+        const linkTypes = [
+            'related-to', 'part-of', 'enables', 'requires', 'similar-to', 
+            'causes', 'precedes', 'includes', 'supports', 'contradicts'
+        ];
+
+        // Initialize the demo
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeDemo();
+        });
+
+        async function initializeDemo() {
+            try {
+                showLoadingSpinner(true);
+
+                // Initialize the advanced knowledge graph
+                graph = new AdvancedKnowledgeGraph('knowledge-graph', {
+                    width: document.getElementById('knowledge-graph').offsetWidth,
+                    height: document.getElementById('knowledge-graph').offsetHeight,
+                    enablePhysics: true,
+                    enableClustering: true,
+                    layout: 'force',
+                    // Mock API endpoints for demo
+                    apiEndpoint: '/api/graph', // Would be real API in production
+                    wsEndpoint: null // Disable WebSocket for demo
+                });
+
+                // Initialize analysis tools
+                analysisTools = new GraphAnalysisTools(graph);
+
+                // Initialize real-time integration (demo mode)
+                realTimeIntegration = new GraphRealTimeIntegration(graph, {
+                    enableWebSocket: false,
+                    enableREST: false,
+                    enableCollaboration: false
+                });
+
+                // Setup event listeners
+                setupEventListeners();
+
+                // Start performance monitoring
+                startPerformanceMonitoring();
+
+                // Load initial demo data
+                loadDemoData();
+
+                // Update UI
+                updateAllStats();
+                updateNodeSelects();
+
+                showLoadingSpinner(false);
+                console.log('🚀 Advanced Knowledge Graph Demo initialized successfully');
+
+            } catch (error) {
+                console.error('Failed to initialize demo:', error);
+                showLoadingSpinner(false);
+                alert('Failed to initialize the graph. Please refresh the page.');
+            }
+        }
+
+        function setupEventListeners() {
+            // Listen for graph events
+            graph.container.addEventListener('selectionChange', (event) => {
+                updateSelectionInfo(event.detail);
+            });
+
+            graph.container.addEventListener('nodeAdded', updateAllStats);
+            graph.container.addEventListener('nodeDeleted', updateAllStats);
+            graph.container.addEventListener('linkAdded', updateAllStats);
+            graph.container.addEventListener('linkDeleted', updateAllStats);
+
+            // Window resize
+            window.addEventListener('resize', () => {
+                if (graph) {
+                    graph.handleResize();
+                }
+            });
+
+            // Keyboard shortcuts
+            document.addEventListener('keydown', (event) => {
+                handleKeyboardShortcuts(event);
+            });
+        }
+
+        function handleKeyboardShortcuts(event) {
+            // Ctrl/Cmd + A - Select all
+            if ((event.ctrlKey || event.metaKey) && event.key === 'a') {
+                event.preventDefault();
+                selectAllNodes();
+            }
+            
+            // Delete key - Remove selected
+            if (event.key === 'Delete' || event.key === 'Backspace') {
+                removeSelected();
+            }
+            
+            // Ctrl/Cmd + Z - Undo
+            if ((event.ctrlKey || event.metaKey) && event.key === 'z' && !event.shiftKey) {
+                event.preventDefault();
+                if (graph) graph.undo();
+            }
+            
+            // Ctrl/Cmd + Shift + Z - Redo
+            if ((event.ctrlKey || event.metaKey) && event.key === 'z' && event.shiftKey) {
+                event.preventDefault();
+                if (graph) graph.redo();
+            }
+            
+            // Escape - Clear selection
+            if (event.key === 'Escape') {
+                if (graph) graph.clearSelection();
+            }
+        }
+
+        // Demo data generation
+        function loadDemoData() {
+            const sampleData = generateSampleGraphData(20, 25); // 20 nodes, 25 links
+            graph.setGraphData(sampleData);
+            updateNodeSelects();
+        }
+
+        function generateSampleGraphData(nodeCount, linkCount) {
+            const nodes = [];
+            const links = [];
+            const concepts = [
+                'Neural Processing', 'Machine Learning', 'Deep Learning', 'Natural Language', 'Computer Vision',
+                'Reinforcement Learning', 'Knowledge Graph', 'Semantic Web', 'Ontology', 'Data Mining',
+                'Pattern Recognition', 'Feature Engineering', 'Model Training', 'Cross Validation', 'Hyperparameters',
+                'Gradient Descent', 'Backpropagation', 'Convolutional Networks', 'Transformer Architecture', 'Attention Mechanism'
+            ];
+
+            // Generate nodes
+            for (let i = 0; i < nodeCount; i++) {
+                const nodeType = nodeTypes[Math.floor(Math.random() * nodeTypes.length)];
+                const concept = concepts[i % concepts.length];
+                
+                nodes.push({
+                    id: `node-${i + 1}`,
+                    label: concept,
+                    type: nodeType.type,
+                    radius: Math.random() * 5 + 8,
+                    confidence: Math.random() * 0.4 + 0.6,
+                    x: Math.random() * 800 + 100,
+                    y: Math.random() * 500 + 100
+                });
+            }
+
+            // Generate links
+            const usedPairs = new Set();
+            for (let i = 0; i < linkCount; i++) {
+                let sourceIndex, targetIndex, pairKey;
+                
+                do {
+                    sourceIndex = Math.floor(Math.random() * nodes.length);
+                    targetIndex = Math.floor(Math.random() * nodes.length);
+                    pairKey = `${Math.min(sourceIndex, targetIndex)}-${Math.max(sourceIndex, targetIndex)}`;
+                } while (sourceIndex === targetIndex || usedPairs.has(pairKey));
+                
+                usedPairs.add(pairKey);
+                
+                const linkType = linkTypes[Math.floor(Math.random() * linkTypes.length)];
+                
+                links.push({
+                    id: `link-${i + 1}`,
+                    source: nodes[sourceIndex].id,
+                    target: nodes[targetIndex].id,
+                    type: linkType,
+                    strength: Math.random() * 0.5 + 0.5,
+                    weight: Math.random() * 3 + 1
+                });
+            }
+
+            return { nodes, links };
+        }
+
+        // UI update functions
+        function updateSelectionInfo(selectionData) {
+            const countElement = document.getElementById('selection-count');
+            const detailsElement = document.getElementById('selection-details');
+            
+            if (countElement) {
+                countElement.textContent = `${selectionData.count.nodes} nodes, ${selectionData.count.links} links selected`;
+            }
+            
+            if (detailsElement && selectionData.nodes.length > 0) {
+                const selectedNodes = selectionData.nodes.map(nodeId => {
+                    const node = graph.nodes.get(nodeId);
+                    return node ? node.label : nodeId;
+                }).slice(0, 3); // Show max 3 names
+                
+                let details = selectedNodes.join(', ');
+                if (selectionData.nodes.length > 3) {
+                    details += ` and ${selectionData.nodes.length - 3} more`;
+                }
+                detailsElement.textContent = details;
+            } else if (detailsElement) {
+                detailsElement.textContent = '';
+            }
+        }
+
+        function updateAllStats() {
+            if (!graph) return;
+            
+            const nodeCount = graph.nodes.size;
+            const linkCount = graph.links.size;
+            const density = nodeCount > 1 ? (2 * linkCount) / (nodeCount * (nodeCount - 1)) : 0;
+            const avgDegree = nodeCount > 0 ? (2 * linkCount) / nodeCount : 0;
+
+            // Update statistics display
+            document.getElementById('stat-nodes').textContent = nodeCount;
+            document.getElementById('stat-links').textContent = linkCount;
+            document.getElementById('stat-density').textContent = density.toFixed(3);
+            document.getElementById('stat-avg-degree').textContent = avgDegree.toFixed(2);
+            
+            // Update node counter in performance indicator
+            document.getElementById('node-counter').textContent = `${nodeCount} nodes`;
+        }
+
+        function updateNodeSelects() {
+            if (!graph) return;
+            
+            const sourceSelect = document.getElementById('source-node');
+            const targetSelect = document.getElementById('target-node');
+            
+            // Clear existing options
+            sourceSelect.innerHTML = '<option value="">Select source...</option>';
+            targetSelect.innerHTML = '<option value="">Select target...</option>';
+
+            // Add node options
+            graph.nodes.forEach(node => {
+                const option1 = document.createElement('option');
+                option1.value = node.id;
+                option1.textContent = `${node.label} (${node.type})`;
+                sourceSelect.appendChild(option1);
+
+                const option2 = document.createElement('option');
+                option2.value = node.id;
+                option2.textContent = `${node.label} (${node.type})`;
+                targetSelect.appendChild(option2);
+            });
+        }
+
+        function startPerformanceMonitoring() {
+            let frameCount = 0;
+            let lastTime = performance.now();
+            
+            function updateFPS() {
+                frameCount++;
+                const currentTime = performance.now();
+                
+                if (currentTime - lastTime >= 1000) {
+                    const fps = Math.round((frameCount * 1000) / (currentTime - lastTime));
+                    document.getElementById('fps-counter').textContent = `${fps} FPS`;
+                    
+                    frameCount = 0;
+                    lastTime = currentTime;
+                }
+                
+                requestAnimationFrame(updateFPS);
+            }
+            
+            updateFPS();
+        }
+
+        function showLoadingSpinner(show) {
+            const spinner = document.getElementById('loading-spinner');
+            if (spinner) {
+                spinner.style.display = show ? 'block' : 'none';
+            }
+        }
+
+        // Interactive functions called by UI buttons
+        function addRandomNode() {
+            if (!graph) return;
+            
+            const nodeType = nodeTypes[Math.floor(Math.random() * nodeTypes.length)];
+            const concepts = ['New Concept', 'Emerging Technology', 'Innovation', 'Research Area', 'Method', 'Algorithm'];
+            const concept = concepts[Math.floor(Math.random() * concepts.length)];
+            
+            const newNode = {
+                id: `node-${Date.now()}`,
+                label: `${concept} ${Math.floor(Math.random() * 1000)}`,
+                type: nodeType.type,
+                radius: Math.random() * 5 + 8,
+                confidence: Math.random() * 0.4 + 0.6,
+                x: Math.random() * 600 + 200,
+                y: Math.random() * 400 + 150
+            };
+            
+            graph.addNodeInteractive(newNode);
+            updateNodeSelects();
+        }
+
+        function addRandomLink() {
+            if (!graph || graph.nodes.size < 2) {
+                alert('Need at least 2 nodes to create a link');
+                return;
+            }
+            
+            const nodeIds = Array.from(graph.nodes.keys());
+            let sourceId, targetId;
+            
+            do {
+                sourceId = nodeIds[Math.floor(Math.random() * nodeIds.length)];
+                targetId = nodeIds[Math.floor(Math.random() * nodeIds.length)];
+            } while (sourceId === targetId);
+            
+            const linkType = linkTypes[Math.floor(Math.random() * linkTypes.length)];
+            
+            const newLink = {
+                id: `link-${Date.now()}`,
+                source: sourceId,
+                target: targetId,
+                type: linkType,
+                strength: Math.random() * 0.5 + 0.5,
+                weight: Math.random() * 3 + 1
+            };
+            
+            // Check if link already exists
+            const existingLink = Array.from(graph.links.values()).find(link =>
+                (link.source.id === sourceId && link.target.id === targetId) ||
+                (link.source.id === targetId && link.target.id === sourceId)
+            );
+            
+            if (existingLink) {
+                alert('Link already exists between these nodes');
+                return;
+            }
+            
+            graph.links.set(newLink.id, newLink);
+            graph.updateLinks();
+            graph.simulation.alpha(0.3).restart();
+        }
+
+        function removeSelected() {
+            if (!graph) return;
+            
+            if (graph.selectedNodes.size === 0) {
+                alert('No nodes selected');
+                return;
+            }
+            
+            if (confirm(`Remove ${graph.selectedNodes.size} selected nodes?`)) {
+                graph.removeSelectedNodes();
+                updateNodeSelects();
+            }
+        }
+
+        function selectAllNodes() {
+            if (!graph) return;
+            
+            graph.nodes.forEach(node => {
+                graph.selectedNodes.add(node.id);
+                node.selected = true;
+            });
+            
+            graph.updateNodes();
+            graph.onSelectionChange();
+        }
+
+        function analyzeGraph() {
+            if (!analysisTools) return;
+            
+            showLoadingSpinner(true);
+            
+            setTimeout(() => {
+                // Run various analyses
+                analysisTools.calculateDegreeCentrality();
+                analysisTools.detectCommunitiesLouvain();
+                analysisTools.updateStatistics();
+                
+                // Show analysis results
+                const resultsDiv = document.getElementById('analysis-results');
+                resultsDiv.style.display = 'block';
+                resultsDiv.innerHTML = `
+                    <div class="result-item">
+                        <div class="result-title">Analysis Complete</div>
+                        <div class="result-value">
+                            • Degree centrality calculated<br>
+                            • Communities detected<br>
+                            • Statistics updated
+                        </div>
+                    </div>
+                `;
+                
+                showLoadingSpinner(false);
+            }, 1000);
+        }
+
+        function exportGraph() {
+            if (!graph) return;
+            
+            const format = prompt('Export format (json, graphml, gexf, csv):', 'json');
+            if (format && ['json', 'graphml', 'gexf', 'csv'].includes(format.toLowerCase())) {
+                exportFormat(format.toLowerCase());
+            }
+        }
+
+        function resetGraph() {
+            if (!graph) return;
+            
+            if (confirm('Reset the graph? This will remove all nodes and links.')) {
+                graph.setGraphData({ nodes: [], links: [] });
+                loadDemoData();
+                updateNodeSelects();
+            }
+        }
+
+        // Layout functions
+        function setLayout(layoutType) {
+            if (!graph) return;
+            
+            // Update button states
+            document.querySelectorAll('.layout-toggle').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.querySelector(`[data-layout="${layoutType}"]`).classList.add('active');
+            
+            // Apply layout
+            graph.setLayout(layoutType);
+        }
+
+        function togglePhysics() {
+            if (!graph) return;
+            
+            graph.options.enablePhysics = !graph.options.enablePhysics;
+            if (graph.options.enablePhysics) {
+                graph.simulation.alpha(1).restart();
+            } else {
+                graph.simulation.alpha(0);
+            }
+        }
+
+        // Analysis functions
+        function calculateCentrality(type) {
+            if (!analysisTools) return;
+            
+            showLoadingSpinner(true);
+            
+            setTimeout(() => {
+                switch (type) {
+                    case 'degree':
+                        analysisTools.calculateDegreeCentrality();
+                        break;
+                    case 'betweenness':
+                        analysisTools.calculateBetweennessCentrality();
+                        break;
+                    case 'closeness':
+                        analysisTools.calculateClosenessCentrality();
+                        break;
+                    case 'pagerank':
+                        analysisTools.calculatePageRank();
+                        break;
+                }
+                showLoadingSpinner(false);
+            }, 500);
+        }
+
+        function detectCommunities(algorithm) {
+            if (!analysisTools) return;
+            
+            showLoadingSpinner(true);
+            
+            setTimeout(() => {
+                switch (algorithm) {
+                    case 'louvain':
+                        analysisTools.detectCommunitiesLouvain();
+                        break;
+                    case 'label':
+                        analysisTools.detectCommunitiesLabelPropagation();
+                        break;
+                }
+                showLoadingSpinner(false);
+            }, 1000);
+        }
+
+        function findCliques() {
+            if (!analysisTools) return;
+            
+            showLoadingSpinner(true);
+            
+            setTimeout(() => {
+                analysisTools.findCliques();
+                showLoadingSpinner(false);
+            }, 800);
+        }
+
+        function findShortestPath() {
+            const sourceId = document.getElementById('source-node').value;
+            const targetId = document.getElementById('target-node').value;
+            const resultsDiv = document.getElementById('path-results');
+            
+            if (!sourceId || !targetId) {
+                resultsDiv.textContent = 'Please select both source and target nodes';
+                return;
+            }
+            
+            if (sourceId === targetId) {
+                resultsDiv.textContent = 'Source and target must be different';
+                return;
+            }
+            
+            if (graph) {
+                graph.highlightPath(sourceId, targetId);
+                resultsDiv.textContent = 'Path highlighted on graph';
+            }
+        }
+
+        function updateStatistics() {
+            if (analysisTools) {
+                analysisTools.updateStatistics();
+            }
+            updateAllStats();
+        }
+
+        // Settings functions
+        function updateNodeRadius(value) {
+            document.getElementById('node-radius-value').textContent = value;
+            if (graph) {
+                graph.options.nodeRadius = parseInt(value);
+                graph.nodeLayer.selectAll('.node circle')
+                    .transition()
+                    .duration(300)
+                    .attr('r', value);
+            }
+        }
+
+        function updateLinkDistance(value) {
+            document.getElementById('link-distance-value').textContent = value;
+            if (graph) {
+                graph.options.linkDistance = parseInt(value);
+                graph.simulation.force('link').distance(parseInt(value));
+                graph.simulation.alpha(0.3).restart();
+            }
+        }
+
+        function updateChargeStrength(value) {
+            document.getElementById('charge-strength-value').textContent = value;
+            if (graph) {
+                graph.options.chargeStrength = parseInt(value);
+                graph.simulation.force('charge').strength(parseInt(value));
+                graph.simulation.alpha(0.3).restart();
+            }
+        }
+
+        function toggleClustering(enabled) {
+            if (graph) {
+                graph.options.enableClustering = enabled;
+            }
+        }
+
+        function toggleLabels(enabled) {
+            if (graph) {
+                graph.labelLayer.style('display', enabled ? 'block' : 'none');
+            }
+        }
+
+        function toggleWebSocket(enabled) {
+            if (realTimeIntegration) {
+                if (enabled) {
+                    alert('WebSocket integration would connect to real-time data source');
+                } else {
+                    realTimeIntegration.disconnect();
+                }
+            }
+        }
+
+        function toggleCollaboration(enabled) {
+            if (realTimeIntegration) {
+                realTimeIntegration.options.enableCollaboration = enabled;
+                if (enabled) {
+                    alert('Collaborative mode would enable multi-user editing');
+                }
+            }
+        }
+
+        function updateConfidenceThreshold(value) {
+            document.getElementById('confidence-threshold-value').textContent = value;
+            // Update confidence visualization
+            if (graph) {
+                graph.nodeLayer.selectAll('.confidence-ring')
+                    .style('display', d => (d.confidence || 0.5) >= parseFloat(value) ? 'block' : 'none');
+            }
+        }
+
+        // Export functions
+        function exportFormat(format) {
+            if (!graph) return;
+            
+            try {
+                const url = graph.exportGraph(format);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `knowledge-graph-${new Date().toISOString().slice(0, 10)}.${format}`;
+                a.click();
+                URL.revokeObjectURL(url);
+            } catch (error) {
+                console.error('Export failed:', error);
+                alert('Export failed. Please try again.');
+            }
+        }
+
+        function generateReport() {
+            if (analysisTools) {
+                analysisTools.generateAnalysisReport();
+            }
+        }
+    </script>
+</body>
+</html>

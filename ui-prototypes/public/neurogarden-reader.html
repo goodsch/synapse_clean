@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroGarden Reader - Advanced Visualization Interface</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/dist/vis-network.min.css">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="neurogarden-reader.css">
+</head>
+<body>
+    <!-- Main Application Container -->
+    <div id="app" class="app-container">
+        
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <button class="nav-button" id="sidebar-toggle">
+                    <span class="icon">☰</span>
+                </button>
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">NeuroGarden</span>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <div class="search-bar">
+                    <input type="text" placeholder="Semantic search across documents..." id="global-search">
+                    <button class="search-button">🔍</button>
+                </div>
+            </div>
+            
+            <div class="nav-right">
+                <button class="nav-button" id="reading-mode-toggle" title="Toggle Reading Mode">📖</button>
+                <button class="nav-button" id="ai-assistant-toggle" title="AI Assistant">🤖</button>
+                <button class="nav-button" id="collaboration-toggle" title="Collaboration">👥</button>
+                <button class="nav-button" id="settings-toggle" title="Settings">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-section">
+                    <h3>Documents</h3>
+                    <div class="document-tree" id="document-tree">
+                        <!-- Document tree will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Collections</h3>
+                    <div class="collection-list" id="collection-list">
+                        <!-- Collections will be populated here -->
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Reading History</h3>
+                    <div class="reading-history" id="reading-history">
+                        <!-- Reading history will be populated here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Split-Screen Reader -->
+            <div class="reader-container">
+                
+                <!-- Document Reader Pane -->
+                <div class="document-pane" id="document-pane">
+                    <div class="document-header">
+                        <div class="document-meta">
+                            <h1 class="document-title" id="document-title">Neural Processing in Biological-Inspired Systems</h1>
+                            <div class="document-info">
+                                <span class="doc-author">Dr. Sarah Chen</span>
+                                <span class="doc-date">Updated 2 hours ago</span>
+                                <span class="reading-time">15 min read</span>
+                                <span class="annotation-count">12 annotations</span>
+                            </div>
+                        </div>
+                        
+                        <div class="document-controls">
+                            <button class="control-btn" id="speed-reading-toggle">⚡ Speed Reading</button>
+                            <button class="control-btn" id="focus-mode-toggle">🎯 Focus Mode</button>
+                            <button class="control-btn" id="annotation-mode-toggle">✏️ Annotate</button>
+                            <button class="control-btn" id="graph-sync-toggle">🔗 Sync Graph</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Reading Progress Bar -->
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reading-progress"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="words-read">0</span> / <span id="total-words">2,847</span> words
+                        </div>
+                    </div>
+                    
+                    <!-- Document Content -->
+                    <article class="document-content" id="document-content">
+                        <!-- Content will be loaded here -->
+                    </article>
+                    
+                    <!-- Speed Reading Overlay -->
+                    <div class="speed-reading-overlay hidden" id="speed-reading-overlay">
+                        <div class="speed-reading-display">
+                            <div class="current-word" id="current-word">Loading...</div>
+                            <div class="word-context" id="word-context">...</div>
+                        </div>
+                        <div class="speed-controls">
+                            <button id="speed-slower">-</button>
+                            <span class="wpm-display" id="wpm-display">250 WPM</span>
+                            <button id="speed-faster">+</button>
+                            <button id="speed-play-pause">⏸️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Knowledge Graph Pane -->
+                <div class="graph-pane" id="graph-pane">
+                    <div class="graph-header">
+                        <h3>Knowledge Graph</h3>
+                        <div class="graph-controls">
+                            <button class="graph-control" id="layout-force">Force</button>
+                            <button class="graph-control active" id="layout-hierarchical">Tree</button>
+                            <button class="graph-control" id="layout-circular">Circle</button>
+                            <button class="graph-control" id="fullscreen-graph">⛶</button>
+                        </div>
+                    </div>
+                    
+                    <div class="graph-container">
+                        <div id="knowledge-graph" class="knowledge-graph"></div>
+                        
+                        <!-- Graph Legend -->
+                        <div class="graph-legend">
+                            <div class="legend-item">
+                                <span class="legend-color person"></span>
+                                <span>Person</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color organization"></span>
+                                <span>Organization</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color concept"></span>
+                                <span>Concept</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color location"></span>
+                                <span>Location</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Related Documents Panel -->
+                    <div class="related-documents">
+                        <h4>Related Documents</h4>
+                        <div id="related-docs-list" class="related-list">
+                            <!-- Related documents will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Assistant Panel -->
+            <div class="ai-assistant-panel hidden" id="ai-assistant">
+                <div class="assistant-header">
+                    <h3>AI Research Assistant</h3>
+                    <button class="close-btn" id="close-ai-assistant">×</button>
+                </div>
+                
+                <div class="assistant-tabs">
+                    <button class="tab-btn active" data-tab="chat">💬 Chat</button>
+                    <button class="tab-btn" data-tab="summary">📄 Summary</button>
+                    <button class="tab-btn" data-tab="insights">💡 Insights</button>
+                    <button class="tab-btn" data-tab="references">🔗 References</button>
+                </div>
+                
+                <div class="assistant-content">
+                    <!-- Chat Tab -->
+                    <div class="tab-content active" id="chat-tab">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="assistant-message">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    Hi! I'm your AI research assistant. I can help you understand this document, find connections, generate summaries, and answer questions about the content.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" placeholder="Ask me anything about this document..." id="chat-input">
+                            <button class="send-btn" id="send-message">➤</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Summary Tab -->
+                    <div class="tab-content" id="summary-tab">
+                        <div class="summary-controls">
+                            <label>Summary Level:</label>
+                            <select id="summary-level">
+                                <option value="brief">Brief (1-2 paragraphs)</option>
+                                <option value="detailed" selected>Detailed (3-5 paragraphs)</option>
+                                <option value="comprehensive">Comprehensive (Full analysis)</option>
+                            </select>
+                            <button class="generate-btn" id="generate-summary">Generate Summary</button>
+                        </div>
+                        <div class="summary-content" id="summary-content">
+                            <!-- Generated summaries will appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Insights Tab -->
+                    <div class="tab-content" id="insights-tab">
+                        <div class="insights-list" id="insights-list">
+                            <!-- AI-generated insights will appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- References Tab -->
+                    <div class="tab-content" id="references-tab">
+                        <div class="references-list" id="references-list">
+                            <!-- Cross-references and citations will appear here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collaboration Panel -->
+            <div class="collaboration-panel hidden" id="collaboration-panel">
+                <div class="collab-header">
+                    <h3>Collaboration</h3>
+                    <button class="close-btn" id="close-collaboration">×</button>
+                </div>
+                
+                <div class="collab-tabs">
+                    <button class="tab-btn active" data-tab="annotations">📝 Annotations</button>
+                    <button class="tab-btn" data-tab="discussions">💬 Discussions</button>
+                    <button class="tab-btn" data-tab="sharing">📤 Sharing</button>
+                </div>
+                
+                <div class="collab-content">
+                    <!-- Annotations Tab -->
+                    <div class="tab-content active" id="annotations-tab">
+                        <div class="annotation-types">
+                            <button class="annotation-type" data-type="highlight">🎨 Highlight</button>
+                            <button class="annotation-type" data-type="note">📝 Note</button>
+                            <button class="annotation-type" data-type="connection">🔗 Connection</button>
+                            <button class="annotation-type" data-type="question">❓ Question</button>
+                        </div>
+                        <div class="annotations-list" id="annotations-list">
+                            <!-- Annotations will be listed here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Discussions Tab -->
+                    <div class="tab-content" id="discussions-tab">
+                        <div class="discussion-threads" id="discussion-threads">
+                            <!-- Discussion threads will appear here -->
+                        </div>
+                    </div>
+                    
+                    <!-- Sharing Tab -->
+                    <div class="tab-content" id="sharing-tab">
+                        <div class="sharing-options">
+                            <button class="share-btn" id="share-link">📋 Copy Link</button>
+                            <button class="share-btn" id="export-annotations">📤 Export Annotations</button>
+                            <button class="share-btn" id="create-collection">📚 Add to Collection</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Entity Tooltip -->
+        <div class="entity-tooltip hidden" id="entity-tooltip">
+            <div class="tooltip-content">
+                <div class="tooltip-header">
+                    <span class="entity-name"></span>
+                    <span class="entity-type"></span>
+                </div>
+                <div class="tooltip-body">
+                    <div class="entity-description"></div>
+                    <div class="entity-connections"></div>
+                </div>
+                <div class="tooltip-actions">
+                    <button class="tooltip-btn">Explore</button>
+                    <button class="tooltip-btn">Add to Graph</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Annotation Modal -->
+        <div class="annotation-modal hidden" id="annotation-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Add Annotation</h3>
+                    <button class="close-btn" id="close-annotation-modal">×</button>
+                </div>
+                <div class="modal-body">
+                    <div class="annotation-preview" id="annotation-preview">
+                        <!-- Selected text preview -->
+                    </div>
+                    <div class="annotation-form">
+                        <select id="annotation-type-select">
+                            <option value="highlight">Highlight</option>
+                            <option value="note">Note</option>
+                            <option value="connection">Connection</option>
+                            <option value="question">Question</option>
+                        </select>
+                        <textarea id="annotation-text" placeholder="Add your note or question..."></textarea>
+                        <div class="annotation-tags">
+                            <input type="text" id="annotation-tags-input" placeholder="Tags (comma-separated)">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="modal-btn secondary" id="cancel-annotation">Cancel</button>
+                    <button class="modal-btn primary" id="save-annotation">Save Annotation</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Focus Mode Overlay -->
+        <div class="focus-mode-overlay hidden" id="focus-mode-overlay">
+            <div class="focus-content">
+                <div class="focus-paragraph" id="focus-paragraph">
+                    <!-- Current paragraph content -->
+                </div>
+                <div class="focus-controls">
+                    <button id="focus-prev">← Previous</button>
+                    <span class="focus-progress" id="focus-progress">1 of 15</span>
+                    <button id="focus-next">Next →</button>
+                    <button id="focus-exit">Exit Focus</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="neurogarden-reader.js"></script>
+    <script>
+        // Initialize the NeuroGarden Reader
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🧠 NeuroGarden Reader - Advanced Visualization Interface');
+            console.log('📚 Features: Split-screen, AI assistant, collaboration, speed reading');
+            
+            // Initialize the reader application
+            if (window.NeuroGardenReader) {
+                window.readerApp = new NeuroGardenReader();
+                window.readerApp.initialize();
+            }
+        });
+    </script>
+</body>
+</html>

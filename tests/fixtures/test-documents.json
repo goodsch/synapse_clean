@@ -1,0 +1,59 @@
+{
+  "documents": [
+    {
+      "id": 1,
+      "title": "Test Document 1",
+      "format": "txt",
+      "size": 1024,
+      "uploaded_at": "2025-09-30T12:00:00Z",
+      "content": "This is test document content for unit testing.",
+      "metadata": {
+        "author": "Test Author",
+        "created": "2025-09-30"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Test EPUB Document",
+      "format": "epub",
+      "size": 2048,
+      "uploaded_at": "2025-09-30T13:00:00Z",
+      "content": "<html><body><h1>EPUB Content</h1><p>Test EPUB paragraph.</p></body></html>",
+      "metadata": {
+        "author": "EPUB Author",
+        "publisher": "Test Publisher"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Test PDF Document",
+      "format": "pdf",
+      "size": 4096,
+      "uploaded_at": "2025-09-30T14:00:00Z",
+      "content": "PDF text content extracted for testing.",
+      "metadata": {
+        "pages": 10,
+        "author": "PDF Author"
+      }
+    }
+  ],
+  "emptyLibrary": [],
+  "apiResponses": {
+    "success": {
+      "status": 200,
+      "data": {
+        "id": 1,
+        "title": "Test Document 1",
+        "content": "Document content"
+      }
+    },
+    "notFound": {
+      "status": 404,
+      "error": "Document not found"
+    },
+    "serverError": {
+      "status": 500,
+      "error": "Internal server error"
+    }
+  }
+}

@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Neural Components - Processing Pipeline & Knowledge Graph</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&family=SF+Mono&display=swap" rel="stylesheet">
+    
+    <!-- D3.js for graph visualization -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    
+    <!-- External CSS -->
+    <link rel="stylesheet" href="neural-styles.css">
+    
+    <style>
+        /* Component-specific overrides */
+        .neural-dashboard {
+            background: var(--color-paper);
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 300px 1fr 400px;
+            grid-template-rows: 60px 1fr;
+            grid-template-areas: 
+                "sidebar header status"
+                "sidebar main graph";
+        }
+        
+        .neural-sidebar {
+            grid-area: sidebar;
+            background: var(--color-paper-warm);
+            border-right: 1px solid var(--color-annotation);
+            padding: var(--space-lg);
+        }
+        
+        .neural-header {
+            grid-area: header;
+            background: white;
+            border-bottom: 1px solid var(--color-annotation);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 var(--space-xl);
+        }
+        
+        .neural-status-panel {
+            grid-area: status;
+            background: var(--color-accent-lightest);
+            border-bottom: 1px solid var(--color-annotation);
+            border-left: 1px solid var(--color-annotation);
+            padding: var(--space-md);
+        }
+        
+        .neural-main {
+            grid-area: main;
+            background: white;
+            overflow-y: auto;
+            padding: var(--space-xl);
+        }
+        
+        .neural-graph-panel {
+            grid-area: graph;
+            background: var(--color-graph-bg);
+            border-left: 1px solid var(--color-annotation);
+            display: flex;
+            flex-direction: column;
+        }
+    </style>
+</head>
+<body>
+    <div class="neural-dashboard">
+        <!-- Sidebar Navigation -->
+        <aside class="neural-sidebar">
+            <div class="logo neural-logo">
+                <span class="logo-icon neural-pulse">🧠</span>
+                <span>Neural Core</span>
+            </div>
+            
+            <nav class="neural-nav">
+                <div class="nav-section">
+                    <div class="nav-title">Pipeline</div>
+                    <div class="nav-item active" data-view="pipeline">
+                        <span class="nav-icon">⚡</span>
+                        <span>Processing Status</span>
+                        <span class="status-indicator active"></span>
+                    </div>
+                    <div class="nav-item" data-view="stages">
+                        <span class="nav-icon">🔄</span>
+                        <span>15 Stages</span>
+                        <span class="progress-badge">12/15</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Knowledge Graph</div>
+                    <div class="nav-item" data-view="graph">
+                        <span class="nav-icon">🕸️</span>
+                        <span>Interactive Viewer</span>
+                        <span class="count-badge">2,847</span>
+                    </div>
+                    <div class="nav-item" data-view="entities">
+                        <span class="nav-icon">🏷️</span>
+                        <span>Entity Recognition</span>
+                        <span class="count-badge">456</span>
+                    </div>
+                </div>
+                
+                <div class="nav-section">
+                    <div class="nav-title">Memory System</div>
+                    <div class="nav-item" data-view="decay">
+                        <span class="nav-icon">⏳</span>
+                        <span>Neural Decay</span>
+                        <span class="decay-indicator moderate"></span>
+                    </div>
+                    <div class="nav-item" data-view="pathways">
+                        <span class="nav-icon">🛤️</span>
+                        <span>Memory Pathways</span>
+                        <span class="pathway-strength strong"></span>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Header -->
+        <header class="neural-header">
+            <div class="header-title">
+                <h1>Neural Processing Dashboard</h1>
+                <span class="header-subtitle">Real-time system monitoring & control</span>
+            </div>
+            
+            <div class="header-controls">
+                <button class="neural-btn secondary" onclick="pauseProcessing()">
+                    <span class="btn-icon">⏸️</span>
+                    Pause
+                </button>
+                <button class="neural-btn primary" onclick="startProcessing()">
+                    <span class="btn-icon">▶️</span>
+                    Process
+                </button>
+            </div>
+        </header>
+        
+        <!-- Status Panel -->
+        <aside class="neural-status-panel">
+            <div class="status-widgets">
+                <div class="status-widget">
+                    <div class="widget-icon">🔗</div>
+                    <div class="widget-content">
+                        <div class="widget-label">WebSocket</div>
+                        <div class="widget-value connected">Connected</div>
+                    </div>
+                </div>
+                
+                <div class="status-widget">
+                    <div class="widget-icon">📊</div>
+                    <div class="widget-content">
+                        <div class="widget-label">Queue</div>
+                        <div class="widget-value">23 docs</div>
+                    </div>
+                </div>
+                
+                <div class="status-widget">
+                    <div class="widget-icon">⚡</div>
+                    <div class="widget-content">
+                        <div class="widget-label">Processing</div>
+                        <div class="widget-value active">Active</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Content Area -->
+        <main class="neural-main" id="mainContent">
+            <!-- Processing Pipeline View (Default) -->
+            <section class="view-content active" id="pipelineView">
+                <div class="section-header">
+                    <h2>15-Stage Processing Pipeline</h2>
+                    <p>Biological-inspired text processing with hierarchical knowledge extraction</p>
+                </div>
+                
+                <div class="pipeline-container">
+                    <!-- Stage 1: Input Reception -->
+                    <div class="pipeline-stage completed" data-stage="1">
+                        <div class="stage-header">
+                            <span class="stage-number">1</span>
+                            <span class="stage-title">Input Reception</span>
+                            <span class="stage-status completed">✓</span>
+                        </div>
+                        <div class="stage-description">Document ingestion and initial parsing</div>
+                        <div class="stage-metrics">
+                            <span class="metric">Processing: 0.23s</span>
+                            <span class="metric">Throughput: 2.1MB/s</span>
+                        </div>
+                        <div class="stage-flow"></div>
+                    </div>
+                    
+                    <!-- Stage 2: Sensory Processing -->
+                    <div class="pipeline-stage completed" data-stage="2">
+                        <div class="stage-header">
+                            <span class="stage-number">2</span>
+                            <span class="stage-title">Sensory Processing</span>
+                            <span class="stage-status completed">✓</span>
+                        </div>
+                        <div class="stage-description">Text cleaning and format standardization</div>
+                        <div class="stage-metrics">
+                            <span class="metric">Processing: 0.15s</span>
+                            <span class="metric">Accuracy: 99.7%</span>
+                        </div>
+                        <div class="stage-flow"></div>
+                    </div>
+                    
+                    <!-- Stage 3: Attention Mechanism -->
+                    <div class="pipeline-stage processing" data-stage="3">
+                        <div class="stage-header">
+                            <span class="stage-number">3</span>
+                            <span class="stage-title">Attention Mechanism</span>
+                            <span class="stage-status processing">
+                                <div class="processing-spinner"></div>
+                            </span>
+                        </div>
+                        <div class="stage-description">Focus detection and relevance scoring</div>
+                        <div class="stage-progress">
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 67%"></div>
+                            </div>
+                            <span class="progress-text">67% Complete</span>
+                        </div>
+                        <div class="stage-flow active"></div>
+                    </div>
+                    
+                    <!-- Stage 4-15: Remaining stages -->
+                    <div class="pipeline-stage pending" data-stage="4">
+                        <div class="stage-header">
+                            <span class="stage-number">4</span>
+                            <span class="stage-title">Token Analysis</span>
+                            <span class="stage-status pending">⏳</span>
+                        </div>
+                        <div class="stage-description">Lexical analysis and tokenization</div>
+                        <div class="stage-flow"></div>
+                    </div>
+                    
+                    <!-- Continue with remaining stages... -->
+                    <div class="pipeline-stages-grid">
+                        <div class="stage-mini pending">
+                            <span class="mini-number">5</span>
+                            <span class="mini-title">Entity Recognition</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">6</span>
+                            <span class="mini-title">Semantic Parsing</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">7</span>
+                            <span class="mini-title">Context Analysis</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">8</span>
+                            <span class="mini-title">Relationship Mapping</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">9</span>
+                            <span class="mini-title">Hierarchical Structuring</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">10</span>
+                            <span class="mini-title">Knowledge Integration</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">11</span>
+                            <span class="mini-title">Memory Consolidation</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">12</span>
+                            <span class="mini-title">Pattern Recognition</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">13</span>
+                            <span class="mini-title">Quality Assessment</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">14</span>
+                            <span class="mini-title">Index Generation</span>
+                        </div>
+                        <div class="stage-mini pending">
+                            <span class="mini-number">15</span>
+                            <span class="mini-title">Output Formation</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Processing Queue Panel -->
+                <div class="processing-queue">
+                    <h3>Document Processing Queue</h3>
+                    <div class="queue-items">
+                        <div class="queue-item processing">
+                            <span class="queue-icon">📄</span>
+                            <div class="queue-content">
+                                <div class="queue-title">Neural Architecture Research.pdf</div>
+                                <div class="queue-status">Stage 3 - Attention Mechanism</div>
+                            </div>
+                            <div class="queue-progress">67%</div>
+                        </div>
+                        
+                        <div class="queue-item pending">
+                            <span class="queue-icon">📑</span>
+                            <div class="queue-content">
+                                <div class="queue-title">System Requirements.docx</div>
+                                <div class="queue-status">Waiting in queue</div>
+                            </div>
+                            <div class="queue-priority high">High</div>
+                        </div>
+                        
+                        <div class="queue-item pending">
+                            <span class="queue-icon">📊</span>
+                            <div class="queue-content">
+                                <div class="queue-title">Performance Metrics.xlsx</div>
+                                <div class="queue-status">Waiting in queue</div>
+                            </div>
+                            <div class="queue-priority normal">Normal</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Neural Decay Dashboard View -->
+            <section class="view-content" id="decayView">
+                <div class="section-header">
+                    <h2>Neural Decay Dashboard</h2>
+                    <p>Memory strength visualization and decay pattern analysis</p>
+                </div>
+                
+                <div class="decay-visualization">
+                    <div class="decay-controls">
+                        <div class="control-group">
+                            <label>Decay Rate</label>
+                            <input type="range" class="decay-slider" min="0.1" max="2.0" step="0.1" value="0.8" id="decayRate">
+                            <span class="slider-value">0.8x</span>
+                        </div>
+                        
+                        <div class="control-group">
+                            <label>Time Window</label>
+                            <select class="time-selector">
+                                <option value="1h">1 Hour</option>
+                                <option value="24h" selected>24 Hours</option>
+                                <option value="7d">7 Days</option>
+                                <option value="30d">30 Days</option>
+                            </select>
+                        </div>
+                        
+                        <button class="neural-btn primary" onclick="simulateDecay()">
+                            Simulate Decay
+                        </button>
+                    </div>
+                    
+                    <div class="decay-chart" id="decayChart">
+                        <!-- D3.js decay visualization will be rendered here -->
+                    </div>
+                </div>
+                
+                <!-- Memory Pathway Animations -->
+                <div class="pathway-container">
+                    <h3>Active Memory Pathways</h3>
+                    <div class="pathway-grid">
+                        <div class="memory-pathway strong">
+                            <div class="pathway-header">
+                                <span class="pathway-name">Core Concepts</span>
+                                <span class="pathway-strength strong">Strong</span>
+                            </div>
+                            <div class="pathway-visualization">
+                                <div class="pathway-flow"></div>
+                                <div class="pathway-nodes">
+                                    <div class="pathway-node active"></div>
+                                    <div class="pathway-node active"></div>
+                                    <div class="pathway-node active"></div>
+                                    <div class="pathway-node fading"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="memory-pathway moderate">
+                            <div class="pathway-header">
+                                <span class="pathway-name">Technical Details</span>
+                                <span class="pathway-strength moderate">Moderate</span>
+                            </div>
+                            <div class="pathway-visualization">
+                                <div class="pathway-flow"></div>
+                                <div class="pathway-nodes">
+                                    <div class="pathway-node active"></div>
+                                    <div class="pathway-node fading"></div>
+                                    <div class="pathway-node weak"></div>
+                                    <div class="pathway-node weak"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="memory-pathway weak">
+                            <div class="pathway-header">
+                                <span class="pathway-name">Reference Materials</span>
+                                <span class="pathway-strength weak">Weak</span>
+                            </div>
+                            <div class="pathway-visualization">
+                                <div class="pathway-flow"></div>
+                                <div class="pathway-nodes">
+                                    <div class="pathway-node weak"></div>
+                                    <div class="pathway-node weak"></div>
+                                    <div class="pathway-node decaying"></div>
+                                    <div class="pathway-node decaying"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+        <!-- Knowledge Graph Panel -->
+        <aside class="neural-graph-panel">
+            <div class="graph-header">
+                <h3>Knowledge Graph</h3>
+                <div class="graph-controls">
+                    <button class="graph-btn" title="Center Graph" onclick="centerGraph()">🎯</button>
+                    <button class="graph-btn" title="Zoom Fit" onclick="zoomFit()">🔍</button>
+                    <button class="graph-btn" title="Expand All" onclick="expandAll()">📤</button>
+                </div>
+            </div>
+            
+            <div class="graph-search">
+                <input type="text" class="graph-search-input" placeholder="Search nodes..." id="graphSearch">
+                <button class="search-btn">🔍</button>
+            </div>
+            
+            <div class="graph-legend">
+                <div class="legend-item">
+                    <span class="legend-color concept"></span>
+                    <span>Concepts</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color entity"></span>
+                    <span>Entities</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color relationship"></span>
+                    <span>Relations</span>
+                </div>
+            </div>
+            
+            <div class="graph-canvas" id="knowledgeGraph">
+                <!-- D3.js interactive graph will be rendered here -->
+            </div>
+            
+            <div class="graph-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Nodes</span>
+                    <span class="stat-value">2,847</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Edges</span>
+                    <span class="stat-value">8,234</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Clusters</span>
+                    <span class="stat-value">23</span>
+                </div>
+            </div>
+        </aside>
+    </div>
+    
+    <!-- Neural Interactions JavaScript -->
+    <script src="neural-interactions.js"></script>
+    
+    <script>
+        console.log('🧠 Synapse Neural Components Dashboard');
+        console.log('⚡ Processing pipeline with 15 stages');
+        console.log('🕸️ Interactive knowledge graph viewer');
+        console.log('⏳ Neural decay visualization system');
+    </script>
+</body>
+</html>

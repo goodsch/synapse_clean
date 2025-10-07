@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Processing Dashboard - Synapse</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #020617;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --gradient-neural: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Neural Network Background Animation */
+        .neural-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.05;
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .neural-connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            animation: flow 2s infinite linear;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.1; transform: scale(1); }
+            50% { opacity: 0.3; transform: scale(1.5); }
+        }
+
+        @keyframes flow {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Header */
+        .header {
+            background: var(--darker-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-neural);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        /* Main Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+            min-height: calc(100vh - 80px);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            background: var(--gradient-neural);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+        }
+
+        /* Processing Pipeline */
+        .pipeline-layer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border-left: 3px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .pipeline-layer.active {
+            border-left-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .pipeline-layer.processing {
+            border-left-color: var(--warning-color);
+            background: rgba(245, 158, 11, 0.1);
+            animation: processingPulse 2s infinite;
+        }
+
+        @keyframes processingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .layer-info {
+            flex: 1;
+        }
+
+        .layer-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .layer-description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .layer-progress {
+            width: 60px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .layer-progress-fill {
+            height: 100%;
+            background: var(--gradient-neural);
+            border-radius: 2px;
+            transition: width 0.5s ease;
+        }
+
+        /* Metrics */
+        .metric {
+            text-align: center;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            background: var(--gradient-neural);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Source Management */
+        .source-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .source-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .source-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 16px;
+        }
+
+        .source-icon.pdf { background: var(--danger-color); }
+        .source-icon.video { background: var(--warning-color); }
+        .source-icon.web { background: var(--accent-color); }
+        .source-icon.doc { background: var(--secondary-color); }
+
+        .source-info {
+            flex: 1;
+        }
+
+        .source-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .source-status {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .source-progress {
+            width: 80px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: var(--success-color);
+        }
+
+        /* Activity Feed */
+        .activity-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .activity-description {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+                padding: 1rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Neural Network Background -->
+    <div class="neural-bg" id="neuralBg"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🧠</div>
+            <div>
+                <h1 style="font-size: 1.25rem; font-weight: 600;">Synapse Cortex</h1>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Neural Processing Dashboard</p>
+            </div>
+        </div>
+        <div class="status-indicator">
+            <div class="status-dot"></div>
+            <span>Processing Active</span>
+        </div>
+    </header>
+
+    <!-- Main Dashboard -->
+    <main class="dashboard">
+        <!-- Processing Pipeline -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">15-Layer Processing Pipeline</h2>
+                <div class="card-icon">⚡</div>
+            </div>
+            <div class="pipeline-layers">
+                <div class="pipeline-layer active">
+                    <div class="layer-info">
+                        <div class="layer-name">Lexical Analysis</div>
+                        <div class="layer-description">Tokenization complete</div>
+                    </div>
+                    <div class="layer-progress">
+                        <div class="layer-progress-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="pipeline-layer active">
+                    <div class="layer-info">
+                        <div class="layer-name">Syntactic Parsing</div>
+                        <div class="layer-description">Grammar structures</div>
+                    </div>
+                    <div class="layer-progress">
+                        <div class="layer-progress-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="pipeline-layer active">
+                    <div class="layer-info">
+                        <div class="layer-name">Entity Extraction</div>
+                        <div class="layer-description">Named entities found</div>
+                    </div>
+                    <div class="layer-progress">
+                        <div class="layer-progress-fill" style="width: 100%"></div>
+                    </div>
+                </div>
+                <div class="pipeline-layer processing">
+                    <div class="layer-info">
+                        <div class="layer-name">Conceptual Mapping</div>
+                        <div class="layer-description">Analyzing concepts...</div>
+                    </div>
+                    <div class="layer-progress">
+                        <div class="layer-progress-fill" style="width: 75%"></div>
+                    </div>
+                </div>
+                <div class="pipeline-layer">
+                    <div class="layer-info">
+                        <div class="layer-name">Relational Linking</div>
+                        <div class="layer-description">Pending</div>
+                    </div>
+                    <div class="layer-progress">
+                        <div class="layer-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+                <div class="pipeline-layer">
+                    <div class="layer-info">
+                        <div class="layer-name">Contextual Analysis</div>
+                        <div class="layer-description">Queued</div>
+                    </div>
+                    <div class="layer-progress">
+                        <div class="layer-progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Metrics & Stats -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Processing Metrics</h2>
+                <div class="card-icon">📊</div>
+            </div>
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-value">156K</div>
+                    <div class="metric-label">Entities Processed</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">2.3K</div>
+                    <div class="metric-label">Concepts Mapped</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">89K</div>
+                    <div class="metric-label">Relations Found</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-value">99.7%</div>
+                    <div class="metric-label">Accuracy Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Source Management -->
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title">Active Sources</h2>
+                <div class="card-icon">📁</div>
+            </div>
+            <div class="sources">
+                <div class="source-item">
+                    <div class="source-icon pdf">📄</div>
+                    <div class="source-info">
+                        <div class="source-name">Neural Networks Research.pdf</div>
+                        <div class="source-status">Processing layer 4 of 15</div>
+                    </div>
+                    <div class="source-progress">75%</div>
+                </div>
+                <div class="source-item">
+                    <div class="source-icon video">🎥</div>
+                    <div class="source-info">
+                        <div class="source-name">AI Lecture Series.mp4</div>
+                        <div class="source-status">Transcription complete</div>
+                    </div>
+                    <div class="source-progress">100%</div>
+                </div>
+                <div class="source-item">
+                    <div class="source-icon web">🌐</div>
+                    <div class="source-info">
+                        <div class="source-name">arxiv.org/abs/2023...</div>
+                        <div class="source-status">Entity extraction</div>
+                    </div>
+                    <div class="source-progress">45%</div>
+                </div>
+                <div class="source-item">
+                    <div class="source-icon doc">📝</div>
+                    <div class="source-info">
+                        <div class="source-name">Project Documentation</div>
+                        <div class="source-status">Queued for processing</div>
+                    </div>
+                    <div class="source-progress">0%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Feed -->
+        <div class="card" style="grid-column: span 3;">
+            <div class="card-header">
+                <h2 class="card-title">Real-time Activity</h2>
+                <div class="card-icon">⚡</div>
+            </div>
+            <div class="activity-feed">
+                <div class="activity-item">
+                    <div class="activity-time">2 min ago</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Conceptual mapping completed for "deep learning architectures"</div>
+                        <div class="activity-description">Found 47 related concepts and 23 cross-references</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-time">5 min ago</div>
+                    <div class="activity-content">
+                        <div class="activity-title">New source added: "Transformer Architecture Paper"</div>
+                        <div class="activity-description">Queued for lexical analysis</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-time">8 min ago</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Entity extraction completed</div>
+                        <div class="activity-description">1,247 entities processed from video transcript</div>
+                    </div>
+                </div>
+                <div class="activity-item">
+                    <div class="activity-time">12 min ago</div>
+                    <div class="activity-content">
+                        <div class="activity-title">Cross-document linkage established</div>
+                        <div class="activity-description">Connected research papers with lecture content</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Neural background animation
+        function createNeuralBackground() {
+            const bg = document.getElementById('neuralBg');
+            const nodeCount = 20;
+            
+            for (let i = 0; i < nodeCount; i++) {
+                const node = document.createElement('div');
+                node.className = 'neural-node';
+                node.style.left = Math.random() * 100 + '%';
+                node.style.top = Math.random() * 100 + '%';
+                node.style.animationDelay = Math.random() * 3 + 's';
+                bg.appendChild(node);
+            }
+            
+            // Create connections
+            for (let i = 0; i < 10; i++) {
+                const connection = document.createElement('div');
+                connection.className = 'neural-connection';
+                connection.style.left = Math.random() * 100 + '%';
+                connection.style.top = Math.random() * 100 + '%';
+                connection.style.width = Math.random() * 200 + 100 + 'px';
+                connection.style.transform = `rotate(${Math.random() * 360}deg)`;
+                connection.style.animationDelay = Math.random() * 2 + 's';
+                bg.appendChild(connection);
+            }
+        }
+
+        // Simulate real-time updates
+        function simulateRealTimeUpdates() {
+            const activities = [
+                "Entity recognition completed for section 3.2",
+                "New relationship discovered between concepts",
+                "Contextual analysis in progress",
+                "Cross-reference validation successful",
+                "Hierarchical structure updated"
+            ];
+            
+            setInterval(() => {
+                // Update random metric
+                const metrics = document.querySelectorAll('.metric-value');
+                if (metrics.length > 0) {
+                    const randomMetric = metrics[Math.floor(Math.random() * metrics.length)];
+                    let currentValue = parseInt(randomMetric.textContent.replace(/[^\d]/g, ''));
+                    if (!isNaN(currentValue)) {
+                        randomMetric.textContent = (currentValue + Math.floor(Math.random() * 10) + 1) + 
+                            (randomMetric.textContent.includes('K') ? 'K' : '%');
+                    }
+                }
+                
+                // Add new activity
+                const activityFeed = document.querySelector('.activity-feed');
+                if (activityFeed && Math.random() > 0.7) {
+                    const newActivity = document.createElement('div');
+                    newActivity.className = 'activity-item';
+                    newActivity.innerHTML = `
+                        <div class="activity-time">Just now</div>
+                        <div class="activity-content">
+                            <div class="activity-title">${activities[Math.floor(Math.random() * activities.length)]}</div>
+                            <div class="activity-description">Processing layer ${Math.floor(Math.random() * 15) + 1} of 15</div>
+                        </div>
+                    `;
+                    activityFeed.insertBefore(newActivity, activityFeed.firstChild);
+                    
+                    // Remove old activities
+                    if (activityFeed.children.length > 6) {
+                        activityFeed.removeChild(activityFeed.lastChild);
+                    }
+                }
+            }, 5000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            createNeuralBackground();
+            simulateRealTimeUpdates();
+        });
+    </script>
+</body>
+</html>

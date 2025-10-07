@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Neural UI - Design Directions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="container">
+                <h1 class="logo">🧠 Synapse Neural UI</h1>
+                <p class="tagline">Choose Your Design Direction</p>
+            </div>
+        </header>
+
+        <!-- Design Directions Grid -->
+        <main class="main-content">
+            <div class="container">
+                <div class="designs-grid">
+                    <!-- Design 1: Enhanced Minimal/Scientific -->
+                    <div class="design-card" data-design="minimal">
+                        <div class="design-preview minimal-preview">
+                            <div class="preview-header">
+                                <div class="preview-nav">
+                                    <span class="nav-item">Dashboard</span>
+                                    <span class="nav-item">Analysis</span>
+                                    <span class="nav-item">Settings</span>
+                                </div>
+                            </div>
+                            <div class="preview-content">
+                                <div class="metric-card">
+                                    <span class="metric-value">98.5%</span>
+                                    <span class="metric-label">Accuracy</span>
+                                </div>
+                                <div class="graph-placeholder"></div>
+                            </div>
+                        </div>
+                        <h3>Enhanced Minimal/Scientific</h3>
+                        <p>Clean, focused interface with data-driven visualizations. Perfect for research and analytical workflows.</p>
+                        <button class="btn-primary" onclick="selectDesign('minimal')">Explore This Design</button>
+                    </div>
+
+                    <!-- Design 2: Advanced Biological/Organic -->
+                    <div class="design-card" data-design="organic">
+                        <div class="design-preview organic-preview">
+                            <div class="neural-network">
+                                <div class="neuron"></div>
+                                <div class="neuron"></div>
+                                <div class="neuron"></div>
+                                <div class="synapse"></div>
+                                <div class="synapse"></div>
+                            </div>
+                            <div class="organic-flow">
+                                <div class="flow-particle"></div>
+                                <div class="flow-particle"></div>
+                            </div>
+                        </div>
+                        <h3>Advanced Biological/Organic</h3>
+                        <p>Biomimetic interface with flowing animations and neural pathway visualizations.</p>
+                        <button class="btn-primary" onclick="selectDesign('organic')">Explore This Design</button>
+                    </div>
+
+                    <!-- Design 3: Data-Focused/Technical -->
+                    <div class="design-card" data-design="technical">
+                        <div class="design-preview technical-preview">
+                            <div class="terminal">
+                                <div class="terminal-line">&gt; neural_network.status()</div>
+                                <div class="terminal-line success">✓ All systems operational</div>
+                                <div class="terminal-line">&gt; analyze_patterns()</div>
+                                <div class="terminal-line info">Processing: 45,232 nodes</div>
+                            </div>
+                            <div class="data-grid">
+                                <div class="data-cell">0110</div>
+                                <div class="data-cell">1001</div>
+                                <div class="data-cell">0111</div>
+                                <div class="data-cell">1010</div>
+                            </div>
+                        </div>
+                        <h3>Data-Focused/Technical</h3>
+                        <p>Terminal-inspired interface with real-time data streams and technical metrics.</p>
+                        <button class="btn-primary" onclick="selectDesign('technical')">Explore This Design</button>
+                    </div>
+
+                    <!-- Design 4: Creative/Immersive -->
+                    <div class="design-card" data-design="immersive">
+                        <div class="design-preview immersive-preview">
+                            <div class="galaxy">
+                                <div class="star"></div>
+                                <div class="star"></div>
+                                <div class="star"></div>
+                                <div class="planet"></div>
+                            </div>
+                            <div class="thought-bubble">
+                                <span>💭</span>
+                            </div>
+                            <div class="gradient-wave"></div>
+                        </div>
+                        <h3>Creative/Immersive</h3>
+                        <p>Experimental interface with 3D elements, gradients, and immersive interactions.</p>
+                        <button class="btn-primary" onclick="selectDesign('immersive')">Explore This Design</button>
+                    </div>
+                </div>
+
+                <!-- Selected Design Detail View -->
+                <div id="detail-view" class="detail-view hidden">
+                    <button class="btn-back" onclick="backToGrid()">← Back to All Designs</button>
+                    <div id="detail-content"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <p>Synapse Neural UI Prototypes • Network-Ready Development Server</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Synapse Performance Monitor</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 30px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      opacity: 0.9;
+      font-size: 14px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      transition: transform 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.7;
+      margin-bottom: 12px;
+    }
+
+    .metric-value {
+      font-size: 36px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .metric-label {
+      font-size: 14px;
+      opacity: 0.6;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .status-healthy { background: #10b981; color: white; }
+    .status-degraded { background: #f59e0b; color: white; }
+    .status-warning { background: #ef4444; color: white; }
+    .status-critical { background: #dc2626; color: white; }
+
+    .chart-container {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    .chart {
+      height: 300px;
+      background: #0f172a;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #64748b;
+    }
+
+    .table-container {
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 24px;
+      overflow-x: auto;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      padding: 12px;
+      border-bottom: 2px solid #334155;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.7;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #334155;
+    }
+
+    tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 60px;
+      opacity: 0.5;
+    }
+
+    .spinner {
+      border: 3px solid #334155;
+      border-top: 3px solid #667eea;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .alert-item {
+      background: rgba(239, 68, 68, 0.1);
+      border-left: 4px solid #ef4444;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+    }
+
+    .alert-critical {
+      border-left-color: #dc2626;
+      background: rgba(220, 38, 38, 0.15);
+    }
+
+    .alert-warning {
+      border-left-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .alert-time {
+      font-size: 12px;
+      opacity: 0.6;
+      margin-top: 8px;
+    }
+
+    .recommendation-item {
+      background: rgba(59, 130, 246, 0.1);
+      border-left: 4px solid #3b82f6;
+      padding: 16px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+    }
+
+    .priority-high { border-left-color: #ef4444; }
+    .priority-medium { border-left-color: #f59e0b; }
+    .priority-low { border-left-color: #10b981; }
+
+    .connected {
+      color: #10b981;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pulse {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧠 Synapse Performance Monitor</h1>
+      <p class="subtitle">Real-time monitoring of 15-layer neural processing pipeline</p>
+      <div class="connected" id="connection-status" style="margin-top: 12px;">
+        <div class="pulse"></div>
+        <span>Connected</span>
+      </div>
+    </header>
+
+    <!-- Health & Overview -->
+    <div class="grid">
+      <div class="card">
+        <div class="card-title">System Health</div>
+        <div id="health-score" class="metric-value">--</div>
+        <div class="metric-label">
+          <span id="health-status" class="status-badge status-healthy">Healthy</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Active Processing</div>
+        <div id="active-processing" class="metric-value">--</div>
+        <div class="metric-label">Documents in pipeline</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">API Requests</div>
+        <div id="active-requests" class="metric-value">--</div>
+        <div class="metric-label">Active connections</div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Uptime</div>
+        <div id="uptime" class="metric-value">--</div>
+        <div class="metric-label">Hours online</div>
+      </div>
+    </div>
+
+    <!-- Layer Performance -->
+    <div class="chart-container">
+      <h2 style="margin-bottom: 20px;">15-Layer Processing Pipeline Performance</h2>
+      <div id="layer-metrics" class="loading">
+        <div class="spinner"></div>
+        <div>Loading layer metrics...</div>
+      </div>
+    </div>
+
+    <!-- Bottlenecks -->
+    <div class="table-container" style="margin-bottom: 20px;">
+      <h2 style="margin-bottom: 20px;">⚠️ Performance Bottlenecks</h2>
+      <div id="bottlenecks"></div>
+    </div>
+
+    <!-- Alerts -->
+    <div class="table-container" style="margin-bottom: 20px;">
+      <h2 style="margin-bottom: 20px;">🚨 Recent Alerts</h2>
+      <div id="alerts"></div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="table-container">
+      <h2 style="margin-bottom: 20px;">💡 Optimization Recommendations</h2>
+      <div id="recommendations"></div>
+    </div>
+  </div>
+
+  <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+  <script>
+    // Connect to monitoring WebSocket
+    const socket = io('/monitoring', {
+      reconnection: true,
+      reconnectionDelay: 1000,
+      reconnectionAttempts: Infinity
+    });
+
+    let healthScore = 0;
+    let healthStatus = 'healthy';
+
+    // Connection events
+    socket.on('connect', () => {
+      document.getElementById('connection-status').innerHTML = '<div class="pulse"></div><span>Connected</span>';
+      console.log('Connected to monitoring server');
+      socket.emit('get:snapshot');
+    });
+
+    socket.on('disconnect', () => {
+      document.getElementById('connection-status').innerHTML = '<span>Disconnected</span>';
+    });
+
+    // Snapshot updates
+    socket.on('snapshot', (snapshot) => {
+      updateOverview(snapshot);
+      updateLayerMetrics(snapshot.aggregates.layers);
+      updateBottlenecks(snapshot.bottlenecks);
+      updateAlerts(snapshot.alerts);
+    });
+
+    // Real-time updates
+    socket.on('layer:processed', (data) => {
+      console.log('Layer processed:', data);
+    });
+
+    socket.on('bottleneck:detected', (bottleneck) => {
+      console.warn('Bottleneck detected:', bottleneck);
+      socket.emit('get:snapshot'); // Refresh data
+    });
+
+    socket.on('alert:triggered', (alert) => {
+      console.warn('Alert triggered:', alert);
+      socket.emit('get:snapshot');
+    });
+
+    socket.on('aggregates:calculated', (aggregates) => {
+      updateLayerMetrics(aggregates.layers);
+    });
+
+    socket.on('insights', (insights) => {
+      updateRecommendations(insights.recommendations);
+    });
+
+    // Update functions
+    function updateOverview(snapshot) {
+      // Health score
+      healthScore = snapshot.health.score;
+      healthStatus = snapshot.health.status;
+      document.getElementById('health-score').textContent = Math.round(healthScore);
+
+      const statusBadge = document.getElementById('health-status');
+      statusBadge.textContent = healthStatus.charAt(0).toUpperCase() + healthStatus.slice(1);
+      statusBadge.className = `status-badge status-${healthStatus}`;
+
+      // Active metrics
+      document.getElementById('active-processing').textContent = snapshot.active.processing || 0;
+      document.getElementById('active-requests').textContent = snapshot.active.requests || 0;
+
+      // Uptime
+      const uptimeHours = (snapshot.uptime / (1000 * 60 * 60)).toFixed(1);
+      document.getElementById('uptime').textContent = uptimeHours;
+    }
+
+    function updateLayerMetrics(layers) {
+      const container = document.getElementById('layer-metrics');
+
+      if (!layers || Object.keys(layers).length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 40px; opacity: 0.5;">No layer metrics available</div>';
+        return;
+      }
+
+      let html = '<table><thead><tr><th>Layer</th><th>Count</th><th>P50 (ms)</th><th>P95 (ms)</th><th>P99 (ms)</th><th>Error Rate</th><th>Throughput</th></tr></thead><tbody>';
+
+      for (const [layerId, metrics] of Object.entries(layers)) {
+        const errorRate = ((metrics.error_rate || 0) * 100).toFixed(2);
+        const errorClass = metrics.error_rate > 0.05 ? 'style="color: #ef4444;"' : '';
+
+        html += `
+          <tr>
+            <td>${layerId.replace('layer', 'Layer ').replace('_', ' - ')}</td>
+            <td>${metrics.count || 0}</td>
+            <td>${metrics.latency?.p50?.toFixed(0) || '--'}</td>
+            <td>${metrics.latency?.p95?.toFixed(0) || '--'}</td>
+            <td>${metrics.latency?.p99?.toFixed(0) || '--'}</td>
+            <td ${errorClass}>${errorRate}%</td>
+            <td>${metrics.throughput?.toFixed(1) || '--'}/min</td>
+          </tr>
+        `;
+      }
+
+      html += '</tbody></table>';
+      container.innerHTML = html;
+    }
+
+    function updateBottlenecks(bottlenecks) {
+      const container = document.getElementById('bottlenecks');
+
+      if (!bottlenecks || bottlenecks.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 40px; opacity: 0.5;">✓ No bottlenecks detected</div>';
+        return;
+      }
+
+      let html = '';
+      bottlenecks.slice(0, 10).forEach(bottleneck => {
+        const severityClass = bottleneck.severity === 'critical' ? 'alert-critical' : 'alert-warning';
+        html += `
+          <div class="alert-item ${severityClass}">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <strong>${bottleneck.id}</strong>
+                <div style="margin-top: 8px; opacity: 0.8;">${bottleneck.recommendation}</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 18px; font-weight: 700;">${bottleneck.metrics.ratio.toFixed(2)}x</div>
+                <div style="font-size: 12px; opacity: 0.6;">baseline</div>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateAlerts(alerts) {
+      const container = document.getElementById('alerts');
+
+      if (!alerts || alerts.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 40px; opacity: 0.5;">✓ No recent alerts</div>';
+        return;
+      }
+
+      let html = '';
+      alerts.slice(0, 10).forEach(alert => {
+        const severityClass = alert.severity === 'critical' ? 'alert-critical' : 'alert-warning';
+        const timeAgo = formatTimeAgo(alert.timestamp);
+
+        html += `
+          <div class="alert-item ${severityClass}">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <strong>${alert.id}</strong>
+                <div class="alert-time">${timeAgo}</div>
+              </div>
+              <div class="status-badge status-${alert.severity}">${alert.severity}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function updateRecommendations(recommendations) {
+      const container = document.getElementById('recommendations');
+
+      if (!recommendations || recommendations.length === 0) {
+        container.innerHTML = '<div style="text-align: center; padding: 40px; opacity: 0.5;">✓ System optimally tuned</div>';
+        return;
+      }
+
+      let html = '';
+      recommendations.forEach(rec => {
+        html += `
+          <div class="recommendation-item priority-${rec.priority}">
+            <div style="display: flex; justify-content: space-between; align-items: start;">
+              <div>
+                <strong>${rec.target}</strong>
+                <div style="margin-top: 8px; opacity: 0.9;">${rec.recommendation}</div>
+              </div>
+              <div class="status-badge" style="background: #3b82f6;">${rec.priority}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function formatTimeAgo(timestamp) {
+      const seconds = Math.floor((Date.now() - timestamp) / 1000);
+      if (seconds < 60) return `${seconds}s ago`;
+      if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+      return `${Math.floor(seconds / 86400)}d ago`;
+    }
+
+    // Request insights every 5 minutes
+    setInterval(() => {
+      socket.emit('get:insights', 3600000);
+    }, 300000);
+
+    // Request snapshot every 10 seconds
+    setInterval(() => {
+      socket.emit('get:snapshot');
+    }, 10000);
+  </script>
+</body>
+</html>

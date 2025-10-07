@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/home/chris/dev/projects/claude/synapse/src/cortex/main.py", line 18, in <module>
+    from api.routes import (
+  File "/home/chris/dev/projects/claude/second-brain-2.0/src/api/__init__.py", line 27, in <module>
+    from .middleware import (
+  File "/home/chris/dev/projects/claude/second-brain-2.0/src/api/middleware/__init__.py", line 6, in <module>
+    from .auth_middleware import (
+  File "/home/chris/dev/projects/claude/second-brain-2.0/src/api/middleware/auth_middleware.py", line 15, in <module>
+    from ...core.config import settings
+ImportError: attempted relative import beyond top-level package

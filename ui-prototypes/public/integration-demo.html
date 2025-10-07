@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Neural System - Complete Integration Demo</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&family=Fira+Code&display=swap" rel="stylesheet">
+    
+    <!-- Existing styles -->
+    <link rel="stylesheet" href="css/component-library.css">
+    <link rel="stylesheet" href="neural-styles.css">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F0F23 0%, #1A1B3A 100%);
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+        
+        .integration-header {
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.3);
+        }
+        
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #8B5CF6, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .status-indicators {
+            display: flex;
+            gap: 1rem;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+        
+        .status-light {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        .status-light.connected {
+            background: #10B981;
+        }
+        
+        .status-light.connecting {
+            background: #F59E0B;
+        }
+        
+        .status-light.disconnected {
+            background: #EF4444;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .main-container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .demo-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .demo-section {
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: #A78BFA;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(139, 92, 246, 0.5);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .upload-area:hover {
+            background: rgba(139, 92, 246, 0.1);
+            border-color: #8B5CF6;
+        }
+        
+        .pipeline-stages {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .stage {
+            padding: 0.25rem 0.75rem;
+            background: rgba(139, 92, 246, 0.1);
+            border-radius: 20px;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        
+        .stage.active {
+            background: #8B5CF6;
+            animation: glow 1s infinite;
+        }
+        
+        .stage.complete {
+            background: #10B981;
+        }
+        
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(139, 92, 246, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.8); }
+        }
+        
+        .graph-container {
+            height: 400px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        #knowledge-graph-canvas {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .console-output {
+            background: #0A0A0A;
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.875rem;
+            height: 300px;
+            overflow-y: auto;
+        }
+        
+        .console-line {
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            animation: fadeIn 0.3s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+        
+        .console-line.info { color: #06B6D4; }
+        .console-line.success { color: #10B981; }
+        .console-line.warning { color: #F59E0B; }
+        .console-line.error { color: #EF4444; }
+        
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .metric-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #8B5CF6;
+        }
+        
+        .metric-label {
+            font-size: 0.75rem;
+            color: #A5B4FC;
+            margin-top: 0.25rem;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 1.5rem;
+            background: linear-gradient(135deg, #8B5CF6, #7C3AED);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .neural-visualization {
+            position: relative;
+            height: 200px;
+            margin: 1rem 0;
+        }
+        
+        .neural-particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #8B5CF6;
+            border-radius: 50%;
+            animation: float 10s infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-30px) translateX(20px); }
+            50% { transform: translateY(-50px) translateX(-20px); }
+            75% { transform: translateY(-20px) translateX(30px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="integration-header">
+        <div class="header-content">
+            <div class="logo">🧠 Synapse Neural System</div>
+            <div class="status-indicators">
+                <div class="status-item">
+                    <div class="status-light disconnected" id="api-status"></div>
+                    <span>API Server</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-light disconnected" id="ws-status"></div>
+                    <span>WebSocket</span>
+                </div>
+                <div class="status-item">
+                    <div class="status-light disconnected" id="db-status"></div>
+                    <span>Databases</span>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <div class="main-container">
+        <!-- Top Grid -->
+        <div class="demo-grid">
+            <!-- Document Processing -->
+            <div class="demo-section">
+                <h2 class="section-title">📄 Document Processing</h2>
+                <div class="upload-area" id="upload-area">
+                    <p>📁 Drop files here or click to upload</p>
+                    <p style="font-size: 0.875rem; opacity: 0.7;">Supported: PDF, TXT, DOCX, MD</p>
+                </div>
+                <input type="file" id="file-input" style="display: none;" accept=".pdf,.txt,.docx,.md" />
+                
+                <div class="pipeline-stages" id="pipeline-stages">
+                    <div class="stage" data-stage="1">Tokenization</div>
+                    <div class="stage" data-stage="2">Morphology</div>
+                    <div class="stage" data-stage="3">Syntax</div>
+                    <div class="stage" data-stage="4">Semantics</div>
+                    <div class="stage" data-stage="5">Discourse</div>
+                    <div class="stage" data-stage="6">Knowledge</div>
+                    <div class="stage" data-stage="7">Patterns</div>
+                    <div class="stage" data-stage="8">Sentiment</div>
+                    <div class="stage" data-stage="9">Embeddings</div>
+                    <div class="stage" data-stage="10">Topics</div>
+                    <div class="stage" data-stage="11">Summary</div>
+                    <div class="stage" data-stage="12">Neural</div>
+                    <div class="stage" data-stage="13">Hierarchy</div>
+                    <div class="stage" data-stage="14">Relations</div>
+                    <div class="stage" data-stage="15">Quality</div>
+                </div>
+            </div>
+            
+            <!-- Knowledge Graph -->
+            <div class="demo-section">
+                <h2 class="section-title">🕸️ Knowledge Graph</h2>
+                <div class="graph-container">
+                    <canvas id="knowledge-graph-canvas"></canvas>
+                </div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value" id="entity-count">0</div>
+                        <div class="metric-label">Entities</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="relation-count">0</div>
+                        <div class="metric-label">Relations</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="cluster-count">0</div>
+                        <div class="metric-label">Clusters</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value" id="confidence-avg">0%</div>
+                        <div class="metric-label">Avg Confidence</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bottom Grid -->
+        <div class="demo-grid">
+            <!-- Neural Decay Monitor -->
+            <div class="demo-section">
+                <h2 class="section-title">⚡ Neural Decay Monitor</h2>
+                <div class="neural-visualization" id="neural-viz">
+                    <!-- Particles will be added dynamically -->
+                </div>
+                <div class="action-buttons">
+                    <button class="btn" onclick="strengthenPathways()">Strengthen Pathways</button>
+                    <button class="btn" onclick="simulateDecay()">Simulate Decay</button>
+                    <button class="btn" onclick="resetNeural()">Reset Neural State</button>
+                </div>
+            </div>
+            
+            <!-- System Console -->
+            <div class="demo-section">
+                <h2 class="section-title">💻 System Console</h2>
+                <div class="console-output" id="console">
+                    <div class="console-line info">🚀 Synapse Neural System v1.0.0</div>
+                    <div class="console-line info">📡 Initializing connections...</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Panel -->
+        <div class="demo-section" style="margin-top: 2rem;">
+            <h2 class="section-title">🎮 Test Actions</h2>
+            <div class="action-buttons">
+                <button class="btn" onclick="testAPIConnection()">Test API</button>
+                <button class="btn" onclick="testWebSocket()">Test WebSocket</button>
+                <button class="btn" onclick="queryDatabase()">Query Database</button>
+                <button class="btn" onclick="startPipeline()">Start Pipeline</button>
+                <button class="btn" onclick="generateGraph()">Generate Graph</button>
+                <button class="btn" onclick="exportData()">Export Data</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Load API configuration -->
+    <script src="js/api-config.js"></script>
+    
+    <script>
+        // Console logging utility
+        function log(message, type = 'info') {
+            const console = document.getElementById('console');
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            const timestamp = new Date().toLocaleTimeString();
+            line.textContent = `[${timestamp}] ${message}`;
+            console.appendChild(line);
+            console.scrollTop = console.scrollHeight;
+        }
+        
+        // Initialize neural particles
+        function initNeuralParticles() {
+            const container = document.getElementById('neural-viz');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'neural-particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                container.appendChild(particle);
+            }
+        }
+        
+        // Initialize knowledge graph canvas
+        function initKnowledgeGraph() {
+            const canvas = document.getElementById('knowledge-graph-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            // Draw sample nodes
+            const nodes = [];
+            for (let i = 0; i < 10; i++) {
+                nodes.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: 5 + Math.random() * 10,
+                    color: `hsl(${250 + Math.random() * 60}, 70%, 60%)`
+                });
+            }
+            
+            // Animation loop
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Draw connections
+                ctx.strokeStyle = 'rgba(139, 92, 246, 0.2)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < nodes.length; i++) {
+                    for (let j = i + 1; j < nodes.length; j++) {
+                        if (Math.random() > 0.7) {
+                            ctx.beginPath();
+                            ctx.moveTo(nodes[i].x, nodes[i].y);
+                            ctx.lineTo(nodes[j].x, nodes[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                // Draw nodes
+                nodes.forEach(node => {
+                    ctx.fillStyle = node.color;
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Animate
+                    node.x += (Math.random() - 0.5) * 0.5;
+                    node.y += (Math.random() - 0.5) * 0.5;
+                    
+                    // Boundary check
+                    if (node.x < 0) node.x = canvas.width;
+                    if (node.x > canvas.width) node.x = 0;
+                    if (node.y < 0) node.y = canvas.height;
+                    if (node.y > canvas.height) node.y = 0;
+                });
+                
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+        
+        // Test API Connection
+        async function testAPIConnection() {
+            log('Testing API connection...', 'info');
+            try {
+                const health = await synapseAPI.getHealth();
+                document.getElementById('api-status').className = 'status-light connected';
+                log('✅ API connection successful', 'success');
+                updateMetrics();
+            } catch (error) {
+                document.getElementById('api-status').className = 'status-light disconnected';
+                log(`❌ API connection failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Test WebSocket
+        function testWebSocket() {
+            log('Testing WebSocket connection...', 'info');
+            synapseAPI.connectWebSocket();
+            
+            synapseAPI.on('connect', () => {
+                document.getElementById('ws-status').className = 'status-light connected';
+                log('✅ WebSocket connected', 'success');
+            });
+            
+            synapseAPI.on('disconnect', () => {
+                document.getElementById('ws-status').className = 'status-light disconnected';
+                log('⚠️ WebSocket disconnected', 'warning');
+            });
+            
+            synapseAPI.on('error', (error) => {
+                log(`❌ WebSocket error: ${error}`, 'error');
+            });
+        }
+        
+        // Query Database
+        async function queryDatabase() {
+            log('Querying database...', 'info');
+            try {
+                // Simulate database query
+                setTimeout(() => {
+                    document.getElementById('db-status').className = 'status-light connected';
+                    log('✅ Database connection established', 'success');
+                    log('📊 PostgreSQL: Connected', 'success');
+                    log('🕸️ Neo4j: Connected', 'success');
+                    log('🔍 Qdrant: Connected', 'success');
+                    log('⚡ Redis: Connected', 'success');
+                }, 1000);
+            } catch (error) {
+                log(`❌ Database query failed: ${error.message}`, 'error');
+            }
+        }
+        
+        // Start Pipeline
+        function startPipeline() {
+            log('Starting processing pipeline...', 'info');
+            const stages = document.querySelectorAll('.stage');
+            let currentStage = 0;
+            
+            const interval = setInterval(() => {
+                if (currentStage > 0) {
+                    stages[currentStage - 1].classList.remove('active');
+                    stages[currentStage - 1].classList.add('complete');
+                }
+                
+                if (currentStage < stages.length) {
+                    stages[currentStage].classList.add('active');
+                    log(`Processing stage ${currentStage + 1}: ${stages[currentStage].textContent}`, 'info');
+                    currentStage++;
+                } else {
+                    clearInterval(interval);
+                    log('✅ Pipeline complete!', 'success');
+                    updateMetrics();
+                }
+            }, 500);
+        }
+        
+        // Generate Graph
+        function generateGraph() {
+            log('Generating knowledge graph...', 'info');
+            
+            // Update metrics with random values
+            document.getElementById('entity-count').textContent = Math.floor(Math.random() * 1000) + 100;
+            document.getElementById('relation-count').textContent = Math.floor(Math.random() * 2000) + 200;
+            document.getElementById('cluster-count').textContent = Math.floor(Math.random() * 20) + 5;
+            document.getElementById('confidence-avg').textContent = Math.floor(Math.random() * 30 + 70) + '%';
+            
+            log('✅ Knowledge graph generated', 'success');
+        }
+        
+        // Export Data
+        function exportData() {
+            log('Exporting data...', 'info');
+            setTimeout(() => {
+                log('📦 Exported to JSON format', 'success');
+                log('📊 Exported to GraphML format', 'success');
+                log('🗂️ Exported to GEXF format', 'success');
+                log('✅ All exports complete', 'success');
+            }, 1000);
+        }
+        
+        // Neural functions
+        function strengthenPathways() {
+            log('Strengthening neural pathways...', 'info');
+            const particles = document.querySelectorAll('.neural-particle');
+            particles.forEach(p => {
+                p.style.background = '#10B981';
+                setTimeout(() => {
+                    p.style.background = '#8B5CF6';
+                }, 1000);
+            });
+            log('✅ Pathways strengthened', 'success');
+        }
+        
+        function simulateDecay() {
+            log('Simulating neural decay...', 'warning');
+            const particles = document.querySelectorAll('.neural-particle');
+            particles.forEach(p => {
+                p.style.opacity = '0.3';
+                setTimeout(() => {
+                    p.style.opacity = '1';
+                }, 2000);
+            });
+            log('⚠️ Decay simulation complete', 'warning');
+        }
+        
+        function resetNeural() {
+            log('Resetting neural state...', 'info');
+            initNeuralParticles();
+            log('✅ Neural state reset', 'success');
+        }
+        
+        // Update metrics
+        function updateMetrics() {
+            const metrics = {
+                entities: Math.floor(Math.random() * 500) + 50,
+                relations: Math.floor(Math.random() * 1000) + 100,
+                clusters: Math.floor(Math.random() * 15) + 3,
+                confidence: Math.floor(Math.random() * 20 + 80)
+            };
+            
+            document.getElementById('entity-count').textContent = metrics.entities;
+            document.getElementById('relation-count').textContent = metrics.relations;
+            document.getElementById('cluster-count').textContent = metrics.clusters;
+            document.getElementById('confidence-avg').textContent = metrics.confidence + '%';
+        }
+        
+        // File upload handling
+        document.getElementById('upload-area').addEventListener('click', () => {
+            document.getElementById('file-input').click();
+        });
+        
+        document.getElementById('file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                log(`📁 Uploaded: ${file.name}`, 'success');
+                startPipeline();
+            }
+        });
+        
+        // Drag and drop
+        const uploadArea = document.getElementById('upload-area');
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = 'rgba(139, 92, 246, 0.2)';
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.style.background = '';
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.style.background = '';
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                log(`📁 Dropped: ${file.name}`, 'success');
+                startPipeline();
+            }
+        });
+        
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            log('🚀 System initialized', 'success');
+            initNeuralParticles();
+            initKnowledgeGraph();
+            
+            // Auto-connect after 1 second
+            setTimeout(() => {
+                log('🔌 Auto-connecting to services...', 'info');
+                testAPIConnection();
+                testWebSocket();
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

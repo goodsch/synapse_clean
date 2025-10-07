@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroGarden Reader - Synapse</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --light-bg: #ffffff;
+            --reader-bg: #fefefe;
+            --card-bg: #f8fafc;
+            --overlay-bg: rgba(15, 23, 42, 0.95);
+            --text-primary: #1e293b;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --highlight-yellow: #fef3c7;
+            --highlight-green: #d1fae5;
+            --highlight-blue: #dbeafe;
+            --highlight-purple: #ede9fe;
+        }
+
+        [data-theme="dark"] {
+            --light-bg: #0f172a;
+            --reader-bg: #1e293b;
+            --card-bg: #334155;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #475569;
+            --highlight-yellow: rgba(254, 243, 199, 0.2);
+            --highlight-green: rgba(209, 250, 229, 0.2);
+            --highlight-blue: rgba(219, 234, 254, 0.2);
+            --highlight-purple: rgba(237, 233, 254, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Charter', 'Georgia', serif;
+            background: var(--light-bg);
+            color: var(--text-primary);
+            line-height: 1.8;
+            transition: all 0.3s ease;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--reader-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+            background: var(--card-bg);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 250px 1fr 300px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Table of Contents */
+        .toc {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+
+        .toc h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .toc-item {
+            display: block;
+            padding: 0.5rem 0;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            border-left: 2px solid transparent;
+            padding-left: 1rem;
+            margin-left: -1rem;
+        }
+
+        .toc-item:hover, .toc-item.active {
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+        }
+
+        /* Reading Area */
+        .reading-area {
+            padding: 3rem 4rem;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .chapter-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .reading-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        .reading-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .reading-content h2 {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .reading-content h3 {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 0.75rem 0;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Highlighting */
+        .highlight {
+            border-radius: 3px;
+            padding: 0 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .highlight:hover {
+            transform: scale(1.02);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .highlight.yellow { background: var(--highlight-yellow); }
+        .highlight.green { background: var(--highlight-green); }
+        .highlight.blue { background: var(--highlight-blue); }
+        .highlight.purple { background: var(--highlight-purple); }
+
+        /* Contextual Overlay */
+        .contextual-links {
+            position: absolute;
+            right: -320px;
+            top: 0;
+            width: 280px;
+            background: var(--overlay-bg);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+        }
+
+        .contextual-links.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .contextual-links h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .context-link {
+            display: block;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .context-link:hover {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .annotation {
+            background: var(--reader-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s ease;
+        }
+
+        .annotation:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .annotation-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .annotation-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 2px;
+            width: 34%;
+            transition: width 0.5s ease;
+        }
+
+        .ai-assistant {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .ai-assistant h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ai-assistant p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .ai-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            placeholder-color: rgba(255, 255, 255, 0.7);
+        }
+
+        .ai-input::placeholder {
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Apple Pencil Support */
+        .pencil-indicator {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--success-color);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .pencil-indicator.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Font Size Controls */
+        .font-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .font-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .font-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 200px 1fr 250px;
+            }
+            
+            .reading-area {
+                padding: 2rem 3rem;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .toc, .sidebar {
+                display: none;
+            }
+            
+            .reading-area {
+                padding: 2rem;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🌱</div>
+            <div>
+                <h1 style="font-size: 1.1rem; font-weight: 600;">NeuroGarden</h1>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Reader Interface</p>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="font-controls">
+                <button class="font-btn" onclick="adjustFontSize(-1)">A-</button>
+                <button class="font-btn" onclick="adjustFontSize(1)">A+</button>
+            </div>
+            <button class="btn" onclick="toggleAnnotationMode()">📝 Annotate</button>
+            <button class="btn" onclick="showKnowledgeGraph()">🕸️ Graph</button>
+            <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Table of Contents -->
+        <nav class="toc">
+            <h3>Contents</h3>
+            <a href="#intro" class="toc-item active">Introduction</a>
+            <a href="#neural" class="toc-item">Neural Architecture</a>
+            <a href="#cortex" class="toc-item">Cortex Processing</a>
+            <a href="#garden" class="toc-item">NeuroGarden Interface</a>
+            <a href="#integration" class="toc-item">System Integration</a>
+            <a href="#future" class="toc-item">Future Directions</a>
+        </nav>
+
+        <!-- Reading Area -->
+        <main class="reading-area">
+            <h1 class="chapter-title">Synapse: Autonomous Neural Coordination</h1>
+            
+            <div class="reading-content">
+                <p>The <span class="highlight blue" data-concept="synapse-system">Synapse system</span> represents a revolutionary approach to knowledge management through <span class="highlight yellow" data-concept="autonomous-coordination">autonomous neural coordination</span>. This innovative architecture combines the power of artificial intelligence with intuitive human-computer interaction to create a truly intelligent second brain.</p>
+
+                <p>At its core, Synapse operates on the principle of <span class="highlight green" data-concept="biomimetic-design">biomimetic design</span>, where digital systems mirror the structure and function of biological neural networks. The system consists of two primary modules: the <span class="highlight purple" data-concept="cortex-module">Cortex processing engine</span> and the <span class="highlight blue" data-concept="neurogarden-interface">NeuroGarden exploration interface</span>.</p>
+
+                <h2>The Cortex Processing Engine</h2>
+
+                <p>The Cortex functions as the system's brainstem, responsible for ingesting, analyzing, and structuring raw information. Through a sophisticated <span class="highlight yellow" data-concept="15-layer-taxonomy">15-layer hierarchical taxonomy</span>, the Cortex transforms unstructured data into interconnected knowledge graphs.</p>
+
+                <p>This processing pipeline begins with <span class="highlight green" data-concept="lexical-analysis">lexical analysis</span>, where text is tokenized and lemmatized. Subsequent layers perform syntactic parsing, entity extraction, and conceptual mapping. The final layers establish cross-document linkages and model cognitive activation patterns, creating a rich semantic network that mirrors human understanding.</p>
+
+                <h2>NeuroGarden: The Exploration Interface</h2>
+
+                <p>The NeuroGarden serves as the primary interface between users and the processed knowledge. Built on the foundations of <span class="highlight blue" data-concept="readest-integration">Readest</span> for reading experiences and <span class="highlight purple" data-concept="logseq-integration">Logseq</span> for note management, NeuroGarden provides an immersive exploration environment.</p>
+
+                <p>Users can navigate through concepts using <span class="highlight yellow" data-concept="knowledge-graphs">interactive knowledge graphs</span>, discover relationships between ideas, and annotate content with intelligent context awareness. The system supports both touch and <span class="highlight green" data-concept="apple-pencil">Apple Pencil input</span> for natural note-taking experiences.</p>
+
+                <h3>AI-Powered Assistant</h3>
+
+                <p>Integrated throughout the experience is an <span class="highlight purple" data-concept="ai-assistant">AI assistant</span> that understands the current reading context, user highlights, and the broader knowledge graph. This assistant can answer questions, suggest related content, and automatically generate structured notes in Logseq format.</p>
+
+                <!-- Contextual Overlay (hidden by default) -->
+                <div class="contextual-links" id="contextualLinks">
+                    <h4>Related Concepts</h4>
+                    <a href="#" class="context-link">Neural Network Architecture</a>
+                    <a href="#" class="context-link">Knowledge Graph Theory</a>
+                    <a href="#" class="context-link">Biomimetic Computing</a>
+                    <a href="#" class="context-link">Semantic Processing</a>
+                </div>
+            </div>
+        </main>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-section">
+                <h3>Reading Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">34% complete • 12 min remaining</p>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Your Annotations</h3>
+                <div class="annotation">
+                    <div class="annotation-text">"Fascinating approach to biomimetic design"</div>
+                    <div class="annotation-meta">Page 1 • 2 min ago</div>
+                </div>
+                <div class="annotation">
+                    <div class="annotation-text">"Need to research 15-layer taxonomy further"</div>
+                    <div class="annotation-meta">Page 1 • 5 min ago</div>
+                </div>
+                <div class="annotation">
+                    <div class="annotation-text">"Connection to previous reading on neural networks"</div>
+                    <div class="annotation-meta">Page 1 • 8 min ago</div>
+                </div>
+            </div>
+
+            <div class="ai-assistant">
+                <h3>🤖 AI Assistant</h3>
+                <p>I'm here to help you understand this content and make connections to your existing knowledge.</p>
+                <input type="text" class="ai-input" placeholder="Ask me anything about this text...">
+            </div>
+        </aside>
+    </div>
+
+    <!-- Apple Pencil Indicator -->
+    <div class="pencil-indicator" id="pencilIndicator">
+        ✏️ Apple Pencil detected
+    </div>
+
+    <script>
+        let fontSize = 1.1;
+        let isDarkTheme = false;
+        let annotationMode = false;
+
+        // Theme toggle
+        function toggleTheme() {
+            isDarkTheme = !isDarkTheme;
+            document.body.setAttribute('data-theme', isDarkTheme ? 'dark' : '');
+            document.querySelector('.theme-toggle').textContent = isDarkTheme ? '☀️' : '🌙';
+        }
+
+        // Font size adjustment
+        function adjustFontSize(delta) {
+            fontSize += delta * 0.1;
+            fontSize = Math.max(0.8, Math.min(2.0, fontSize));
+            document.querySelector('.reading-content').style.fontSize = fontSize + 'rem';
+        }
+
+        // Annotation mode
+        function toggleAnnotationMode() {
+            annotationMode = !annotationMode;
+            document.body.style.cursor = annotationMode ? 'crosshair' : 'default';
+            
+            const btn = document.querySelector('button[onclick="toggleAnnotationMode()"]');
+            btn.textContent = annotationMode ? '✅ Annotating' : '📝 Annotate';
+            btn.style.background = annotationMode ? 'var(--success-color)' : '';
+            btn.style.color = annotationMode ? 'white' : '';
+        }
+
+        // Show knowledge graph
+        function showKnowledgeGraph() {
+            // This would open the Knowledge Graph Explorer
+            alert('Opening Knowledge Graph Explorer...');
+        }
+
+        // Highlight interactions
+        document.addEventListener('DOMContentLoaded', () => {
+            const highlights = document.querySelectorAll('.highlight');
+            const contextualLinks = document.getElementById('contextualLinks');
+            
+            highlights.forEach(highlight => {
+                highlight.addEventListener('mouseenter', (e) => {
+                    const rect = e.target.getBoundingClientRect();
+                    contextualLinks.style.top = (rect.top - 50) + 'px';
+                    contextualLinks.classList.add('show');
+                });
+                
+                highlight.addEventListener('mouseleave', () => {
+                    setTimeout(() => {
+                        if (!contextualLinks.matches(':hover')) {
+                            contextualLinks.classList.remove('show');
+                        }
+                    }, 200);
+                });
+                
+                highlight.addEventListener('click', (e) => {
+                    const concept = e.target.getAttribute('data-concept');
+                    console.log('Exploring concept:', concept);
+                    // This would navigate to the concept in the knowledge graph
+                });
+            });
+            
+            contextualLinks.addEventListener('mouseleave', () => {
+                contextualLinks.classList.remove('show');
+            });
+        });
+
+        // Simulate Apple Pencil detection
+        if (navigator.maxTouchPoints > 1) {
+            setTimeout(() => {
+                document.getElementById('pencilIndicator').classList.add('show');
+                setTimeout(() => {
+                    document.getElementById('pencilIndicator').classList.remove('show');
+                }, 3000);
+            }, 2000);
+        }
+
+        // Reading progress simulation
+        let progress = 34;
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            progress = Math.min(100, Math.max(34, scrollPercent));
+            document.querySelector('.progress-fill').style.width = progress + '%';
+        });
+
+        // Table of contents navigation
+        document.querySelectorAll('.toc-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.toc-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

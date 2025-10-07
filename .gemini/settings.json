@@ -1,0 +1,55 @@
+{
+	"mcpServers": {
+		"context7": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"@upstash/context7-mcp"
+			]
+		},
+		"deepwiki": {
+			"url": "https://mcp.deepwiki.com/sse"
+		},
+		"shrimp-task-manager": {
+			"command": "node",
+			"args": [
+				"/home/chris/dev/github/clone/mcp-shrimp-task-manager/dist/index.js"
+			],
+			"env": {
+				"DATA_DIR": "/home/chris/.shrimp/data",
+				"TEMPLATES_USE": "en",
+				"ENABLE_GUI": "true"
+			}
+		},
+		"serena": {
+			"command": "uvx",
+			"args": [
+				"--from",
+				"git+https://github.com/oraios/serena",
+				"serena",
+				"start-mcp-server",
+				"--project",
+				"/home/chris/dev/projects/claude/synapse",
+				"--context",
+				"ide-assistant"
+			]
+		},
+		"playwright": {
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest"
+			]
+		},
+		"shrimp-task-manager": {
+			"command": "node",
+			"args": [
+				"/home/chris/dev/github/clone/mcp-shrimp-task-manager/dist/index.js"
+			],
+			"env": {
+				"DATA_DIR": "/home/chris/.shrimp/data/synapse-clean",
+				"TEMPLATES_USE": "en",
+				"ENABLE_GUI": "true"
+			}
+		}
+	}
+}

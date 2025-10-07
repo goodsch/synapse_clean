@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Neural UI - Editorial Reader Foundation</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Editorial Reader Color System */
+        :root {
+            --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-reading: 'Source Serif Pro', 'Georgia', serif;
+            
+            /* Paper & Ink */
+            --paper: #fafaf9;
+            --paper-warm: #f5f5f4;
+            --ink: #1c1917;
+            --ink-light: #78716c;
+            --ink-lighter: #a8a29e;
+            
+            /* Accent (Amber/Orange) */
+            --accent: #d97706;
+            --accent-light: #f59e0b;
+            --accent-bg: #fef3c7;
+            
+            /* Graph (Purple) */
+            --graph: #8b5cf6;
+            --graph-light: #a78bfa;
+            --graph-bg: #faf5ff;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-ui);
+            background: var(--paper);
+            color: var(--ink);
+            line-height: 1.6;
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--paper-warm) 0%, var(--paper) 100%);
+            padding: 4rem 2rem;
+            text-align: center;
+            border-bottom: 1px solid #e7e5e4;
+        }
+        
+        .hero h1 {
+            font-family: var(--font-reading);
+            font-size: 3rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--ink);
+        }
+        
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--ink-light);
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: var(--accent-bg);
+            color: var(--accent);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            border: 1px solid var(--accent-light);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+        
+        .design-showcase {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            margin-bottom: 4rem;
+        }
+        
+        .showcase-content {
+            padding: 2rem 0;
+        }
+        
+        .showcase-content h2 {
+            font-family: var(--font-reading);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: var(--ink);
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin: 2rem 0;
+        }
+        
+        .feature-list li {
+            padding: 0.75rem 0;
+            padding-left: 2rem;
+            position: relative;
+            color: var(--ink-light);
+        }
+        
+        .feature-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+        
+        .showcase-preview {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .preview-header {
+            background: var(--paper-warm);
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e7e5e4;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .window-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .window-control {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e7e5e4;
+        }
+        
+        .window-control:nth-child(1) { background: #ef4444; }
+        .window-control:nth-child(2) { background: #eab308; }
+        .window-control:nth-child(3) { background: #22c55e; }
+        
+        .preview-content {
+            padding: 2rem;
+            min-height: 400px;
+            background: white;
+        }
+        
+        .mini-sidebar {
+            width: 60px;
+            background: var(--paper-warm);
+            border-right: 1px solid #e7e5e4;
+            padding: 1rem 0;
+            display: inline-block;
+            vertical-align: top;
+        }
+        
+        .mini-nav-item {
+            width: 40px;
+            height: 40px;
+            margin: 0.5rem auto;
+            background: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+        
+        .mini-content {
+            display: inline-block;
+            width: calc(100% - 65px);
+            padding: 1.5rem;
+            vertical-align: top;
+        }
+        
+        .mini-title {
+            font-family: var(--font-reading);
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+        
+        .mini-text {
+            font-family: var(--font-reading);
+            font-size: 0.875rem;
+            line-height: 1.6;
+            color: var(--ink-light);
+        }
+        
+        .mini-highlight {
+            background: var(--accent-bg);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin: 4rem 0;
+        }
+        
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid #e7e5e4;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(-4px);
+        }
+        
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .feature-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--ink);
+        }
+        
+        .feature-description {
+            font-size: 0.875rem;
+            color: var(--ink-light);
+        }
+        
+        .cta-section {
+            background: linear-gradient(135deg, var(--graph-bg) 0%, var(--accent-bg) 100%);
+            padding: 4rem 2rem;
+            border-radius: 20px;
+            text-align: center;
+            margin: 4rem 0;
+        }
+        
+        .cta-title {
+            font-family: var(--font-reading);
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        
+        .cta-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 2rem;
+        }
+        
+        .btn {
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--accent-light);
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: var(--ink);
+            border: 2px solid var(--ink);
+        }
+        
+        .btn-secondary:hover {
+            background: var(--ink);
+            color: white;
+        }
+        
+        .integration-preview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+        
+        .integration-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .integration-card.graph {
+            border-color: var(--graph-light);
+            background: var(--graph-bg);
+        }
+        
+        .integration-card.command {
+            border-color: #e7e5e4;
+            background: var(--paper-warm);
+        }
+        
+        .integration-title {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .integration-demo {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 1rem;
+            font-family: monospace;
+            font-size: 0.875rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--ink-lighter);
+            border-top: 1px solid #e7e5e4;
+        }
+        
+        @media (max-width: 1024px) {
+            .design-showcase {
+                grid-template-columns: 1fr;
+            }
+            
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .integration-preview {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero">
+        <span class="hero-badge">Based on Your Design Research</span>
+        <h1>Synapse Neural UI</h1>
+        <p class="subtitle">
+            Editorial Reader foundation with Canvas-style graph interactions and Calm Productivity command palette
+        </p>
+    </section>
+    
+    <div class="container">
+        <!-- Main Design Showcase -->
+        <div class="design-showcase">
+            <div class="showcase-content">
+                <h2>Reading-First Philosophy</h2>
+                <p style="color: var(--ink-light); margin-bottom: 1.5rem;">
+                    Following the Editorial Reader approach recommended in your research, 
+                    this design prioritizes readability and content consumption while 
+                    selectively integrating powerful features.
+                </p>
+                
+                <ul class="feature-list">
+                    <li>Beautiful typography with Source Serif Pro for reading</li>
+                    <li>Warm paper-like colors (#fafaf9) for reduced eye strain</li>
+                    <li>Amber/orange accents (#d97706) for annotations</li>
+                    <li>Excellent mobile and tablet experience</li>
+                    <li>High accessibility and WCAG compliance</li>
+                </ul>
+                
+                <a href="editorial-reader.html" class="btn btn-primary" style="display: inline-block; margin-top: 1rem;">
+                    View Full Prototype →
+                </a>
+            </div>
+            
+            <div class="showcase-preview">
+                <div class="preview-header">
+                    <div class="window-controls">
+                        <span class="window-control"></span>
+                        <span class="window-control"></span>
+                        <span class="window-control"></span>
+                    </div>
+                </div>
+                <div class="preview-content">
+                    <div class="mini-sidebar">
+                        <div class="mini-nav-item">📄</div>
+                        <div class="mini-nav-item" style="background: var(--accent-bg); color: var(--accent);">📑</div>
+                        <div class="mini-nav-item">🔬</div>
+                        <div class="mini-nav-item">📚</div>
+                    </div>
+                    <div class="mini-content">
+                        <h3 class="mini-title">Neural Processing Overview</h3>
+                        <p class="mini-text">
+                            The architecture of <span class="mini-highlight">biological neural networks</span> 
+                            has long inspired computational models. In recent developments, we've seen a 
+                            convergence between traditional approaches and biomimetic processing patterns...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Selected Enhancements -->
+        <div class="integration-preview">
+            <div class="integration-card graph">
+                <h3 class="integration-title">
+                    <span>🕸️</span>
+                    Canvas-Style Graph View
+                </h3>
+                <p style="font-size: 0.875rem; color: var(--ink-light);">
+                    Visual knowledge connections borrowed from Canvas-First Research approach
+                </p>
+                <div class="integration-demo">
+                    <div style="color: var(--graph);">
+                        [Node: Current Doc] ← → [Related: 3 docs]<br/>
+                        &nbsp;&nbsp;&nbsp;↓<br/>
+                        [References: 12 items]
+                    </div>
+                </div>
+            </div>
+            
+            <div class="integration-card command">
+                <h3 class="integration-title">
+                    <span>⌘</span>
+                    Command Palette
+                </h3>
+                <p style="font-size: 0.875rem; color: var(--ink-light);">
+                    Quick actions from Calm Productivity approach (⌘K to activate)
+                </p>
+                <div class="integration-demo">
+                    > Search in document<br/>
+                    > Add annotation<br/>
+                    > Create connection<br/>
+                    > Export to graph
+                </div>
+            </div>
+        </div>
+        
+        <!-- Core Features -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">📚</div>
+                <h3 class="feature-title">Document Library</h3>
+                <p class="feature-description">
+                    Organized collections with hierarchical navigation and smart search
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">✨</div>
+                <h3 class="feature-title">Smart Highlighting</h3>
+                <p class="feature-description">
+                    Interactive annotations with contextual notes and cross-references
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <h3 class="feature-title">Knowledge Graph</h3>
+                <p class="feature-description">
+                    Visualize connections between documents and concepts
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">👁️</div>
+                <h3 class="feature-title">Reading Modes</h3>
+                <p class="feature-description">
+                    Focus mode, dark theme, and customizable typography
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">📱</div>
+                <h3 class="feature-title">Responsive Design</h3>
+                <p class="feature-description">
+                    Seamless experience across desktop, tablet, and mobile
+                </p>
+            </div>
+            
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3 class="feature-title">Fast Navigation</h3>
+                <p class="feature-description">
+                    Keyboard shortcuts and command palette for power users
+                </p>
+            </div>
+        </div>
+        
+        <!-- CTA Section -->
+        <div class="cta-section">
+            <h2 class="cta-title">Experience the Editorial Reader Design</h2>
+            <p style="color: var(--ink-light); max-width: 600px; margin: 0 auto;">
+                A thoughtfully crafted interface that combines the best of reading-focused design 
+                with modern productivity features
+            </p>
+            <div class="cta-buttons">
+                <a href="editorial-reader.html" class="btn btn-primary">
+                    Launch Full Interface
+                </a>
+                <button class="btn btn-secondary" onclick="alert('Design system documentation would be shown here')">
+                    View Style Guide
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Synapse Neural UI • Editorial Reader Foundation • Network-Ready at port 3333</p>
+    </footer>
+    
+    <script>
+        console.log('🧠 Synapse Neural UI - Editorial Reader Foundation');
+        console.log('📚 Based on your design research recommendations');
+        console.log('🎨 Colors: Paper (#fafaf9), Ink (#1c1917), Accent (#d97706)');
+        console.log('🔤 Typography: Source Serif Pro for reading, Inter for UI');
+    </script>
+</body>
+</html>

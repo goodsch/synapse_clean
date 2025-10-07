@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Neural UI Component Library</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+Pro:ital,wght@0,400;0,600;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/component-library.css">
+</head>
+<body class="theme-light">
+    <div class="library-container">
+        <!-- Header -->
+        <header class="library-header">
+            <div class="header-content">
+                <div class="header-brand">
+                    <div class="neural-pulse"></div>
+                    <h1>Synapse Neural UI</h1>
+                    <span class="version-badge">v1.0.0</span>
+                </div>
+                
+                <div class="header-controls">
+                    <div class="search-container">
+                        <input type="text" 
+                               id="component-search" 
+                               placeholder="Search components..." 
+                               class="search-input">
+                        <div class="search-icon">🔍</div>
+                    </div>
+                    
+                    <div class="theme-controls">
+                        <button id="theme-toggle" class="theme-btn" title="Toggle theme">
+                            <span class="theme-icon light">☀️</span>
+                            <span class="theme-icon dark">🌙</span>
+                        </button>
+                        <select id="color-scheme" class="color-scheme-select">
+                            <option value="default">Default</option>
+                            <option value="neural">Neural</option>
+                            <option value="graph">Graph</option>
+                            <option value="memory">Memory</option>
+                        </select>
+                    </div>
+                    
+                    <div class="viewport-controls">
+                        <button data-size="mobile" class="viewport-btn" title="Mobile view">📱</button>
+                        <button data-size="tablet" class="viewport-btn" title="Tablet view">📋</button>
+                        <button data-size="desktop" class="viewport-btn active" title="Desktop view">🖥️</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="library-nav">
+            <div class="nav-content">
+                <div class="nav-section">
+                    <h3>Foundation</h3>
+                    <ul>
+                        <li><a href="#colors" data-section="colors">Colors</a></li>
+                        <li><a href="#typography" data-section="typography">Typography</a></li>
+                        <li><a href="#spacing" data-section="spacing">Spacing</a></li>
+                        <li><a href="#icons" data-section="icons">Icons</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>Core Components</h3>
+                    <ul>
+                        <li><a href="#buttons" data-section="buttons">Buttons</a></li>
+                        <li><a href="#forms" data-section="forms">Forms</a></li>
+                        <li><a href="#cards" data-section="cards">Cards</a></li>
+                        <li><a href="#modals" data-section="modals">Modals</a></li>
+                        <li><a href="#navigation" data-section="navigation">Navigation</a></li>
+                        <li><a href="#data-display" data-section="data-display">Data Display</a></li>
+                        <li><a href="#feedback" data-section="feedback">Feedback</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>Neural Components</h3>
+                    <ul>
+                        <li><a href="#neural-widgets" data-section="neural-widgets">Neural Widgets</a></li>
+                        <li><a href="#pipeline" data-section="pipeline">Pipeline</a></li>
+                        <li><a href="#memory" data-section="memory">Memory</a></li>
+                        <li><a href="#graph" data-section="graph">Graph</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>Compound Components</h3>
+                    <ul>
+                        <li><a href="#document-reader" data-section="document-reader">Document Reader</a></li>
+                        <li><a href="#graph-viewer" data-section="graph-viewer">Graph Viewer</a></li>
+                        <li><a href="#pipeline-monitor" data-section="pipeline-monitor">Pipeline Monitor</a></li>
+                        <li><a href="#search-interface" data-section="search-interface">Search Interface</a></li>
+                        <li><a href="#entity-panels" data-section="entity-panels">Entity Panels</a></li>
+                    </ul>
+                </div>
+                
+                <div class="nav-section">
+                    <h3>Utilities</h3>
+                    <ul>
+                        <li><a href="#utilities" data-section="utilities">Utilities</a></li>
+                        <li><a href="#accessibility" data-section="accessibility">Accessibility</a></li>
+                        <li><a href="#performance" data-section="performance">Performance</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="library-main">
+            <div class="main-content" id="main-content">
+                <!-- Introduction Section -->
+                <section id="introduction" class="component-section active">
+                    <div class="section-header">
+                        <h2>Synapse Neural UI Component Library</h2>
+                        <p class="section-description">
+                            A comprehensive design system for neural text processing interfaces, 
+                            inspired by biological pathways and optimized for knowledge work.
+                        </p>
+                    </div>
+                    
+                    <div class="intro-grid">
+                        <div class="intro-card">
+                            <div class="intro-icon">🧠</div>
+                            <h3>Neural-Inspired</h3>
+                            <p>Components modeled after biological neural processes with organic animations and interactions.</p>
+                        </div>
+                        
+                        <div class="intro-card">
+                            <div class="intro-icon">📚</div>
+                            <h3>Knowledge-Focused</h3>
+                            <p>Optimized for reading, research, and knowledge management workflows.</p>
+                        </div>
+                        
+                        <div class="intro-card">
+                            <div class="intro-icon">⚡</div>
+                            <h3>Performance-First</h3>
+                            <p>Built for speed with lazy loading, virtualization, and efficient rendering.</p>
+                        </div>
+                        
+                        <div class="intro-card">
+                            <div class="intro-icon">🎨</div>
+                            <h3>Accessible Design</h3>
+                            <p>WCAG AA compliant with high contrast and keyboard navigation support.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="getting-started">
+                        <h3>Getting Started</h3>
+                        <div class="code-example">
+                            <div class="code-header">
+                                <span>HTML</span>
+                                <button class="copy-btn" onclick="copyCode('getting-started-html')">Copy</button>
+                            </div>
+                            <pre id="getting-started-html"><code>&lt;!-- Include the CSS --&gt;
+&lt;link rel="stylesheet" href="css/component-library.css"&gt;
+
+&lt;!-- Include the JavaScript --&gt;
+&lt;script src="js/component-library.js"&gt;&lt;/script&gt;
+
+&lt;!-- Use components --&gt;
+&lt;button class="btn btn-primary"&gt;Primary Button&lt;/button&gt;
+&lt;div class="neural-card"&gt;Neural Card Component&lt;/div&gt;</code></pre>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Colors Section -->
+                <section id="colors" class="component-section">
+                    <div class="section-header">
+                        <h2>Colors</h2>
+                        <p class="section-description">
+                            A carefully crafted color system inspired by neural networks and biological processes.
+                        </p>
+                    </div>
+                    
+                    <div class="color-section">
+                        <h3>Primary Colors</h3>
+                        <div class="color-palette">
+                            <div class="color-swatch" data-color="#6366f1">
+                                <div class="color-sample" style="background-color: #6366f1;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Neural Primary</span>
+                                    <span class="color-value">#6366f1</span>
+                                    <button onclick="copyToClipboard('#6366f1')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#8b5cf6">
+                                <div class="color-sample" style="background-color: #8b5cf6;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Neural Secondary</span>
+                                    <span class="color-value">#8b5cf6</span>
+                                    <button onclick="copyToClipboard('#8b5cf6')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#d97706">
+                                <div class="color-sample" style="background-color: #d97706;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Accent</span>
+                                    <span class="color-value">#d97706</span>
+                                    <button onclick="copyToClipboard('#d97706')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="color-section">
+                        <h3>State Colors</h3>
+                        <div class="color-palette">
+                            <div class="color-swatch" data-color="#10b981">
+                                <div class="color-sample" style="background-color: #10b981;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Success</span>
+                                    <span class="color-value">#10b981</span>
+                                    <button onclick="copyToClipboard('#10b981')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#f59e0b">
+                                <div class="color-sample" style="background-color: #f59e0b;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Warning</span>
+                                    <span class="color-value">#f59e0b</span>
+                                    <button onclick="copyToClipboard('#f59e0b')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#ef4444">
+                                <div class="color-sample" style="background-color: #ef4444;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Error</span>
+                                    <span class="color-value">#ef4444</span>
+                                    <button onclick="copyToClipboard('#ef4444')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#06b6d4">
+                                <div class="color-sample" style="background-color: #06b6d4;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Info</span>
+                                    <span class="color-value">#06b6d4</span>
+                                    <button onclick="copyToClipboard('#06b6d4')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="color-section">
+                        <h3>Memory Strength Colors</h3>
+                        <div class="color-palette">
+                            <div class="color-swatch" data-color="#059669">
+                                <div class="color-sample" style="background-color: #059669;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Strong Memory</span>
+                                    <span class="color-value">#059669</span>
+                                    <button onclick="copyToClipboard('#059669')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#d97706">
+                                <div class="color-sample" style="background-color: #d97706;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Moderate Memory</span>
+                                    <span class="color-value">#d97706</span>
+                                    <button onclick="copyToClipboard('#d97706')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#dc2626">
+                                <div class="color-sample" style="background-color: #dc2626;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Weak Memory</span>
+                                    <span class="color-value">#dc2626</span>
+                                    <button onclick="copyToClipboard('#dc2626')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                            
+                            <div class="color-swatch" data-color="#7c2d12">
+                                <div class="color-sample" style="background-color: #7c2d12;"></div>
+                                <div class="color-info">
+                                    <span class="color-name">Decaying Memory</span>
+                                    <span class="color-value">#7c2d12</span>
+                                    <button onclick="copyToClipboard('#7c2d12')" class="copy-color">Copy</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Typography Section -->
+                <section id="typography" class="component-section">
+                    <div class="section-header">
+                        <h2>Typography</h2>
+                        <p class="section-description">
+                            Typography system optimized for readability and knowledge work.
+                        </p>
+                    </div>
+                    
+                    <div class="typography-section">
+                        <h3>Font Families</h3>
+                        <div class="font-samples">
+                            <div class="font-sample">
+                                <div class="font-name">UI Font (Inter)</div>
+                                <div class="font-example" style="font-family: var(--font-ui);">
+                                    The quick brown fox jumps over the lazy dog
+                                </div>
+                                <div class="font-usage">Used for interface elements, buttons, and navigation</div>
+                            </div>
+                            
+                            <div class="font-sample">
+                                <div class="font-name">Reading Font (Source Serif Pro)</div>
+                                <div class="font-example" style="font-family: var(--font-reading);">
+                                    The quick brown fox jumps over the lazy dog
+                                </div>
+                                <div class="font-usage">Used for document content and long-form text</div>
+                            </div>
+                            
+                            <div class="font-sample">
+                                <div class="font-name">Monospace Font (Fira Code)</div>
+                                <div class="font-example" style="font-family: var(--font-mono);">
+                                    The quick brown fox jumps over the lazy dog
+                                </div>
+                                <div class="font-usage">Used for code snippets and data display</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="typography-section">
+                        <h3>Type Scale</h3>
+                        <div class="type-scale">
+                            <div class="type-example">
+                                <h1 class="type-display-1">Display 1</h1>
+                                <div class="type-info">48px / 3rem - Display headings</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <h2 class="type-display-2">Display 2</h2>
+                                <div class="type-info">40px / 2.5rem - Large headings</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <h3 class="type-heading-1">Heading 1</h3>
+                                <div class="type-info">32px / 2rem - Section headings</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <h4 class="type-heading-2">Heading 2</h4>
+                                <div class="type-info">24px / 1.5rem - Subsection headings</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <h5 class="type-heading-3">Heading 3</h5>
+                                <div class="type-info">20px / 1.25rem - Component headings</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <p class="type-body-large">Body Large</p>
+                                <div class="type-info">18px / 1.125rem - Large body text</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <p class="type-body">Body Regular</p>
+                                <div class="type-info">16px / 1rem - Regular body text</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <p class="type-body-small">Body Small</p>
+                                <div class="type-info">14px / 0.875rem - Small body text</div>
+                            </div>
+                            
+                            <div class="type-example">
+                                <p class="type-caption">Caption</p>
+                                <div class="type-info">12px / 0.75rem - Captions and metadata</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Buttons Section -->
+                <section id="buttons" class="component-section">
+                    <div class="section-header">
+                        <h2>Buttons</h2>
+                        <p class="section-description">
+                            Interactive button components with neural-inspired hover effects.
+                        </p>
+                    </div>
+                    
+                    <div class="component-showcase">
+                        <h3>Basic Buttons</h3>
+                        <div class="showcase-grid">
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-primary">Primary Button</button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-primary')">Copy</button>
+                                    </div>
+                                    <pre id="btn-primary"><code>&lt;button class="btn btn-primary"&gt;Primary Button&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-secondary">Secondary Button</button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-secondary')">Copy</button>
+                                    </div>
+                                    <pre id="btn-secondary"><code>&lt;button class="btn btn-secondary"&gt;Secondary Button&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-ghost">Ghost Button</button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-ghost')">Copy</button>
+                                    </div>
+                                    <pre id="btn-ghost"><code>&lt;button class="btn btn-ghost"&gt;Ghost Button&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                            
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-danger">Danger Button</button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-danger')">Copy</button>
+                                    </div>
+                                    <pre id="btn-danger"><code>&lt;button class="btn btn-danger"&gt;Danger Button&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-showcase">
+                        <h3>Button Sizes</h3>
+                        <div class="showcase-grid">
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-primary btn-small">Small</button>
+                                    <button class="btn btn-primary">Medium</button>
+                                    <button class="btn btn-primary btn-large">Large</button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-sizes')">Copy</button>
+                                    </div>
+                                    <pre id="btn-sizes"><code>&lt;button class="btn btn-primary btn-small"&gt;Small&lt;/button&gt;
+&lt;button class="btn btn-primary"&gt;Medium&lt;/button&gt;
+&lt;button class="btn btn-primary btn-large"&gt;Large&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-showcase">
+                        <h3>Icon Buttons</h3>
+                        <div class="showcase-grid">
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-icon" title="Settings">⚙️</button>
+                                    <button class="btn btn-icon btn-primary" title="Search">🔍</button>
+                                    <button class="btn btn-icon btn-ghost" title="Close">✖️</button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-icons')">Copy</button>
+                                    </div>
+                                    <pre id="btn-icons"><code>&lt;button class="btn btn-icon" title="Settings"&gt;⚙️&lt;/button&gt;
+&lt;button class="btn btn-icon btn-primary" title="Search"&gt;🔍&lt;/button&gt;
+&lt;button class="btn btn-icon btn-ghost" title="Close"&gt;✖️&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="component-showcase">
+                        <h3>Button States</h3>
+                        <div class="showcase-grid">
+                            <div class="showcase-item">
+                                <div class="component-preview">
+                                    <button class="btn btn-primary">Normal</button>
+                                    <button class="btn btn-primary" disabled>Disabled</button>
+                                    <button class="btn btn-primary loading">
+                                        <span class="btn-spinner"></span>
+                                        Loading
+                                    </button>
+                                </div>
+                                <div class="component-code">
+                                    <div class="code-header">
+                                        <span>HTML</span>
+                                        <button class="copy-btn" onclick="copyCode('btn-states')">Copy</button>
+                                    </div>
+                                    <pre id="btn-states"><code>&lt;button class="btn btn-primary"&gt;Normal&lt;/button&gt;
+&lt;button class="btn btn-primary" disabled&gt;Disabled&lt;/button&gt;
+&lt;button class="btn btn-primary loading"&gt;
+    &lt;span class="btn-spinner"&gt;&lt;/span&gt;
+    Loading
+&lt;/button&gt;</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- More sections will be added by the JavaScript -->
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/component-library.js"></script>
+</body>
+</html>

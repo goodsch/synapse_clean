@@ -1,0 +1,257 @@
+/**
+ * useNeuralFeatures Hook
+ * Central hook for integrating Synapse neural features into Readest
+ */
+
+import { useState, useEffect, useCallback, useRef } from 'react';
+import { SynapseAPI } from '../services/synapseAPI';
+import type { 
+  ProcessedDocument, 
+  NeuralEntity, 
+  OverlayConfig,
+  DecayStatus,
+  NeuralAnnotation
+} from '../types/neural';
+
+interface PipelineStatus {
+  stage: number;
+  stageName: string;
+  progress: number;
+  isComplete: boolean;
+  error?: string;
+}
+
+interface UseNeuralFeaturesReturn {
+  // Data
+  processedData: ProcessedDocument | null;
+  entities: NeuralEntity[];
+  decayStatuses: DecayStatus[];
+  overlayConfig: OverlayConfig;
+  pipelineStatus: PipelineStatus | null;
+  
+  // Actions
+  processText: (text: string) => Promise<void>;
+  handleTextSelection: (text: string, position: any) => void;
+  handleAnnotation: (annotation: any) => Promise<void>;
+  updateOverlayConfig: (config: Partial<OverlayConfig>) => void;
+  strengthenPathway: (entityId: string) => Promise<void>;
+  searchWithConcepts: (query: string) => Promise<any>;
+  
+  // State
+  isProcessing: boolean;
+  error: string | null;
+}
+
+export function useNeuralFeatures(documentId?: string): UseNeuralFeaturesReturn {
+  // State
+  const [processedData, setProcessedData] = useState<ProcessedDocument | null>(null);
+  const [entities, setEntities] = useState<NeuralEntity[]>([]);
+  const [decayStatuses, setDecayStatuses] = useState<DecayStatus[]>([]);
+  const [pipelineStatus, setPipelineStatus] = useState<PipelineStatus | null>(null);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
+  // Configuration
+  const [overlayConfig, setOverlayConfig] = useState<OverlayConfig>({
+    enabled: true,
+    opacity: 0.8,
+    showEntities: true,
+    showRelationships: true,
+    showDecay: true,
+    showPathways: false,
+    entityTypes: new Set(['PERSON', 'CONCEPT', 'ORGANIZATION', 'LOCATION', 'EVENT', 'TERM']),
+    minConfidence: 0.6,
+    colorScheme: 'type'
+  });
+  
+  // API client
+  const synapseAPI = useRef(new SynapseAPI({}));
+  
+  // Process text through neural pipeline
+  const processText = useCallback(async (text: string) => {
+    if (!text || isProcessing) return;
+    
+    setIsProcessing(true);
+    setError(null);
+    
+    try {
+      // Update pipeline status
+      setPipelineStatus({
+        stage: 1,
+        stageName: 'Text Extraction',
+        progress: 10,
+        isComplete: false
+      });
+      
+      // Process with Synapse API
+      const processed = await synapseAPI.current.processText(text, {
+        documentId,
+        pageNumber: 1
+      });
+      
+      setPipelineStatus({
+        stage: 2,
+        stageName: 'Semantic Analysis',
+        progress: 50,
+        isComplete: false
+      });
+      
+      setProcessedData(processed);
+      setEntities(processed.entities);
+      
+      // Get decay status for entities
+      if (processed.entities.length > 0) {
+        const entityIds = processed.entities.map(e => e.id);
+        const statuses = await synapseAPI.current.getDecayStatus(entityIds);
+        setDecayStatuses(statuses);
+      }
+      
+      setPipelineStatus({
+        stage: 3,
+        stageName: 'Knowledge Integration',
+        progress: 100,
+        isComplete: true
+      });
+      
+    } catch (err) {
+      console.error('Neural processing error:', err);
+      setError('Failed to process text');
+      setPipelineStatus(null);
+    } finally {
+      setIsProcessing(false);
+    }
+  }, [documentId, isProcessing]);
+  
+  // Handle text selection for neural analysis
+  const handleTextSelection = useCallback((text: string, position: any) => {
+    if (!text || text.length < 3) return;
+    
+    // Process selected text in background
+    synapseAPI.current.processText(text, { documentId })
+      .then(result => {
+        if (result.entities.length > 0) {
+          // Update local entities with selection results
+          setEntities(prev => {
+            const newEntities = result.entities.filter(
+              e => !prev.some(existing => existing.id === e.id)
+            );
+            return [...prev, ...newEntities];
+          });
+        }
+      })
+      .catch(err => console.error('Selection processing error:', err));
+  }, [documentId]);
+  
+  // Handle annotation creation with neural enhancement
+  const handleAnnotation = useCallback(async (annotation: any) => {
+    try {
+      // Extract entities from annotation text
+      const processed = await synapseAPI.current.processText(annotation.text, {
+        documentId
+      });
+      
+      // Create neural-enhanced annotation
+      const neuralAnnotation: NeuralAnnotation = {
+        ...annotation,
+        entities: processed.entities,
+        relatedConcepts: processed.entities.map(e => e.id),
+        pathwayId: `pathway_${annotation.id}`,
+        strengthContribution: 0.1,
+        autoGenerated: false
+      };
+      
+      // Strengthen pathways for annotated entities
+      for (const entity of processed.entities) {
+        await synapseAPI.current.strengthenPathway(entity.id, 'highlight');
+      }
+      
+      // Store enhanced annotation (would integrate with Readest's storage)
+      console.log('Enhanced annotation created:', neuralAnnotation);
+      
+      return neuralAnnotation;
+    } catch (err) {
+      console.error('Annotation enhancement error:', err);
+      return annotation;
+    }
+  }, [documentId]);
+  
+  // Update overlay configuration
+  const updateOverlayConfig = useCallback((config: Partial<OverlayConfig>) => {
+    setOverlayConfig(prev => ({ ...prev, ...config }));
+  }, []);
+  
+  // Strengthen a neural pathway
+  const strengthenPathway = useCallback(async (entityId: string) => {
+    try {
+      await synapseAPI.current.strengthenPathway(entityId, 'read');
+      
+      // Update decay status
+      setDecayStatuses(prev => 
+        prev.map(d => 
+          d.conceptId === entityId 
+            ? { ...d, strength: Math.min(d.strength + 0.1, 1.0) }
+            : d
+        )
+      );
+    } catch (err) {
+      console.error('Failed to strengthen pathway:', err);
+    }
+  }, []);
+  
+  // Enhanced search with neural concepts
+  const searchWithConcepts = useCallback(async (query: string) => {
+    try {
+      // Process query to extract concepts
+      const queryProcessed = await synapseAPI.current.processText(query);
+      
+      // Search knowledge graph with concepts
+      const results = await synapseAPI.current.searchKnowledge(query, {
+        documentIds: documentId ? [documentId] : undefined,
+        entityTypes: Array.from(overlayConfig.entityTypes),
+        minStrength: 0.3
+      });
+      
+      return results;
+    } catch (err) {
+      console.error('Neural search error:', err);
+      return { results: [], total: 0 };
+    }
+  }, [documentId, overlayConfig.entityTypes]);
+  
+  // Auto-process on document load
+  useEffect(() => {
+    if (documentId && !processedData) {
+      // Trigger processing when document loads
+      // This would integrate with Readest's document loading
+      console.log('Document loaded, ready for neural processing:', documentId);
+    }
+  }, [documentId, processedData]);
+  
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => {
+      synapseAPI.current.clearCache();
+    };
+  }, []);
+  
+  return {
+    // Data
+    processedData,
+    entities,
+    decayStatuses,
+    overlayConfig,
+    pipelineStatus,
+    
+    // Actions
+    processText,
+    handleTextSelection,
+    handleAnnotation,
+    updateOverlayConfig,
+    strengthenPathway,
+    searchWithConcepts,
+    
+    // State
+    isProcessing,
+    error
+  };
+}

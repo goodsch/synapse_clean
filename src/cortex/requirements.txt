@@ -1,0 +1,90 @@
+# Core FastAPI framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+gunicorn==21.2.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Database drivers and ORMs
+asyncpg==0.29.0
+sqlalchemy[asyncio]==2.0.23
+alembic==1.13.1
+neo4j==5.15.0
+qdrant-client==1.7.0
+redis[hiredis]==5.0.1
+aiosqlite==0.17.0
+
+# AI/ML libraries
+# cognee==0.1.14  # Temporarily disabled due to conflict
+sentence-transformers>=3.3.0
+transformers>=4.41.0,<5.0.0
+torch>=2.2.0
+spacy==3.7.2
+nltk==3.8.1
+openai==1.6.1
+anthropic>=0.26.1
+
+# Processing libraries
+python-multipart==0.0.6
+aiofiles==23.2.1
+python-magic==0.4.27
+pypdf==3.17.4
+ebooklib==0.18
+beautifulsoup4==4.12.2
+markdownify==0.11.6
+python-docx==1.1.0
+PyMuPDF==1.23.8
+
+# Audio/Video processing
+whisper==1.1.10
+youtube-dl==2021.12.17
+ffmpeg-python==0.2.0
+
+# Web scraping and content extraction
+requests==2.31.0
+httpx==0.25.2
+firecrawl-py>=0.0.5
+trafilatura==1.6.4
+
+# Reddit API client
+asyncpraw>=7.7.0
+aiohttp>=3.9.0
+
+# Real-time and WebSocket
+websockets==12.0
+sse-starlette==1.8.2
+python-socketio==5.10.0
+python-engineio==4.8.0
+simple-websocket
+bidict
+
+# Caching and session management
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+python-multipart==0.0.6
+
+# Monitoring and logging
+structlog==23.2.0
+prometheus-client==0.19.0
+sentry-sdk[fastapi]==1.38.0
+
+# Testing and development
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+httpx==0.25.2
+factory-boy==3.3.0
+
+# Code quality
+black==23.11.0
+isort==5.12.0
+flake8==6.1.0
+mypy==1.7.1
+pre-commit==3.6.0
+
+# Configuration and utilities
+python-dotenv==1.0.0
+click==8.1.7
+rich==13.7.0
+typer==0.9.0
+chardet==5.2.0

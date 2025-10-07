@@ -1,0 +1,1174 @@
+openapi: 3.0.3
+info:
+  title: Synapse Cortex API
+  description: |
+    Neural text processing engine for the Synapse knowledge management system.
+    
+    The Cortex API provides comprehensive text processing capabilities including:
+    - Multi-format document ingestion (EPUB, PDF, YouTube, Podcasts)
+    - 15-layer hierarchical taxonomy processing
+    - Neural pathway analysis with biological decay mechanisms
+    - Knowledge graph generation with 11 relationship types
+    - Real-time processing status and WebSocket updates
+    
+    ## Authentication
+    All endpoints require Bearer token authentication except for health checks.
+    
+    ## Rate Limiting
+    - Processing endpoints: 100 requests/hour per user
+    - Query endpoints: 500 requests/hour per user
+    - WebSocket connections: 10 concurrent per user
+    
+    ## Processing Modes
+    - **analyze**: Extract concepts and relationships
+    - **extract**: Focus on entity and concept extraction
+    - **synthesize**: Generate summaries and insights
+    - **transform**: Restructure and enhance content
+    
+  version: 1.0.0
+  contact:
+    name: Synapse Development Team
+    email: dev@synapse-ai.com
+    url: https://github.com/synapse-ai/cortex
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Development server
+  - url: https://cortex-api.synapse-ai.com/api/v1
+    description: Production server
+  - url: https://staging-cortex-api.synapse-ai.com/api/v1
+    description: Staging server
+
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Ingestion
+    description: Document upload and format conversion
+  - name: Processing
+    description: Neural text processing pipeline
+  - name: Knowledge
+    description: Knowledge graph and concept management
+  - name: WebSocket
+    description: Real-time updates and collaboration
+  - name: System
+    description: Health checks and system information
+
+paths:
+  # Ingestion endpoints
+  /ingestion/upload:
+    post:
+      tags: [Ingestion]
+      summary: Upload document for processing
+      description: |
+        Upload a document in supported format for neural processing.
+        
+        Supported formats:
+        - EPUB (.epub)
+        - PDF (.pdf)
+        - Plain text (.txt)
+        - Web URLs (pass as text content)
+        - YouTube URLs (automatic transcript extraction)
+        
+        The upload will trigger the 15-layer processing pipeline automatically.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Document file to upload
+                metadata:
+                  type: object
+                  properties:
+                    title:
+                      type: string
+                      description: Document title (auto-detected if not provided)
+                    author:
+                      type: string
+                      description: Document author
+                    tags:
+                      type: array
+                      items:
+                        type: string
+                      description: User-defined tags
+                    processing_mode:
+                      type: string
+                      enum: [analyze, extract, synthesize, transform]
+                      default: analyze
+                    taxonomy_depth:
+                      type: integer
+                      minimum: 1
+                      maximum: 15
+                      default: 15
+                      description: Depth of taxonomical analysis
+              required:
+                - file
+      responses:
+        '202':
+          description: Upload successful, processing started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          description: Invalid file format or size
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File too large (max 100MB)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /ingestion/url:
+    post:
+      tags: [Ingestion]
+      summary: Process content from URL
+      description: |
+        Extract and process content from web URLs or media platforms.
+        
+        Supported URL types:
+        - Web pages (HTML content extraction)
+        - YouTube videos (automatic transcription)
+        - Podcast episodes (audio transcription)
+        - Academic papers (DOI resolution)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                url:
+                  type: string
+                  format: uri
+                  description: URL to process
+                processing_options:
+                  type: object
+                  properties:
+                    include_transcription:
+                      type: boolean
+                      default: true
+                      description: Generate transcription for audio/video
+                    extract_metadata:
+                      type: boolean
+                      default: true
+                      description: Extract publication metadata
+                    processing_mode:
+                      type: string
+                      enum: [analyze, extract, synthesize, transform]
+                      default: analyze
+              required:
+                - url
+      responses:
+        '202':
+          description: URL processing started
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+
+  # Processing endpoints
+  /processing/{document_id}/status:
+    get:
+      tags: [Processing]
+      summary: Get processing status
+      description: |
+        Get current processing status for a document including:
+        - Current processing stage (1-15)
+        - Progress percentage
+        - Estimated completion time
+        - Any errors encountered
+      parameters:
+        - name: document_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+          description: Document ID from upload response
+      responses:
+        '200':
+          description: Processing status retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingStatus'
+        '404':
+          description: Document not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /processing/health:
+    get:
+      tags: [Processing]
+      summary: Check processing pipeline health
+      description: Health check for processing components
+      security: []
+      responses:
+        '200':
+          description: System healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  # Neural processing endpoints
+  /neural/process:
+    post:
+      tags: [Processing]
+      summary: Process text through neural pipeline
+      description: |
+        Process raw text through the neural analysis pipeline.
+        Returns concepts, relationships, and pathways.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProcessingRequest'
+      responses:
+        '200':
+          description: Processing completed successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProcessingResult'
+        '202':
+          description: Processing started (async mode)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AsyncProcessingResponse'
+
+  /neural/concepts/{concept_id}:
+    get:
+      tags: [Knowledge]
+      summary: Get concept details
+      description: Retrieve detailed information about a specific concept
+      parameters:
+        - name: concept_id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: Unique concept identifier
+      responses:
+        '200':
+          description: Concept details retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Concept'
+
+  /neural/pathways/query:
+    post:
+      tags: [Knowledge]
+      summary: Query neural pathways
+      description: |
+        Search for neural pathways with filtering options.
+        Supports filtering by concept, relationship type, strength, etc.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PathwayQuery'
+      responses:
+        '200':
+          description: Pathways retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PathwayResponse'
+
+  # Knowledge graph endpoints
+  /knowledge/graph:
+    get:
+      tags: [Knowledge]
+      summary: Get knowledge graph data
+      description: |
+        Retrieve knowledge graph centered on a specific concept or document.
+        Returns nodes (concepts) and edges (relationships) for visualization.
+      parameters:
+        - name: center_concept
+          in: query
+          schema:
+            type: string
+          description: Center concept ID for graph visualization
+        - name: center_document
+          in: query
+          schema:
+            type: string
+          description: Center document ID for graph visualization
+        - name: depth
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 5
+            default: 2
+          description: Graph traversal depth
+        - name: relationship_types
+          in: query
+          schema:
+            type: array
+            items:
+              type: string
+              enum: [kind_of, part_of, instance_of, similar_to, opposite_to, precedes, follows, causes, caused_by, related_to, mentions]
+          description: Filter by specific relationship types
+        - name: min_strength
+          in: query
+          schema:
+            type: number
+            minimum: 0
+            maximum: 1
+            default: 0.1
+          description: Minimum pathway strength threshold
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 10
+            maximum: 1000
+            default: 100
+          description: Maximum number of nodes to return
+      responses:
+        '200':
+          description: Knowledge graph data retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeGraph'
+
+  /knowledge/search:
+    get:
+      tags: [Knowledge]
+      summary: Search knowledge base
+      description: |
+        Semantic search across processed documents and concepts.
+        Uses vector similarity for intelligent matching.
+      parameters:
+        - name: query
+          in: query
+          required: true
+          schema:
+            type: string
+          description: Search query
+        - name: search_type
+          in: query
+          schema:
+            type: string
+            enum: [semantic, keyword, hybrid]
+            default: semantic
+          description: Search algorithm type
+        - name: filters
+          in: query
+          schema:
+            type: object
+            properties:
+              document_types:
+                type: array
+                items:
+                  type: string
+              date_range:
+                type: object
+                properties:
+                  start:
+                    type: string
+                    format: date
+                  end:
+                    type: string
+                    format: date
+              authors:
+                type: array
+                items:
+                  type: string
+          description: Search filters (JSON encoded)
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+          description: Maximum results to return
+      responses:
+        '200':
+          description: Search results retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+
+  /knowledge/taxonomy:
+    get:
+      tags: [Knowledge]
+      summary: Get hierarchical taxonomy
+      description: |
+        Retrieve the 15-layer hierarchical taxonomy structure
+        for browsing and navigation.
+      parameters:
+        - name: level
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 15
+          description: Specific taxonomy level to retrieve
+        - name: parent_category
+          in: query
+          schema:
+            type: string
+          description: Parent category to filter by
+      responses:
+        '200':
+          description: Taxonomy structure retrieved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaxonomyResponse'
+
+  # WebSocket endpoint (OpenAPI 3.0 doesn't fully support WebSocket, this is for documentation)
+  /ws:
+    get:
+      tags: [WebSocket]
+      summary: WebSocket connection endpoint
+      description: |
+        WebSocket endpoint for real-time updates including:
+        - Processing progress notifications
+        - Knowledge graph updates
+        - Collaborative annotation synchronization
+        - System status broadcasts
+        
+        Connection URL: ws://localhost:8000/ws
+        
+        Message format:
+        ```json
+        {
+          "type": "message_type",
+          "data": { ... },
+          "timestamp": "2025-09-11T22:35:00Z",
+          "correlation_id": "optional-uuid"
+        }
+        ```
+        
+        Supported message types:
+        - subscribe_document: Subscribe to document updates
+        - processing_progress: Processing pipeline updates
+        - graph_update: Knowledge graph changes
+        - annotation_sync: Real-time annotation sharing
+      responses:
+        '101':
+          description: WebSocket connection established
+        '400':
+          description: Invalid WebSocket request
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    # Request/Response schemas
+    UploadResponse:
+      type: object
+      properties:
+        document_id:
+          type: string
+          format: uuid
+          description: Unique document identifier
+        status:
+          type: string
+          enum: [uploaded, processing, completed, failed]
+          description: Current document status
+        processing_started_at:
+          type: string
+          format: date-time
+          description: When processing began
+        estimated_completion:
+          type: string
+          format: date-time
+          description: Estimated completion time
+        file_info:
+          type: object
+          properties:
+            filename:
+              type: string
+            size:
+              type: integer
+              description: File size in bytes
+            format:
+              type: string
+              enum: [epub, pdf, txt, url, youtube]
+        websocket_url:
+          type: string
+          format: uri
+          description: WebSocket URL for real-time updates
+
+    ProcessingRequest:
+      type: object
+      properties:
+        text:
+          type: string
+          description: Text content to process
+          maxLength: 1000000
+        mode:
+          type: string
+          enum: [analyze, extract, synthesize, transform]
+          default: analyze
+          description: Processing mode
+        options:
+          type: object
+          properties:
+            include_embeddings:
+              type: boolean
+              default: false
+              description: Include vector embeddings in response
+            taxonomy_depth:
+              type: integer
+              minimum: 1
+              maximum: 15
+              default: 15
+              description: Depth of taxonomical analysis
+            pathway_analysis:
+              type: boolean
+              default: true
+              description: Generate neural pathways
+            min_concept_confidence:
+              type: number
+              minimum: 0
+              maximum: 1
+              default: 0.3
+              description: Minimum confidence for concept extraction
+      required:
+        - text
+
+    ProcessingResult:
+      type: object
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        processed_at:
+          type: string
+          format: date-time
+        concepts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Concept'
+        pathways:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pathway'
+        taxonomy:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxonomyLevel'
+        summary:
+          type: string
+          description: Generated summary (if mode=synthesize)
+        metrics:
+          $ref: '#/components/schemas/ProcessingMetrics'
+        processing_time_ms:
+          type: number
+          description: Total processing time in milliseconds
+
+    ProcessingStatus:
+      type: object
+      properties:
+        document_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, processing, completed, failed, cancelled]
+        current_stage:
+          type: integer
+          minimum: 1
+          maximum: 15
+          description: Current processing stage (1-15)
+        progress:
+          type: number
+          minimum: 0
+          maximum: 100
+          description: Progress percentage
+        stage_description:
+          type: string
+          description: Human-readable description of current stage
+        started_at:
+          type: string
+          format: date-time
+        estimated_completion:
+          type: string
+          format: date-time
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProcessingError'
+        metrics:
+          type: object
+          properties:
+            concepts_extracted:
+              type: integer
+            pathways_generated:
+              type: integer
+            processing_speed:
+              type: number
+              description: Words processed per second
+
+    # Core data models
+    Concept:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique concept identifier
+        label:
+          type: string
+          description: Human-readable concept label
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Extraction confidence score
+        category:
+          type: string
+          description: Concept category/type
+        attributes:
+          type: object
+          additionalProperties: true
+          description: Additional concept attributes
+        position:
+          type: object
+          properties:
+            start:
+              type: integer
+              description: Start position in source text
+            end:
+              type: integer
+              description: End position in source text
+        embeddings:
+          type: array
+          items:
+            type: number
+          description: Vector embeddings (optional)
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+
+    Pathway:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique pathway identifier
+        source_concept:
+          type: string
+          description: Source concept ID
+        target_concept:
+          type: string
+          description: Target concept ID
+        relationship_type:
+          type: string
+          enum: [kind_of, part_of, instance_of, similar_to, opposite_to, precedes, follows, causes, caused_by, related_to, mentions]
+          description: Type of relationship between concepts
+        strength:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Pathway strength/confidence
+        pathway_type:
+          type: string
+          enum: [associative, hierarchical, conceptual, temporal, causal]
+          description: Classification of pathway type
+        decay_rate:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Biological-inspired decay rate
+        last_reinforced:
+          type: string
+          format: date-time
+          description: Last time pathway was reinforced
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional pathway metadata
+        created_at:
+          type: string
+          format: date-time
+
+    PathwayQuery:
+      type: object
+      properties:
+        concept_id:
+          type: string
+          description: Filter pathways connected to this concept
+        relationship_type:
+          type: string
+          enum: [kind_of, part_of, instance_of, similar_to, opposite_to, precedes, follows, causes, caused_by, related_to, mentions]
+          description: Filter by relationship type
+        pathway_type:
+          type: string
+          enum: [associative, hierarchical, conceptual, temporal, causal]
+          description: Filter by pathway type
+        min_strength:
+          type: number
+          minimum: 0
+          maximum: 1
+          default: 0.1
+          description: Minimum pathway strength
+        max_results:
+          type: integer
+          minimum: 1
+          maximum: 1000
+          default: 100
+          description: Maximum results to return
+        sort_by:
+          type: string
+          enum: [strength, created_at, last_reinforced]
+          default: strength
+          description: Sort criteria
+
+    PathwayResponse:
+      type: object
+      properties:
+        pathways:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pathway'
+        total_count:
+          type: integer
+          description: Total matching pathways
+        query_time_ms:
+          type: number
+          description: Query execution time
+        metadata:
+          type: object
+          properties:
+            query_parameters:
+              type: object
+            timestamp:
+              type: string
+              format: date-time
+
+    KnowledgeGraph:
+      type: object
+      properties:
+        nodes:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphNode'
+        edges:
+          type: array
+          items:
+            $ref: '#/components/schemas/GraphEdge'
+        metadata:
+          $ref: '#/components/schemas/GraphMetadata'
+        query_info:
+          type: object
+          properties:
+            center_concept:
+              type: string
+            depth:
+              type: integer
+            total_nodes_available:
+              type: integer
+            total_edges_available:
+              type: integer
+            query_time_ms:
+              type: number
+
+    GraphNode:
+      type: object
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+        type:
+          type: string
+          enum: [concept, document, category, annotation]
+        category:
+          type: string
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        size:
+          type: number
+          description: Node size for visualization
+        color:
+          type: string
+          description: Hex color code
+        position:
+          type: object
+          properties:
+            x:
+              type: number
+            y:
+              type: number
+        metadata:
+          type: object
+          additionalProperties: true
+
+    GraphEdge:
+      type: object
+      properties:
+        id:
+          type: string
+        source:
+          type: string
+          description: Source node ID
+        target:
+          type: string
+          description: Target node ID
+        relationship_type:
+          type: string
+        strength:
+          type: number
+          minimum: 0
+          maximum: 1
+        thickness:
+          type: number
+          description: Edge thickness for visualization
+        color:
+          type: string
+          description: Hex color code
+        metadata:
+          type: object
+          additionalProperties: true
+
+    GraphMetadata:
+      type: object
+      properties:
+        total_nodes:
+          type: integer
+        total_edges:
+          type: integer
+        density:
+          type: number
+          description: Graph density (edges/possible_edges)
+        clustering_coefficient:
+          type: number
+          description: Average clustering coefficient
+        layout_algorithm:
+          type: string
+          enum: [force_directed, hierarchical, circular, spring]
+        generated_at:
+          type: string
+          format: date-time
+
+    TaxonomyResponse:
+      type: object
+      properties:
+        taxonomy:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxonomyLevel'
+        total_concepts:
+          type: integer
+        total_categories:
+          type: integer
+        depth:
+          type: integer
+        last_updated:
+          type: string
+          format: date-time
+        version:
+          type: string
+
+    TaxonomyLevel:
+      type: object
+      properties:
+        level:
+          type: integer
+          minimum: 1
+          maximum: 15
+        name:
+          type: string
+          description: Level name/description
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/TaxonomyCategory'
+        concept_count:
+          type: integer
+          description: Total concepts at this level
+
+    TaxonomyCategory:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        parent_category:
+          type: string
+          description: Parent category ID
+        subcategories:
+          type: array
+          items:
+            type: string
+          description: Child category IDs
+        concepts:
+          type: array
+          items:
+            type: string
+          description: Concept IDs in this category
+        concept_count:
+          type: integer
+
+    SearchResults:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+        total_count:
+          type: integer
+        query_time_ms:
+          type: number
+        search_metadata:
+          type: object
+          properties:
+            query:
+              type: string
+            search_type:
+              type: string
+            filters_applied:
+              type: object
+            semantic_similarity_threshold:
+              type: number
+
+    SearchResult:
+      type: object
+      properties:
+        id:
+          type: string
+        type:
+          type: string
+          enum: [document, concept, pathway, annotation]
+        title:
+          type: string
+        content:
+          type: string
+          description: Snippet or full content
+        score:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: Relevance score
+        highlights:
+          type: array
+          items:
+            type: object
+            properties:
+              text:
+                type: string
+              start:
+                type: integer
+              end:
+                type: integer
+        metadata:
+          type: object
+          additionalProperties: true
+
+    ProcessingMetrics:
+      type: object
+      properties:
+        concept_count:
+          type: integer
+        pathway_count:
+          type: integer
+        text_length:
+          type: integer
+          description: Input text length in characters
+        words_processed:
+          type: integer
+        processing_complexity:
+          type: number
+          minimum: 0
+          maximum: 1
+        taxonomy_levels_populated:
+          type: integer
+          minimum: 0
+          maximum: 15
+        embedding_dimensions:
+          type: integer
+        memory_usage_mb:
+          type: number
+
+    ProcessingError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        stage:
+          type: integer
+          description: Processing stage where error occurred
+        timestamp:
+          type: string
+          format: date-time
+        recoverable:
+          type: boolean
+          description: Whether error allows continued processing
+        context:
+          type: object
+          additionalProperties: true
+
+    AsyncProcessingResponse:
+      type: object
+      properties:
+        request_id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [queued, processing]
+        estimated_completion:
+          type: string
+          format: date-time
+        status_url:
+          type: string
+          format: uri
+          description: URL to check processing status
+        websocket_url:
+          type: string
+          format: uri
+          description: WebSocket URL for real-time updates
+
+    HealthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        timestamp:
+          type: string
+          format: date-time
+        version:
+          type: string
+        components:
+          type: object
+          properties:
+            neural_processor:
+              type: string
+              enum: [operational, degraded, failed]
+            database_postgresql:
+              type: string
+              enum: [operational, degraded, failed]
+            database_neo4j:
+              type: string
+              enum: [operational, degraded, failed]
+            database_qdrant:
+              type: string
+              enum: [operational, degraded, failed]
+            database_redis:
+              type: string
+              enum: [operational, degraded, failed]
+            message_queue:
+              type: string
+              enum: [operational, degraded, failed]
+        metrics:
+          type: object
+          properties:
+            uptime_seconds:
+              type: number
+            total_documents_processed:
+              type: integer
+            active_processing_jobs:
+              type: integer
+            average_processing_time_ms:
+              type: number
+            memory_usage_mb:
+              type: number
+            cpu_usage_percent:
+              type: number
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              description: Machine-readable error code
+            message:
+              type: string
+              description: Human-readable error message
+            details:
+              type: object
+              additionalProperties: true
+              description: Additional error context
+            request_id:
+              type: string
+              description: Request correlation ID
+            timestamp:
+              type: string
+              format: date-time
+
+# Example requests and responses
+examples:
+  UploadEpubExample:
+    summary: Upload EPUB file for processing
+    value:
+      document_id: "123e4567-e89b-12d3-a456-426614174000"
+      status: "processing"
+      processing_started_at: "2025-09-11T22:35:00Z"
+      estimated_completion: "2025-09-11T22:37:30Z"
+      file_info:
+        filename: "neural-networks-guide.epub"
+        size: 2048576
+        format: "epub"
+      websocket_url: "ws://localhost:8000/ws/123e4567-e89b-12d3-a456-426614174000"
+
+  ProcessingResultExample:
+    summary: Neural processing result
+    value:
+      request_id: "456e7890-e89b-12d3-a456-426614174001"
+      processed_at: "2025-09-11T22:35:15Z"
+      concepts:
+        - id: "concept_001"
+          label: "Neural Network"
+          confidence: 0.95
+          category: "technical_concept"
+          position: { start: 45, end: 59 }
+        - id: "concept_002"
+          label: "Machine Learning"
+          confidence: 0.87
+          category: "domain"
+          position: { start: 120, end: 136 }
+      pathways:
+        - id: "pathway_001"
+          source_concept: "concept_001"
+          target_concept: "concept_002"
+          relationship_type: "part_of"
+          strength: 0.82
+          pathway_type: "hierarchical"
+      processing_time_ms: 1245.7

@@ -1,0 +1,1253 @@
+================================================================================
+SLACK ↔ CLAUDE CODE CONTROL SYSTEM - USER INTERACTION PATTERNS
+================================================================================
+
+UX Design Document
+Version: 1.0
+Date: 2025-10-03
+
+================================================================================
+DESIGN PHILOSOPHY
+================================================================================
+
+CORE PRINCIPLES:
+1. CLARITY      - User always knows what's happening and why
+2. SIMPLICITY   - Minimal friction, smart defaults, progressive disclosure
+3. FEEDBACK     - Rich progress, context, and guidance at every step
+4. CONTROL      - Easy to approve, interrupt, modify, or escalate
+5. DISCOVERY    - Help is always available, patterns are learnable
+
+USER EXPERIENCE GOALS:
+- From thought to action in <10 seconds
+- Zero training required (intuitive patterns)
+- Visual consistency across all scenarios
+- Mobile-friendly (Slack app support)
+- Async-friendly (works across time zones)
+
+================================================================================
+SCENARIO 1: SIMPLE TASK - "Fix bug in auth.py"
+================================================================================
+
+TRIGGER OPTIONS:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Option A: Direct Message (Simplest)                                     │
+│   User → #synapse-commands                                              │
+│   "Fix bug in auth.py where login fails with empty password"           │
+│                                                                          │
+│ Option B: Slash Command (Structured)                                    │
+│   /claude fix "auth.py - login fails with empty password"              │
+│                                                                          │
+│ Option C: @Mention (Conversational)                                     │
+│   @Claude-Bot can you fix the bug in auth.py?                          │
+│                                                                          │
+│ Option D: Thread Reply (Contextual)                                     │
+│   User → [Reply to bug report thread]                                   │
+│   "Fix this" or ":wrench:" reaction                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+INITIAL BOT RESPONSE (< 2 seconds):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔍 Task Analysis                                                        │
+│                                                                          │
+│ **Task**: Fix authentication bug                                        │
+│ **File**: `src/auth/auth.py`                                           │
+│ **Type**: Bug fix (simple)                                              │
+│ **Estimated Time**: 2-5 minutes                                         │
+│                                                                          │
+│ **Agents Selected**:                                                    │
+│ • Code Analyzer - Locate bug                                            │
+│ • Backend Developer - Fix implementation                                │
+│ • Tester - Add regression test                                          │
+│                                                                          │
+│ ✅ Starting work now                                                    │
+│ 📊 Progress updates in thread                                           │
+│                                                                          │
+│ [View Details]  [Stop Work]                                             │
+└─────────────────────────────────────────────────────────────────────────┘
+
+THREAD STRUCTURE (Real-time updates):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🤖 Code Analyzer (00:15)                                                │
+│ Found bug in `validate_password()` method (line 47)                     │
+│ Missing null check before string comparison                             │
+│ [View Code]                                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│ 🤖 Backend Developer (00:32)                                            │
+│ Fixed validation logic with defensive check                             │
+│ ```python                                                                │
+│ if not password or len(password.strip()) == 0:                         │
+│     raise ValidationError("Password required")                          │
+│ ```                                                                      │
+│ [View Diff]                                                              │
+├─────────────────────────────────────────────────────────────────────────┤
+│ 🤖 Tester (01:15)                                                       │
+│ Added 3 new test cases:                                                 │
+│ ✅ Empty password rejection                                             │
+│ ✅ Whitespace-only password rejection                                   │
+│ ✅ Valid password acceptance                                            │
+│ All tests passing (coverage: 94% → 97%)                                 │
+│ [View Tests]                                                             │
+├─────────────────────────────────────────────────────────────────────────┤
+│ ✅ COMPLETED (01:47)                                                    │
+│                                                                          │
+│ **Summary**:                                                             │
+│ Fixed authentication bug with null password handling                    │
+│                                                                          │
+│ **Changed Files** (1):                                                  │
+│ • src/auth/auth.py                                                      │
+│                                                                          │
+│ **Tests Added** (3):                                                    │
+│ • test_empty_password_rejected                                          │
+│ • test_whitespace_password_rejected                                     │
+│ • test_valid_password_accepted                                          │
+│                                                                          │
+│ **Next Steps**:                                                          │
+│ • Code is ready for review                                              │
+│ • No deployment blockers                                                │
+│                                                                          │
+│ [Create PR]  [Run Full Tests]  [Deploy to Staging]                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER INTERACTIONS:
+• [View Code]      → Opens modal with syntax-highlighted code snippet
+• [View Diff]      → Shows before/after comparison
+• [View Tests]     → Displays test code and results
+• [Stop Work]      → Interrupts all agents, preserves partial work
+• [Create PR]      → Auto-generates PR with summary and test results
+• [Deploy to Staging] → Triggers deployment workflow with approval
+
+MOBILE EXPERIENCE:
+- All content fits in single card
+- Buttons are finger-friendly (44px min)
+- Code snippets scrollable horizontally
+- Progress updates as notifications
+
+ERROR HANDLING:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ⚠️ Issue Detected                                                       │
+│                                                                          │
+│ Cannot locate `auth.py` file                                            │
+│                                                                          │
+│ **Suggestions**:                                                         │
+│ • Did you mean `src/cortex/auth/authenticator.py`?                     │
+│ • Or `src/cortex/api/auth.py`?                                         │
+│                                                                          │
+│ [src/cortex/auth/authenticator.py]                                     │
+│ [src/cortex/api/auth.py]                                               │
+│ [Search All Files]                                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+SCENARIO 2: COMPLEX FEATURE - "Build user dashboard"
+================================================================================
+
+TRIGGER:
+/claude build "User dashboard with activity feed and metrics"
+
+INITIAL RESPONSE (Task breakdown with approval):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🎯 Feature Analysis                                                     │
+│                                                                          │
+│ **Feature**: User dashboard                                             │
+│ **Complexity**: High (multi-component)                                  │
+│ **Estimated Time**: 2-4 hours                                           │
+│                                                                          │
+│ **Breakdown** (8 tasks):                                                │
+│ ✓ 1. Design data schema                     [Backend]      15min        │
+│ ✓ 2. Create API endpoints                   [Backend]      30min        │
+│ ✓ 3. Build React components                 [Frontend]     45min        │
+│ ✓ 4. Implement activity feed                [Frontend]     30min        │
+│ ✓ 5. Add metrics visualization              [Frontend]     30min        │
+│ ✓ 6. Write integration tests                [Testing]      30min        │
+│ ✓ 7. Add documentation                      [Docs]         15min        │
+│ ✓ 8. Performance optimization               [Backend]      20min        │
+│                                                                          │
+│ **Agents** (9): Multi-Agent Coordinator, System Architect,              │
+│ Backend Developer, Frontend Developer, Database Specialist,             │
+│ Tester, Performance Monitor, Documentation Engineer                     │
+│                                                                          │
+│ **Required Approvals**:                                                 │
+│ • Database schema changes                                               │
+│ • New API routes                                                        │
+│                                                                          │
+│ [Start Work]  [Modify Plan]  [Cancel]                                  │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [Start Work] → PROGRESS DASHBOARD:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🚀 User Dashboard Development                      [⏸️ Pause] [⏹️ Stop] │
+│                                                                          │
+│ Overall Progress: ████████░░░░░░░░░░ 40% (3/8 tasks)                   │
+│                                                                          │
+│ ┌────────────────────────────────────────────────────────────────────┐ │
+│ │ ✅ 1. Design data schema               COMPLETED (12min)           │ │
+│ │    • Created User, Activity, Metric tables                         │ │
+│ │    • Schema stored in migrations/v1.2.0/                          │ │
+│ │    [View Schema]                                                    │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ ✅ 2. Create API endpoints             COMPLETED (28min)           │ │
+│ │    • GET /api/dashboard/overview                                   │ │
+│ │    • GET /api/dashboard/activity                                   │ │
+│ │    • GET /api/dashboard/metrics                                    │ │
+│ │    [View API Docs]                                                  │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ 🔄 3. Build React components           IN PROGRESS (15/45min)      │ │
+│ │    ✓ DashboardLayout component                                     │ │
+│ │    🔄 ActivityFeed component (75%)                                 │ │
+│ │    ⏳ MetricsPanel component (queued)                              │ │
+│ │    [Live Preview]                                                   │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ ⏳ 4. Implement activity feed           QUEUED                     │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ ⏳ 5. Add metrics visualization         QUEUED                     │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ ⏳ 6. Write integration tests           QUEUED                     │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ ⏳ 7. Add documentation                 QUEUED                     │ │
+│ ├────────────────────────────────────────────────────────────────────┤ │
+│ │ ⏳ 8. Performance optimization          QUEUED                     │ │
+│ └────────────────────────────────────────────────────────────────────┘ │
+│                                                                          │
+│ **Active Agents** (3):                                                  │
+│ • Frontend Developer - Building ActivityFeed                           │
+│ • System Architect - Reviewing component structure                     │
+│ • Performance Monitor - Tracking bundle size                           │
+│                                                                          │
+│ [View All Updates (47)]  [Agent Status]  [Performance Metrics]         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+APPROVAL FLOW (Database schema changes):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔐 Approval Required                                                    │
+│                                                                          │
+│ **Task**: Database schema changes                                       │
+│ **Agent**: Database Specialist                                          │
+│ **Risk Level**: Medium (schema changes)                                 │
+│                                                                          │
+│ **Proposed Changes**:                                                   │
+│ ```sql                                                                   │
+│ CREATE TABLE user_dashboard_metrics (                                   │
+│   id UUID PRIMARY KEY,                                                  │
+│   user_id UUID REFERENCES users(id),                                   │
+│   metric_type VARCHAR(50),                                              │
+│   value JSONB,                                                           │
+│   timestamp TIMESTAMP DEFAULT NOW()                                     │
+│ );                                                                       │
+│                                                                          │
+│ CREATE INDEX idx_dashboard_user ON user_dashboard_metrics(user_id);    │
+│ CREATE INDEX idx_dashboard_time ON user_dashboard_metrics(timestamp);  │
+│ ```                                                                      │
+│                                                                          │
+│ **Impact Analysis**:                                                    │
+│ • New tables: 1                                                         │
+│ • Modified tables: 0                                                    │
+│ • Data migration: Not required                                          │
+│ • Estimated execution time: <5s                                         │
+│                                                                          │
+│ **Rollback Plan**:                                                      │
+│ Drop table and indexes (safe - new table)                               │
+│                                                                          │
+│ [✅ Approve]  [📝 Request Changes]  [❌ Deny]                           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [Approve] → SCHEMA APPLIED:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ Schema Applied                                                       │
+│                                                                          │
+│ Migration v1.2.0 executed successfully                                  │
+│ • Created table `user_dashboard_metrics`                                │
+│ • Created 2 indexes                                                     │
+│ • Execution time: 3.2s                                                  │
+│                                                                          │
+│ Approved by: @chris (2025-10-03 14:32)                                  │
+│                                                                          │
+│ Work resumed automatically                                              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+COMPLETION SUMMARY:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🎉 Feature Complete: User Dashboard                                    │
+│                                                                          │
+│ **Duration**: 2h 47min (estimated: 2-4h)                                │
+│ **Tasks Completed**: 8/8                                                │
+│ **Approvals**: 2 (all approved)                                         │
+│                                                                          │
+│ **Deliverables**:                                                       │
+│ 📊 **Frontend**:                                                        │
+│ • 5 new React components                                                │
+│ • Activity feed with real-time updates                                 │
+│ • Metrics visualization with charts                                    │
+│ • Responsive layout (mobile + desktop)                                  │
+│                                                                          │
+│ 🔧 **Backend**:                                                         │
+│ • 3 new API endpoints                                                   │
+│ • Database schema (1 table, 2 indexes)                                  │
+│ • Query optimization (avg response: 45ms)                               │
+│                                                                          │
+│ ✅ **Testing**:                                                         │
+│ • 12 integration tests (all passing)                                    │
+│ • 18 unit tests (all passing)                                           │
+│ • Coverage: 89%                                                         │
+│                                                                          │
+│ 📚 **Documentation**:                                                   │
+│ • API documentation (Swagger)                                           │
+│ • Component documentation (Storybook)                                   │
+│ • User guide                                                            │
+│                                                                          │
+│ **Performance**:                                                        │
+│ • Bundle size: +42KB (gzipped)                                          │
+│ • Load time: <800ms                                                     │
+│ • API response: 45ms avg                                                │
+│                                                                          │
+│ **Next Steps**:                                                          │
+│ • Ready for code review                                                 │
+│ • Staging deployment available                                          │
+│ • User acceptance testing recommended                                   │
+│                                                                          │
+│ [Create PR]  [Deploy to Staging]  [Schedule Demo]  [View All Files]   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+INTERACTIVE PROGRESS UPDATES (Every 5 minutes):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📊 Progress Update (45 minutes elapsed)                                │
+│                                                                          │
+│ ████████████░░░░░░░░ 60% complete                                       │
+│                                                                          │
+│ • 5/8 tasks completed                                                   │
+│ • 3 tasks in progress                                                   │
+│ • On track for 2h 30min completion                                      │
+│                                                                          │
+│ **Recent Activity**:                                                    │
+│ • Frontend Developer: Completed MetricsPanel component                  │
+│ • Tester: Started integration tests                                     │
+│ • Documentation Engineer: Writing API docs                              │
+│                                                                          │
+│ [View Details]                                                           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+SCENARIO 3: CODE REVIEW - Drop PR link
+================================================================================
+
+TRIGGER:
+User → #synapse-dev
+Posts GitHub PR link: https://github.com/org/synapse/pull/247
+
+AUTO-DETECTION (< 5 seconds):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔍 Pull Request Detected                                                │
+│                                                                          │
+│ PR #247: Add neural pathway decay optimization                          │
+│ Author: @sarah                                                           │
+│ Changed files: 4                                                         │
+│ +284 -127 lines                                                          │
+│                                                                          │
+│ [🤖 AI Review]  [👀 Human Review]  [Ignore]                            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [AI Review] → REVIEW IN PROGRESS:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🤖 AI Code Review                                   [⏹️ Stop Review]    │
+│                                                                          │
+│ Analyzing PR #247: Neural pathway decay optimization                    │
+│                                                                          │
+│ ██████████████████░░ 90% (Generating recommendations)                   │
+│                                                                          │
+│ **Analysis Complete**:                                                  │
+│ ✅ Code structure                                                       │
+│ ✅ Test coverage                                                        │
+│ ✅ Performance analysis                                                 │
+│ 🔄 Security scan (in progress)                                          │
+│ ⏳ Documentation review (queued)                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+REVIEW RESULTS (Posted as thread):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ AI Code Review Complete                                              │
+│                                                                          │
+│ **Overall Assessment**: Approve with minor suggestions                  │
+│ **Confidence**: 92%                                                     │
+│ **Review Time**: 2m 15s                                                 │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ 🟢 **Strengths** (5)                                                    │
+│                                                                          │
+│ ✅ Well-structured decay calculation with clear comments                │
+│    `src/neural-processor/core/pathway_manager.py:47-92`                │
+│                                                                          │
+│ ✅ Comprehensive test coverage (94%)                                    │
+│    18 new tests covering edge cases                                     │
+│                                                                          │
+│ ✅ Performance improvement (23% faster)                                 │
+│    Benchmark results show 45ms → 35ms avg processing                    │
+│                                                                          │
+│ ✅ Backward compatible API                                              │
+│    No breaking changes to public interface                              │
+│                                                                          │
+│ ✅ Clear documentation updates                                          │
+│    Updated docstrings and README                                        │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ 🟡 **Suggestions** (3)                                                  │
+│                                                                          │
+│ 1. Consider adding input validation                                     │
+│    `src/neural-processor/core/pathway_manager.py:47`                   │
+│                                                                          │
+│    ```python                                                             │
+│    def calculate_decay(self, pathway_id: str) -> float:                │
+│ +      if not pathway_id or not isinstance(pathway_id, str):           │
+│ +          raise ValueError("pathway_id must be non-empty string")     │
+│        decay_rate = self.config.get('decay_rate', 0.01)                │
+│    ```                                                                   │
+│    [Apply Suggestion]  [Dismiss]                                        │
+│                                                                          │
+│ 2. Extract magic number to constant                                     │
+│    `src/neural-processor/core/pathway_manager.py:89`                   │
+│                                                                          │
+│    ```python                                                             │
+│    - if elapsed_time > 3600:  # 1 hour                                 │
+│    + DECAY_THRESHOLD_SECONDS = 3600  # 1 hour                          │
+│    + if elapsed_time > DECAY_THRESHOLD_SECONDS:                        │
+│    ```                                                                   │
+│    [Apply Suggestion]  [Dismiss]                                        │
+│                                                                          │
+│ 3. Add logging for debugging                                            │
+│    `src/neural-processor/core/pathway_manager.py:92`                   │
+│                                                                          │
+│    Consider adding debug log for decay calculations:                    │
+│    ```python                                                             │
+│    + logger.debug(f"Decay calculated: {decay_value} for {pathway_id}") │
+│    ```                                                                   │
+│    [Apply Suggestion]  [Dismiss]                                        │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ 📊 **Metrics**                                                          │
+│                                                                          │
+│ Complexity:      ████████░░ 8/10 (Good)                                 │
+│ Maintainability: █████████░ 9/10 (Excellent)                            │
+│ Test Coverage:   █████████░ 94% (+12%)                                  │
+│ Security:        ██████████ 10/10 (No issues)                           │
+│ Performance:     █████████░ 9/10 (+23% improvement)                     │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ 💡 **Recommendations**                                                  │
+│                                                                          │
+│ ✅ Safe to merge after addressing minor suggestions                     │
+│ 🔔 Consider benchmarking with production data                           │
+│ 📝 Update changelog with performance improvements                       │
+│                                                                          │
+│ [Post to PR]  [Apply All Suggestions]  [Request Changes]  [Approve]   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [Apply All Suggestions] → AUTO-COMMIT:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ Suggestions Applied                                                  │
+│                                                                          │
+│ Created commit on PR branch:                                            │
+│ `fix: address code review suggestions`                                  │
+│                                                                          │
+│ Changes:                                                                 │
+│ • Added input validation (pathway_manager.py)                           │
+│ • Extracted magic number to constant                                    │
+│ • Added debug logging                                                   │
+│                                                                          │
+│ All tests still passing ✅                                              │
+│ Coverage unchanged: 94%                                                 │
+│                                                                          │
+│ Pushed to: feature/neural-decay-optimization                            │
+│                                                                          │
+│ [View Commit]  [View Updated PR]                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+INTERACTIVE ACTIONS ON SUGGESTIONS:
+• [Apply Suggestion]   → Creates commit with that specific change
+• [Dismiss]           → Marks suggestion as "won't fix"
+• [Discuss]           → Starts thread for clarification
+• [Apply All]         → Applies all suggestions in one commit
+
+================================================================================
+SCENARIO 4: RESEARCH QUERY - "How does neural decay work?"
+================================================================================
+
+TRIGGER OPTIONS:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ Option A: Question Format                                               │
+│   @Claude-Bot how does neural decay work in our system?                │
+│                                                                          │
+│ Option B: Slash Command                                                 │
+│   /claude explain "neural decay mechanism"                              │
+│                                                                          │
+│ Option C: React to Code                                                 │
+│   [Code snippet posted] → User reacts with ❓                           │
+│   Bot: "What would you like to know about this code?"                   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+INITIAL RESPONSE (Analysis phase):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔍 Researching: Neural Decay Mechanism                                  │
+│                                                                          │
+│ Searching codebase...                                                   │
+│ ██████████████████░░ 90%                                                │
+│                                                                          │
+│ Found 12 relevant files                                                 │
+│ Found 4 documentation pages                                             │
+│ Found 23 code references                                                │
+│                                                                          │
+│ Analyzing... (15s remaining)                                            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+EXPLANATION (Rich, interactive):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🧠 Neural Decay in Synapse                                              │
+│                                                                          │
+│ **Overview**:                                                           │
+│ Neural decay is a biologically-inspired mechanism that weakens          │
+│ pathway connections over time if they're not actively used.             │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **4 Decay Types**:                                                      │
+│                                                                          │
+│ 1️⃣ **Temporal Decay** (Time-based weakening)                           │
+│    • Strength decreases if pathway unused                               │
+│    • Rate: 0.01 per hour (configurable)                                │
+│    • Formula: `strength *= (1 - decay_rate * elapsed_hours)`           │
+│    📄 `src/neural-processor/core/temporal_decay.py`                    │
+│                                                                          │
+│ 2️⃣ **Usage-Based Strengthening** (Hebbian learning)                    │
+│    • "Neurons that fire together, wire together"                        │
+│    • Each activation increases strength                                 │
+│    • Formula: `strength += learning_rate * activation`                  │
+│    📄 `src/neural-processor/core/hebbian.py`                           │
+│                                                                          │
+│ 3️⃣ **Semantic Decay** (Relevance-based)                                │
+│    • Weakens pathways to irrelevant concepts                           │
+│    • Uses cosine similarity to current context                          │
+│    • Formula: `strength *= semantic_similarity`                         │
+│    📄 `src/neural-processor/core/semantic_decay.py`                    │
+│                                                                          │
+│ 4️⃣ **Confidence Decay** (Uncertainty-based)                            │
+│    • Low-confidence pathways decay faster                               │
+│    • Formula: `strength *= confidence_score`                            │
+│    📄 `src/neural-processor/core/confidence_decay.py`                  │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Example Code**:                                                       │
+│                                                                          │
+│ ```python                                                                │
+│ # From src/neural-processor/core/pathway_manager.py                    │
+│                                                                          │
+│ def calculate_decay(self, pathway_id: str) -> float:                   │
+│     """Calculate total decay for a pathway."""                          │
+│     pathway = self.get_pathway(pathway_id)                              │
+│                                                                          │
+│     # Combine all decay types                                           │
+│     temporal = self._temporal_decay(pathway)                            │
+│     semantic = self._semantic_decay(pathway)                            │
+│     confidence = self._confidence_decay(pathway)                        │
+│                                                                          │
+│     # Usage strengthening counters decay                                │
+│     strengthening = self._usage_strengthening(pathway)                  │
+│                                                                          │
+│     return temporal * semantic * confidence * (1 + strengthening)       │
+│ ```                                                                      │
+│ [Run This Code]  [View Full File]  [See Tests]                         │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Visual Explanation**:                                                 │
+│                                                                          │
+│ Time →                                                                  │
+│ Strong  ████████████████████░░░░░░░░░░░░░░░░░░ (unused pathway)        │
+│         ████████████████████████████████████████ (active pathway)       │
+│ Weak                                                                    │
+│                                                                          │
+│ [View Interactive Graph]                                                │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Configuration**:                                                      │
+│                                                                          │
+│ Default decay rates (from `config/neural.yaml`):                        │
+│ ```yaml                                                                  │
+│ decay:                                                                   │
+│   temporal_rate: 0.01      # 1% per hour                               │
+│   learning_rate: 0.05      # 5% gain per activation                    │
+│   semantic_threshold: 0.7  # Min similarity to avoid decay              │
+│   confidence_threshold: 0.5 # Min confidence for stability              │
+│ ```                                                                      │
+│ [Edit Config]  [View Defaults]                                          │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Related Resources**:                                                  │
+│ 📚 [Neural Processing Documentation](docs/neural-processing.md)        │
+│ 🧪 [Decay Tests](tests/neural/test_decay.py)                           │
+│ 📊 [Performance Benchmarks](benchmarks/neural-decay.md)                │
+│ 🎓 [Research Paper: Biological Memory Models](docs/research/...)       │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Questions?**                                                          │
+│ [How do I tune decay rates?]                                            │
+│ [Show me real-world examples]                                           │
+│ [What's the performance impact?]                                        │
+│ [How do I disable decay for specific pathways?]                         │
+│                                                                          │
+│ Or ask me anything: _______________________________________ [Ask]        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+INTERACTIVE ELEMENTS:
+• [Run This Code]     → Executes code in sandbox, shows output
+• [View Full File]    → Opens file viewer with syntax highlighting
+• [See Tests]         → Shows related test cases
+• [View Interactive Graph] → Opens Grafana/Chart.js visualization
+• [Edit Config]       → Opens config editor with validation
+• Quick question buttons → Pre-formulated follow-up questions
+
+FOLLOW-UP HANDLING:
+User clicks: [How do I tune decay rates?]
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🎛️ Tuning Decay Rates                                                  │
+│                                                                          │
+│ **Step-by-Step Guide**:                                                 │
+│                                                                          │
+│ 1. Edit configuration file                                              │
+│    ```bash                                                               │
+│    vim config/neural.yaml                                               │
+│    ```                                                                   │
+│    [Edit Now]                                                            │
+│                                                                          │
+│ 2. Adjust rates based on your use case:                                 │
+│                                                                          │
+│    **High-retention** (long-term memory):                               │
+│    ```yaml                                                               │
+│    decay:                                                                │
+│      temporal_rate: 0.005  # Slower decay                               │
+│      learning_rate: 0.08   # Faster learning                            │
+│    ```                                                                   │
+│                                                                          │
+│    **Fast-adaptation** (short-term context):                            │
+│    ```yaml                                                               │
+│    decay:                                                                │
+│      temporal_rate: 0.02   # Faster decay                               │
+│      learning_rate: 0.03   # Moderate learning                          │
+│    ```                                                                   │
+│    [Apply High-Retention Preset]  [Apply Fast-Adaptation Preset]       │
+│                                                                          │
+│ 3. Test changes:                                                         │
+│    ```bash                                                               │
+│    npm run test:neural-decay                                            │
+│    npm run benchmark:decay                                              │
+│    ```                                                                   │
+│    [Run Tests Now]  [Run Benchmarks]                                    │
+│                                                                          │
+│ 4. Monitor in production:                                               │
+│    Dashboard: http://localhost:3000/metrics/neural-decay                │
+│    [Open Dashboard]                                                      │
+│                                                                          │
+│ **Pro Tips**:                                                           │
+│ • Start conservative, tune gradually                                    │
+│ • Monitor pathway strength distribution                                 │
+│ • A/B test different configurations                                     │
+│                                                                          │
+│ [Back to Main Explanation]  [Advanced Configuration]                   │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+SCENARIO 5: APPROVAL FLOW - Dangerous operation
+================================================================================
+
+TRIGGER (from agent):
+Agent needs to execute: `rm -rf /tmp/cache/*` (500+ files)
+
+APPROVAL REQUEST:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔐 Approval Required                                                    │
+│                                                                          │
+│ **Task**: Cleanup temporary cache files                                 │
+│ **Agent**: System Administrator                                         │
+│ **Risk Level**: 🔴 HIGH (Bulk file deletion)                            │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Command**:                                                             │
+│ ```bash                                                                  │
+│ rm -rf /tmp/cache/*                                                     │
+│ ```                                                                      │
+│                                                                          │
+│ **Impact**:                                                             │
+│ • Files to delete: 547 files                                            │
+│ • Total size: 2.4 GB                                                    │
+│ • Directories affected: 12                                              │
+│ • Oldest file: 2025-09-15 (18 days old)                                │
+│ • Newest file: 2025-10-03 (today)                                       │
+│                                                                          │
+│ ⚠️ **Warnings**:                                                        │
+│ • Cannot be undone                                                      │
+│ • May affect running processes                                          │
+│                                                                          │
+│ **Reason**:                                                             │
+│ Performance optimization - cache size exceeded 5GB threshold            │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Safety Checks** (Automated):                                          │
+│ ✅ No active file locks detected                                        │
+│ ✅ No critical system files in scope                                    │
+│ ✅ Backup exists (last backup: 2 hours ago)                             │
+│ ⚠️ Some files modified in last 24 hours (47 files)                      │
+│                                                                          │
+│ **Alternatives**:                                                       │
+│ 🔹 Delete only files older than 7 days (423 files, 1.8 GB)             │
+│ 🔹 Archive before deletion (2-5 minutes)                                │
+│ 🔹 Schedule for off-peak hours                                          │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Requested by**: System Administrator Agent                            │
+│ **Session**: Claude Code - chris@synapse-server                         │
+│ **Timeout**: Auto-deny in 5:00 minutes                                  │
+│                                                                          │
+│ ┌──────────────────────────────────────────────────────────────────┐   │
+│ │ [✅ Approve]  [🗂️ Archive First]  [⏱️ Schedule]  [❌ Deny]        │   │
+│ └──────────────────────────────────────────────────────────────────┘   │
+│                                                                          │
+│ [View File List]  [Inspect Alternatives]  [Ask Questions]               │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [View File List] → MODAL:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 📋 Files to be Deleted (547 total)                                     │
+│                                                                          │
+│ [Filter: All ▾]  [Sort: Size ▾]  [Search: ____________]                │
+│                                                                          │
+│ ┌──────────────────────────────────────────────────────────────────┐   │
+│ │ 📁 /tmp/cache/embeddings/                         1.2 GB (234 files)│ │
+│ │   └─ document_abc123.vec                          5.2 MB   18d ago│  │
+│ │   └─ document_def456.vec                          4.8 MB   15d ago│  │
+│ │   └─ ... (232 more)                                               │  │
+│ │                                                                    │  │
+│ │ 📁 /tmp/cache/thumbnails/                        847 MB (189 files)│ │
+│ │   └─ img_001.jpg                                  2.1 MB   12d ago│  │
+│ │   └─ img_002.jpg                                  1.9 MB   12d ago│  │
+│ │   └─ ... (187 more)                                               │  │
+│ │                                                                    │  │
+│ │ 📁 /tmp/cache/sessions/                          312 MB (124 files)│ │
+│ │   ⚠️ sess_current_user.json                       156 KB   0d ago │  │
+│ │   └─ sess_old_001.json                            2.1 MB   8d ago │  │
+│ │   └─ ... (122 more)                                               │  │
+│ └──────────────────────────────────────────────────────────────────┘   │
+│                                                                          │
+│ ⚠️ **Attention Required**:                                              │
+│ 47 files modified in last 24 hours (highlighted with ⚠️)                │
+│                                                                          │
+│ [Export List]  [Exclude Recent Files]  [Close]                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [Archive First] → MODIFIED APPROVAL:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ Approved with Archive                                                │
+│                                                                          │
+│ Executing safe deletion workflow:                                       │
+│                                                                          │
+│ 1️⃣ Creating archive...                                                 │
+│    ████████████████████░ 80% (1.9 GB / 2.4 GB)                          │
+│    Destination: /backups/cache-archive-2025-10-03.tar.gz                │
+│    ETA: 45 seconds                                                       │
+│                                                                          │
+│ 2️⃣ Deleting files... (queued)                                          │
+│ 3️⃣ Verify cleanup... (queued)                                          │
+│                                                                          │
+│ Approved by: @chris (2025-10-03 14:45)                                  │
+│                                                                          │
+│ [Cancel Operation]                                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+COMPLETION:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ✅ Cleanup Complete                                                     │
+│                                                                          │
+│ **Summary**:                                                             │
+│ • Archived: 2.4 GB → /backups/cache-archive-2025-10-03.tar.gz          │
+│ • Deleted: 547 files from /tmp/cache/                                   │
+│ • Freed space: 2.4 GB                                                   │
+│ • Duration: 1m 52s                                                       │
+│                                                                          │
+│ **Verification**:                                                       │
+│ ✅ Archive integrity check passed                                       │
+│ ✅ All files successfully deleted                                       │
+│ ✅ No running processes affected                                        │
+│                                                                          │
+│ **Archive Details**:                                                    │
+│ Location: /backups/cache-archive-2025-10-03.tar.gz                      │
+│ Size: 1.8 GB (compressed from 2.4 GB)                                   │
+│ Retention: 30 days (auto-delete: 2025-11-03)                            │
+│                                                                          │
+│ [Download Archive]  [Restore Files]  [Delete Archive Now]              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+DENIAL FLOW (if user clicks [Deny]):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ❌ Operation Denied                                                     │
+│                                                                          │
+│ **Reason** (optional):                                                  │
+│ ┌──────────────────────────────────────────────────────────────────┐   │
+│ │ Please provide reason for denial (helps agent learn):            │   │
+│ │ [Dropdown: Pre-filled reasons ▾]                                  │   │
+│ │   • Too risky right now                                           │   │
+│ │   • Need to review files first                                    │   │
+│ │   • Should archive instead                                        │   │
+│ │   • Other: _____________________                                  │   │
+│ └──────────────────────────────────────────────────────────────────┘   │
+│                                                                          │
+│ [Submit]  [Cancel (Approve anyway)]                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+AGENT RECEIVES DENIAL:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ⚠️ Approval Denied                                                      │
+│                                                                          │
+│ Operation `rm -rf /tmp/cache/*` was denied by @chris                    │
+│ Reason: "Should archive instead"                                        │
+│                                                                          │
+│ **Alternative Actions**:                                                │
+│ [Request Archive + Delete]                                              │
+│ [Delete Only Old Files (7+ days)]                                       │
+│ [Ask for Guidance]                                                       │
+│ [Cancel Task]                                                            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+MULTI-USER COORDINATION PATTERNS
+================================================================================
+
+SCENARIO: Multiple users working on same feature
+
+USER A: Starts feature development
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🚀 Feature Development: User Dashboard                                 │
+│ Started by: @alice                                                       │
+│                                                                          │
+│ Progress: ████████░░░░░░░░░░ 40%                                        │
+│                                                                          │
+│ 🔴 **Collaboration Lock**:                                              │
+│ This feature is being actively developed. Other users can:              │
+│ • Monitor progress                                                      │
+│ • Add comments/suggestions                                              │
+│ • Take over if approved                                                 │
+│                                                                          │
+│ [Watch Progress]  [Request Collaboration]  [Take Over]                 │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER B: Wants to help
+Clicks [Request Collaboration]
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🤝 Collaboration Request                                                │
+│                                                                          │
+│ @bob wants to collaborate on: User Dashboard                            │
+│                                                                          │
+│ **Proposed Tasks** (3 available):                                       │
+│ □ Write integration tests                                               │
+│ □ Add documentation                                                     │
+│ □ Performance optimization                                              │
+│                                                                          │
+│ @alice can:                                                              │
+│ [✅ Accept All]  [Choose Tasks]  [❌ Decline]                           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+ALICE CLICKS [Accept All] → PARALLEL WORK:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🤝 Collaborative Development: User Dashboard                            │
+│                                                                          │
+│ Overall Progress: ████████████░░░░░░ 60%                                │
+│                                                                          │
+│ **Active Contributors** (2):                                            │
+│                                                                          │
+│ 👤 @alice                              👤 @bob                          │
+│ ├─ Building React components          ├─ Writing tests                 │
+│ ├─ 70% complete                       ├─ 45% complete                  │
+│ └─ ETA: 25 minutes                    └─ ETA: 15 minutes                │
+│                                                                          │
+│ **Coordination**:                                                       │
+│ • Agents are aware of parallel work                                     │
+│ • No file conflicts detected                                            │
+│ • Both can approve their own changes                                    │
+│                                                                          │
+│ [View @alice's Work]  [View @bob's Work]  [Chat]                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+CONFLICT DETECTION:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ⚠️ Potential Conflict Detected                                          │
+│                                                                          │
+│ @alice and @bob are both modifying:                                     │
+│ `src/components/Dashboard.jsx`                                          │
+│                                                                          │
+│ **Conflict Risk**: Medium                                               │
+│ • Different sections (low overlap)                                      │
+│ • Can likely auto-merge                                                 │
+│                                                                          │
+│ **Recommended Action**:                                                 │
+│ Coordinate which user modifies this file                                │
+│                                                                          │
+│ [@alice continues] [@bob continues] [Coordinate in Chat]                │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+HELP & DISCOVERY SYSTEM
+================================================================================
+
+HELP COMMAND: /claude help
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🤖 Claude Code Assistant - Quick Help                                  │
+│                                                                          │
+│ **Getting Started**:                                                    │
+│ • Just ask a question naturally: "Fix bug in auth.py"                  │
+│ • Use slash commands: `/claude <command>`                               │
+│ • React to messages: Add 🔧 to trigger analysis                        │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Common Commands**:                                                    │
+│                                                                          │
+│ 🔧 `/claude fix "<description>"`                                        │
+│    Fix bugs or issues                                                   │
+│    Example: /claude fix "login fails with empty email"                 │
+│                                                                          │
+│ 🏗️ `/claude build "<feature>"`                                         │
+│    Build new features                                                   │
+│    Example: /claude build "user settings page"                         │
+│                                                                          │
+│ 👁️ `/claude review <PR-link>`                                          │
+│    AI code review with suggestions                                      │
+│    Example: /claude review https://github.com/org/repo/pull/123        │
+│                                                                          │
+│ 🔍 `/claude explain "<topic>"`                                          │
+│    Explain code or concepts                                             │
+│    Example: /claude explain "how authentication works"                 │
+│                                                                          │
+│ 🧪 `/claude test "<component>"`                                         │
+│    Generate tests                                                       │
+│    Example: /claude test "UserService"                                  │
+│                                                                          │
+│ 📊 `/claude status`                                                     │
+│    View all active tasks                                                │
+│                                                                          │
+│ ⏸️ `/claude pause <task-id>`                                            │
+│    Pause a running task                                                 │
+│                                                                          │
+│ ⏹️ `/claude stop <task-id>`                                             │
+│    Stop a running task                                                  │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Reaction Shortcuts**:                                                 │
+│ • 🔧 Fix this                                                           │
+│ • ❓ Explain this                                                       │
+│ • 🧪 Test this                                                          │
+│ • 👁️ Review this                                                        │
+│ • ⏹️ Stop task                                                          │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Tips**:                                                               │
+│ • Be specific: "Fix login bug" better than "Fix bug"                   │
+│ • Use threads: All updates go in threads for organization              │
+│ • Monitor progress: Updates every 5 minutes or on major events         │
+│ • Interactive buttons: Click for actions, don't retype commands        │
+│                                                                          │
+│ ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━│
+│                                                                          │
+│ **Need More Help?**                                                     │
+│ [View Examples]  [Advanced Features]  [Settings]  [Feedback]           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+CONTEXTUAL HELP (appears when relevant):
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 💡 Tip: Long-running task                                               │
+│                                                                          │
+│ This task is estimated to take 2-4 hours.                               │
+│                                                                          │
+│ You can:                                                                 │
+│ • Close Slack - you'll get notified on completion                      │
+│ • Check progress anytime with /claude status                            │
+│ • Pause with /claude pause <task-id>                                    │
+│                                                                          │
+│ [Don't show again]                                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+ERROR HANDLING & RECOVERY FLOWS
+================================================================================
+
+ERROR SCENARIO 1: Agent encounters blocker
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ⚠️ Blocker Detected                                                     │
+│                                                                          │
+│ **Task**: Build user dashboard                                          │
+│ **Agent**: Frontend Developer                                           │
+│ **Status**: Blocked                                                     │
+│                                                                          │
+│ **Issue**:                                                              │
+│ Missing API endpoint `/api/dashboard/metrics`                           │
+│ Expected by: `DashboardMetrics.jsx`                                     │
+│                                                                          │
+│ **Agent Suggestions**:                                                  │
+│ 1. Wait for backend team to implement endpoint                          │
+│ 2. Use mock data for now (recommended)                                  │
+│ 3. Implement endpoint myself                                            │
+│                                                                          │
+│ **Auto-Actions Available**:                                             │
+│ [Use Mock Data]     - Continue with placeholder                         │
+│ [Create Backend Task] - Spawn backend agent to implement                │
+│ [Wait]              - Pause until endpoint available                    │
+│ [Modify Approach]   - Ask for alternative solution                      │
+│                                                                          │
+│ **Impact**:                                                             │
+│ • Other tasks can continue (minimal impact)                             │
+│ • Can complete 80% of dashboard without this                            │
+│                                                                          │
+│ What should I do?                                                        │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [Create Backend Task] → AUTO-SPAWNED:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔄 Spawning Backend Agent                                               │
+│                                                                          │
+│ Created subtask: "Implement /api/dashboard/metrics endpoint"            │
+│ Assigned to: Backend Developer agent                                    │
+│ Priority: High (blocking frontend work)                                 │
+│ Estimated time: 20-30 minutes                                           │
+│                                                                          │
+│ Frontend agent will:                                                    │
+│ • Continue with other components                                        │
+│ • Auto-resume when endpoint ready                                       │
+│ • Integrate endpoint automatically                                      │
+│                                                                          │
+│ [Monitor Backend Task]  [View Dependency Graph]                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+ERROR SCENARIO 2: Test failures
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ❌ Tests Failed                                                         │
+│                                                                          │
+│ **Task**: User dashboard development                                    │
+│ **Phase**: Testing                                                      │
+│                                                                          │
+│ **Results**:                                                            │
+│ ✅ 15 tests passed                                                      │
+│ ❌ 3 tests failed                                                       │
+│ ⏭️ 2 tests skipped                                                      │
+│                                                                          │
+│ **Failed Tests**:                                                       │
+│                                                                          │
+│ 1. `test_dashboard_load_time`                                           │
+│    Expected: <500ms                                                     │
+│    Actual: 847ms                                                        │
+│    Reason: Large dataset in test                                        │
+│    [View Details]  [Auto-Fix]                                           │
+│                                                                          │
+│ 2. `test_metrics_calculation`                                           │
+│    Expected: {total: 100}                                               │
+│    Actual: {total: 99}                                                  │
+│    Reason: Off-by-one error in aggregation                              │
+│    [View Details]  [Auto-Fix]                                           │
+│                                                                          │
+│ 3. `test_activity_feed_pagination`                                      │
+│    Error: Cannot read property 'length' of undefined                    │
+│    Reason: Missing null check                                           │
+│    [View Details]  [Auto-Fix]                                           │
+│                                                                          │
+│ **Agent Recommendation**:                                               │
+│ All failures appear fixable. Should I auto-fix and re-test?             │
+│                                                                          │
+│ [✅ Auto-Fix All]  [🔍 Investigate First]  [🛑 Stop & Report]           │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USER CLICKS [Auto-Fix All] → FIXING:
+┌─────────────────────────────────────────────────────────────────────────┐
+│ 🔧 Auto-Fixing Test Failures                                            │
+│                                                                          │
+│ ✅ Fixed test_dashboard_load_time                                       │
+│    • Reduced test dataset size                                          │
+│    • Added performance threshold config                                 │
+│                                                                          │
+│ ✅ Fixed test_metrics_calculation                                       │
+│    • Corrected loop boundary                                            │
+│    • Added edge case handling                                           │
+│                                                                          │
+│ ✅ Fixed test_activity_feed_pagination                                  │
+│    • Added null check                                                   │
+│    • Improved error handling                                            │
+│                                                                          │
+│ 🧪 Re-running tests...                                                  │
+│ ████████████████████ 100%                                               │
+│                                                                          │
+│ ✅ All tests passing! (18/18)                                           │
+│ Coverage: 92%                                                           │
+│                                                                          │
+│ [View Test Report]  [Continue Development]                              │
+└─────────────────────────────────────────────────────────────────────────┘
+
+ERROR SCENARIO 3: Timeout
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ⏱️ Task Timeout                                                         │
+│                                                                          │
+│ **Task**: Database optimization                                         │
+│ **Running for**: 2 hours (timeout: 2 hours)                             │
+│ **Progress**: 85% complete                                              │
+│                                                                          │
+│ **Current Status**:                                                     │
+│ • 8/10 tables optimized                                                 │
+│ • Working on: `large_analytics_table` (500M rows)                      │
+│ • Last update: 15 minutes ago                                           │
+│                                                                          │
+│ **Options**:                                                            │
+│ [⏰ Extend Timeout (+1 hour)]  - Give more time                         │
+│ [💾 Save & Resume Later]       - Pause and schedule for off-peak        │
+│ [🛑 Stop Now]                  - Cancel remaining work                  │
+│ [📊 Force Completion]          - Skip remaining tables                  │
+│                                                                          │
+│ **Recommendation**:                                                     │
+│ Extend timeout - task is nearly complete and making progress            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+================================================================================
+MOBILE EXPERIENCE OPTIMIZATIONS
+================================================================================
+
+MOBILE-SPECIFIC PATTERNS:
+
+1. PROGRESSIVE DISCLOSURE
+   • Initial message shows summary only
+   • "View More" expands to full details
+   • Lazy-load code snippets
+
+2. TOUCH-FRIENDLY BUTTONS
+   • Minimum 44x44pt touch targets
+   • Large, clear labels
+   • Haptic feedback on interactions
+
+3. CONDENSED PROGRESS UPDATES
+   Mobile:
+   ┌────────────────────────────┐
+   │ 🚀 User Dashboard          │
+   │ ████████░░░░ 60%           │
+   │ 5/8 tasks                  │
+   │ [Details ▾]                │
+   └────────────────────────────┘
+
+   Desktop: (Full dashboard shown earlier)
+
+4. NOTIFICATION STRATEGY
+   • Critical: Push notification
+   • Progress: Silent update
+   • Completion: Push + sound
+   • Error: Push + vibration
+
+5. OFFLINE SUPPORT
+   • Queue approval responses
+   • Show "sending..." state
+   • Sync when connection restored
+
+================================================================================
+ACCESSIBILITY FEATURES
+================================================================================
+
+1. SCREEN READER SUPPORT
+   • All buttons have descriptive labels
+   • Progress announced incrementally
+   • Error messages read in full
+
+2. KEYBOARD NAVIGATION
+   • Tab through all interactive elements
+   • Enter/Space to activate
+   • Esc to dismiss modals
+
+3. HIGH CONTRAST MODE
+   • Status colors maintain WCAG AAA contrast
+   • Alternative visual indicators
+
+4. REDUCED MOTION
+   • Disable progress bar animations
+   • Static instead of sliding panels
+
+================================================================================
+PERFORMANCE & OPTIMIZATION
+================================================================================
+
+1. MESSAGE LATENCY TARGETS
+   • Initial response: <2 seconds
+   • Progress updates: <1 second
+   • Button actions: <500ms
+   • Approval decisions: <300ms
+
+2. SMART BATCHING
+   • Combine multiple updates in single message edit
+   • Rate limit progress updates (max 1 per 5 minutes)
+   • Debounce user button clicks
+
+3. CACHING STRATEGY
+   • Cache file lists for approvals
+   • Reuse code snippets across messages
+   • Persist user preferences
+
+4. GRACEFUL DEGRADATION
+   • If Slack API slow: Show basic text
+   • If modal fails: Inline content
+   • If buttons fail: Text commands
+
+================================================================================
+SUMMARY: INTERACTION DESIGN PRINCIPLES
+================================================================================
+
+✅ CLARITY
+   • User always knows: What's happening, why, and how long
+   • Status visible at a glance
+   • Plain language, no jargon
+
+✅ SIMPLICITY
+   • One-click actions where possible
+   • Smart defaults reduce decisions
+   • Progressive disclosure (show basics, hide complexity)
+
+✅ FEEDBACK
+   • Immediate acknowledgment (<2s)
+   • Regular progress updates
+   • Celebratory completions
+
+✅ CONTROL
+   • Easy to pause, stop, or modify
+   • Approvals for risky operations
+   • Transparent decision-making
+
+✅ DISCOVERABILITY
+   • Contextual help appears when needed
+   • Reaction shortcuts for quick actions
+   • Examples in help system
+   • Learn by doing
+
+================================================================================
+NEXT STEPS FOR IMPLEMENTATION
+================================================================================
+
+1. Build Slack app with Block Kit components
+2. Implement webhook server for interactive messages
+3. Create agent communication protocol
+4. Design state management for multi-user coordination
+5. Add mobile app testing
+6. Conduct usability testing with real users
+7. Iterate based on feedback
+
+================================================================================
+END OF UX DESIGN DOCUMENT
+================================================================================

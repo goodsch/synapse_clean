@@ -1,0 +1,23 @@
+{
+  "name": "ui-prototypes",
+  "version": "1.0.0",
+  "description": "Synapse Neural UI Design Prototypes",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "ui",
+    "design",
+    "prototypes",
+    "synapse"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "ws": "^8.18.3"
+  }
+}

@@ -1,0 +1,12 @@
+This is a test document for the document viewer integration.
+
+It contains multiple paragraphs to test the display functionality.
+
+The reader should properly format this text and display it with appropriate styling.
+
+Testing different types of content:
+- Bullet points
+- Line breaks
+- Multiple sections
+
+This helps validate that the complete flow works correctly.

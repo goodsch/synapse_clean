@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude-flow: Three Visual Directions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #fafafa;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6b7280;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .direction-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .direction-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .direction-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .direction-card.calm {
+            border-color: #e5e7eb;
+        }
+
+        .direction-card.editorial {
+            border-color: #d97706;
+        }
+
+        .direction-card.canvas {
+            border-color: #7c3aed;
+        }
+
+        .direction-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .direction-card.calm .direction-title {
+            color: #374151;
+        }
+
+        .direction-card.editorial .direction-title {
+            color: #d97706;
+        }
+
+        .direction-card.canvas .direction-title {
+            color: #7c3aed;
+        }
+
+        .direction-subtitle {
+            font-size: 0.9rem;
+            color: #6b7280;
+            margin-bottom: 1.5rem;
+        }
+
+        .color-palette {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .color-swatch {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        /* Calm Productivity Palette */
+        .calm .swatch-1 { background: #f9fafb; }
+        .calm .swatch-2 { background: #6b7280; }
+        .calm .swatch-3 { background: #3b82f6; }
+        .calm .swatch-4 { background: #1f2937; }
+
+        /* Editorial Reader Palette */
+        .editorial .swatch-1 { background: #fafaf9; }
+        .editorial .swatch-2 { background: #78716c; }
+        .editorial .swatch-3 { background: #d97706; }
+        .editorial .swatch-4 { background: #1c1917; }
+
+        /* Canvas-First Research Palette */
+        .canvas .swatch-1 { background: #faf5ff; }
+        .canvas .swatch-2 { background: #8b5cf6; }
+        .canvas .swatch-3 { background: #7c3aed; }
+        .canvas .swatch-4 { background: #581c87; }
+
+        .features-list {
+            list-style: none;
+            margin-bottom: 1.5rem;
+        }
+
+        .features-list li {
+            padding: 0.5rem 0;
+            position: relative;
+            padding-left: 1.5rem;
+        }
+
+        .features-list li::before {
+            content: '→';
+            position: absolute;
+            left: 0;
+            color: #6b7280;
+            font-weight: bold;
+        }
+
+        .typography-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .type-label {
+            font-size: 0.8rem;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .type-sample {
+            margin-bottom: 1rem;
+        }
+
+        .calm .type-sample {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .editorial .type-sample {
+            font-family: 'Source Serif Pro', serif;
+        }
+
+        .canvas .type-sample {
+            font-family: 'Inter', sans-serif;
+            font-weight: 500;
+        }
+
+        .mockup-section {
+            background: white;
+            border-radius: 20px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .mockup-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .mockup-preview {
+            border-radius: 12px;
+            padding: 1.5rem;
+            min-height: 300px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Calm Productivity Mockup */
+        .mockup-calm {
+            background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+            border: 1px solid #e5e7eb;
+        }
+
+        .mockup-calm .mock-header {
+            background: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .mockup-calm .mock-content {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Editorial Reader Mockup */
+        .mockup-editorial {
+            background: #fafaf9;
+            border: 1px solid #e7e5e4;
+        }
+
+        .mockup-editorial .mock-text {
+            font-family: 'Source Serif Pro', serif;
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #1c1917;
+            margin-bottom: 1rem;
+        }
+
+        .mockup-editorial .mock-highlight {
+            background: #fef3c7;
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            border-left: 2px solid #d97706;
+        }
+
+        .mockup-editorial .mock-sidebar {
+            background: #f5f5f4;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        /* Canvas-First Research Mockup */
+        .mockup-canvas {
+            background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+            border: 1px solid #e9d5ff;
+        }
+
+        .mockup-canvas .mock-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 6px rgba(124, 58, 237, 0.1);
+            border-left: 4px solid #7c3aed;
+        }
+
+        .mockup-canvas .mock-connection {
+            width: 2px;
+            height: 20px;
+            background: #8b5cf6;
+            margin: 0.5rem auto;
+            border-radius: 1px;
+        }
+
+        .comparison-table {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            overflow-x: auto;
+        }
+
+        .comparison-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th {
+            background: #f9fafb;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .comparison-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: top;
+        }
+
+        .comparison-table tr:hover {
+            background: #f9fafb;
+        }
+
+        .pros-cons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .pros, .cons {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .pros {
+            border-left: 4px solid #10b981;
+        }
+
+        .cons {
+            border-left: 4px solid #f59e0b;
+        }
+
+        .pros h4 {
+            color: #10b981;
+            margin-bottom: 1rem;
+        }
+
+        .cons h4 {
+            color: #f59e0b;
+            margin-bottom: 1rem;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 3rem;
+            border-radius: 20px;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .recommendation h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+        }
+
+        .recommendation p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1024px) {
+            .direction-grid, .mockup-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .pros-cons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1 class="title">Three Visual Directions</h1>
+            <p class="subtitle">Comparing Calm Productivity, Editorial Reader, and Canvas-First Research approaches for Claude-flow</p>
+        </div>
+
+        <div class="direction-grid">
+            <!-- Calm Productivity -->
+            <div class="direction-card calm">
+                <h2 class="direction-title">A. Calm Productivity</h2>
+                <p class="direction-subtitle">Linear/Notion-inspired minimalism</p>
+                
+                <div class="color-palette">
+                    <div class="color-swatch swatch-1"></div>
+                    <div class="color-swatch swatch-2"></div>
+                    <div class="color-swatch swatch-3"></div>
+                    <div class="color-swatch swatch-4"></div>
+                </div>
+
+                <div class="typography-section">
+                    <div class="type-label">UI Typography</div>
+                    <div class="type-sample" style="font-size: 1.1rem; font-weight: 500;">Inter / SF Pro</div>
+                    <div class="type-label">Reading Typography</div>
+                    <div class="type-sample" style="font-size: 1rem;">Inter (consistent throughout)</div>
+                </div>
+
+                <ul class="features-list">
+                    <li>Neutral backgrounds with subtle elevation</li>
+                    <li>Motion that aids spatial orientation</li>
+                    <li>Crisp 12/16pt type scales</li>
+                    <li>Muted accent colors</li>
+                    <li>Command-first interaction model</li>
+                    <li>Consistent grid systems</li>
+                </ul>
+            </div>
+
+            <!-- Editorial Reader -->
+            <div class="direction-card editorial">
+                <h2 class="direction-title">B. Editorial Reader</h2>
+                <p class="direction-subtitle">Reader/Readest-inspired bookishness</p>
+                
+                <div class="color-palette">
+                    <div class="color-swatch swatch-1"></div>
+                    <div class="color-swatch swatch-2"></div>
+                    <div class="color-swatch swatch-3"></div>
+                    <div class="color-swatch swatch-4"></div>
+                </div>
+
+                <div class="typography-section">
+                    <div class="type-label">UI Typography</div>
+                    <div class="type-sample" style="font-size: 1rem; font-weight: 500;">Inter for interface</div>
+                    <div class="type-label">Reading Typography</div>
+                    <div class="type-sample" style="font-size: 1.1rem;">Source Serif Pro for content</div>
+                </div>
+
+                <ul class="features-list">
+                    <li>Serif fonts for extended reading</li>
+                    <li>High legibility focus (4.5:1+ contrast)</li>
+                    <li>Generous margins and whitespace</li>
+                    <li>Monochrome base + highlight accents</li>
+                    <li>Book-like interaction patterns</li>
+                    <li>Comfortable 60-75 character lines</li>
+                </ul>
+            </div>
+
+            <!-- Canvas-First Research -->
+            <div class="direction-card canvas">
+                <h2 class="direction-title">C. Canvas-First Research</h2>
+                <p class="direction-subtitle">Heptabase-inspired spatial thinking</p>
+                
+                <div class="color-palette">
+                    <div class="color-swatch swatch-1"></div>
+                    <div class="color-swatch swatch-2"></div>
+                    <div class="color-swatch swatch-3"></div>
+                    <div class="color-swatch swatch-4"></div>
+                </div>
+
+                <div class="typography-section">
+                    <div class="type-label">UI Typography</div>
+                    <div class="type-sample" style="font-size: 1rem; font-weight: 600;">Inter Medium weight</div>
+                    <div class="type-label">Reading Typography</div>
+                    <div class="type-sample" style="font-size: 1rem;">Inter (cards and blocks)</div>
+                </div>
+
+                <ul class="features-list">
+                    <li>Spacious canvases and infinite scroll</li>
+                    <li>Card-based information architecture</li>
+                    <li>Drag-to-relate gesture language</li>
+                    <li>Bold accents for connections</li>
+                    <li>Spatial relationship visualization</li>
+                    <li>Multi-selection and bulk actions</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="mockup-section">
+            <h2 style="text-align: center; margin-bottom: 2rem; font-size: 1.8rem; color: #374151;">Visual Direction Previews</h2>
+            <div class="mockup-grid">
+                <div class="mockup-preview mockup-calm">
+                    <div class="mock-header">
+                        <div style="font-weight: 600; color: #374151;">Processing Pipeline</div>
+                    </div>
+                    <div class="mock-content">
+                        <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem;">
+                            <div style="width: 20px; height: 20px; background: #3b82f6; border-radius: 50%;"></div>
+                            <div style="width: 20px; height: 20px; background: #e5e7eb; border-radius: 50%;"></div>
+                            <div style="width: 20px; height: 20px; background: #e5e7eb; border-radius: 50%;"></div>
+                        </div>
+                        <div style="font-size: 0.9rem; color: #6b7280;">Clean, minimal progress indicators</div>
+                    </div>
+                </div>
+
+                <div class="mockup-preview mockup-editorial">
+                    <div class="mock-text">
+                        Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for <span style="color: #d97706; text-decoration: underline dotted;">Lean Startups</span> is <span class="mock-highlight">validated learning</span>.
+                    </div>
+                    <div class="mock-sidebar">
+                        <div style="font-size: 0.8rem; color: #78716c; margin-bottom: 0.5rem;">RELATED CONCEPTS</div>
+                        <div style="font-size: 0.9rem; color: #1c1917;">Build-Measure-Learn Loop</div>
+                    </div>
+                </div>
+
+                <div class="mockup-preview mockup-canvas">
+                    <div class="mock-card">
+                        <div style="font-weight: 600; color: #581c87;">Lean Startup</div>
+                        <div style="font-size: 0.9rem; color: #6b7280;">Core methodology</div>
+                    </div>
+                    <div class="mock-connection"></div>
+                    <div class="mock-card">
+                        <div style="font-weight: 600; color: #581c87;">Validated Learning</div>
+                        <div style="font-size: 0.9rem; color: #6b7280;">Key principle</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="comparison-table">
+            <h2 style="margin-bottom: 2rem; text-align: center; color: #374151;">Detailed Comparison</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>Calm Productivity</th>
+                        <th>Editorial Reader</th>
+                        <th>Canvas-First Research</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Best For</strong></td>
+                        <td>Power users, keyboard workflows</td>
+                        <td>Reading-heavy workflows, research</td>
+                        <td>Visual thinkers, complex connections</td>
+                    </tr>
+                    <tr>
+                        <td><strong>NeuroGarden Strength</strong></td>
+                        <td>Fast note-taking, command palette</td>
+                        <td>Comfortable reading experience</td>
+                        <td>Knowledge graph exploration</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cortex Strength</strong></td>
+                        <td>Pipeline monitoring, batch ops</td>
+                        <td>Content inspection, text processing</td>
+                        <td>Relationship mapping, entity editing</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Learning Curve</strong></td>
+                        <td>Medium (keyboard shortcuts)</td>
+                        <td>Low (familiar reading patterns)</td>
+                        <td>High (spatial interaction model)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mobile Adaptation</strong></td>
+                        <td>Good (touch-friendly commands)</td>
+                        <td>Excellent (reading-optimized)</td>
+                        <td>Challenging (gesture-heavy)</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Accessibility</strong></td>
+                        <td>Excellent (keyboard navigation)</td>
+                        <td>Excellent (high contrast, simple)</td>
+                        <td>Moderate (complex spatial layouts)</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="pros-cons">
+            <div class="pros">
+                <h4>Why Editorial Reader Wins</h4>
+                <ul style="list-style: none;">
+                    <li>✓ Matches core use case (reading + research)</li>
+                    <li>✓ Familiar patterns reduce learning curve</li>
+                    <li>✓ Excellent mobile/tablet experience</li>
+                    <li>✓ High accessibility and legibility</li>
+                    <li>✓ Works well for both apps (consistent feel)</li>
+                    <li>✓ Proven by successful reader apps</li>
+                </ul>
+            </div>
+            <div class="cons">
+                <h4>Potential Limitations</h4>
+                <ul style="list-style: none;">
+                    <li>⚠ Less distinctive than Canvas approach</li>
+                    <li>⚠ May feel conservative to some users</li>
+                    <li>⚠ Graph visualization less prominent</li>
+                    <li>⚠ Power user features less discoverable</li>
+                    <li>⚠ Relies heavily on typography quality</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="recommendation">
+            <h3>Recommendation: Editorial Reader + Selected Enhancements</h3>
+            <p>Start with the Editorial Reader foundation for its reading-first philosophy and proven usability, then selectively integrate Canvas-style graph interactions and Calm Productivity's command palette patterns where they add clear value without compromising the core reading experience.</p>
+        </div>
+    </div>
+</body>
+</html>

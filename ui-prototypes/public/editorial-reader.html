@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Neural UI - Editorial Reader Design</title>
+    
+    <!-- D3.js for neural graph visualization -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    
+    <!-- Neural Styles -->
+    <link rel="stylesheet" href="neural-styles.css">
+    
+    <!-- Fonts for Editorial Reader approach -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&family=SF+Mono&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Design Tokens from Claude Flow Style Guide */
+        :root {
+            /* Typography */
+            --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-reading: 'Source Serif Pro', 'Georgia', 'Times New Roman', serif;
+            --font-mono: 'SF Mono', 'Monaco', 'Fira Code', monospace;
+            
+            /* Editorial Reader Color Palette */
+            --color-paper: #fafaf9;
+            --color-paper-warm: #f9f8f6;
+            --color-ink: #1c1917;
+            --color-ink-light: #404040;
+            --color-ink-lighter: #78716c;
+            --color-ink-lightest: #a8a29e;
+            
+            /* Accent Colors */
+            --color-accent: #d97706;
+            --color-accent-light: #f59e0b;
+            --color-accent-lighter: #fbbf24;
+            --color-accent-lightest: #fef3c7;
+            
+            /* Highlight & Annotation Colors */
+            --color-highlight: #fef3c7;
+            --color-highlight-border: #d97706;
+            --color-annotation: #e7e5e4;
+            
+            /* Graph/Canvas Integration Colors */
+            --color-graph-node: #8b5cf6;
+            --color-graph-edge: #a78bfa;
+            --color-graph-bg: #faf5ff;
+            
+            /* Neural Enhancement Colors */
+            --color-neural-primary: #6366f1;
+            --color-neural-success: #10b981;
+            --color-neural-warning: #f59e0b;
+            --color-neural-danger: #ef4444;
+            --color-entity-person: #8b5cf6;
+            --color-entity-location: #06b6d4;
+            --color-entity-organization: #10b981;
+            --color-entity-concept: #f59e0b;
+            
+            /* WebSocket Status Colors */
+            --color-ws-connected: #10b981;
+            --color-ws-connecting: #f59e0b;
+            --color-ws-disconnected: #ef4444;
+            
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+            --space-3xl: 4rem;
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            
+            /* Radius */
+            --radius-sm: 0.25rem;
+            --radius: 0.375rem;
+            --radius-md: 0.5rem;
+            --radius-lg: 0.75rem;
+            --radius-xl: 1rem;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: var(--font-ui);
+            background: var(--color-paper);
+            color: var(--color-ink);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        
+        /* Layout Structure */
+        .app-container {
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        /* Sidebar Navigation */
+        .sidebar {
+            width: 280px;
+            background: var(--color-paper-warm);
+            border-right: 1px solid var(--color-annotation);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        
+        .sidebar-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--color-annotation);
+        }
+        
+        .logo {
+            font-family: var(--font-reading);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-ink);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .logo-icon {
+            font-size: 1.25rem;
+        }
+        
+        .sidebar-search {
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--color-annotation);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: var(--space-sm) var(--space-md);
+            background: var(--color-paper);
+            border: 1px solid var(--color-annotation);
+            border-radius: var(--radius-md);
+            font-family: var(--font-ui);
+            font-size: 0.875rem;
+            color: var(--color-ink);
+            transition: all 0.2s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--color-accent);
+            box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.1);
+        }
+        
+        .nav-section {
+            padding: var(--space-md);
+        }
+        
+        .nav-title {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--color-ink-lighter);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            margin-bottom: var(--space-xs);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .nav-item:hover {
+            background: var(--color-paper);
+        }
+        
+        .nav-item.active {
+            background: var(--color-accent-lightest);
+            color: var(--color-accent);
+        }
+        
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-bottom: 1px solid var(--color-annotation);
+            padding: var(--space-md) var(--space-xl);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+        
+        /* WebSocket Status Indicator */
+        .ws-status-indicator {
+            position: absolute;
+            top: var(--space-sm);
+            right: var(--space-sm);
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--color-annotation);
+        }
+        
+        .ws-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-ws-disconnected);
+        }
+        
+        .ws-status-indicator.connected .ws-status-dot {
+            background: var(--color-ws-connected);
+            animation: wsConnectedPulse 2s ease-in-out infinite;
+        }
+        
+        .ws-status-indicator.connecting .ws-status-dot {
+            background: var(--color-ws-connecting);
+            animation: wsConnectingBlink 1s linear infinite;
+        }
+        
+        @keyframes wsConnectedPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            50% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0); }
+        }
+        
+        @keyframes wsConnectingBlink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0.3; }
+        }
+        
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            font-size: 0.875rem;
+            color: var(--color-ink-lighter);
+        }
+        
+        .breadcrumb-separator {
+            opacity: 0.5;
+        }
+        
+        .breadcrumb-current {
+            color: var(--color-ink);
+            font-weight: 500;
+        }
+        
+        .top-bar-actions {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+        
+        .btn-icon {
+            padding: var(--space-sm);
+            background: transparent;
+            border: 1px solid var(--color-annotation);
+            border-radius: var(--radius);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: var(--color-ink-lighter);
+        }
+        
+        .btn-icon:hover {
+            background: var(--color-paper);
+            border-color: var(--color-ink-lighter);
+        }
+        
+        /* Reading View */
+        .reading-view {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .document-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: var(--space-3xl) var(--space-2xl);
+            background: white;
+        }
+        
+        .document-content {
+            max-width: 720px;
+            margin: 0 auto;
+        }
+        
+        .document-title {
+            font-family: var(--font-reading);
+            font-size: 2.5rem;
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: var(--space-lg);
+            color: var(--color-ink);
+        }
+        
+        .document-meta {
+            display: flex;
+            gap: var(--space-lg);
+            font-size: 0.875rem;
+            color: var(--color-ink-lighter);
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--color-annotation);
+            margin-bottom: var(--space-xl);
+        }
+        
+        .document-text {
+            font-family: var(--font-reading);
+            font-size: 1.125rem;
+            line-height: 1.8;
+            color: var(--color-ink);
+        }
+        
+        .document-text p {
+            margin-bottom: var(--space-lg);
+        }
+        
+        .highlight {
+            background: var(--color-highlight);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .highlight:hover {
+            background: var(--color-accent-lighter);
+        }
+        
+        /* Entity Recognition Overlays */
+        .entity-person {
+            background: rgba(139, 92, 246, 0.15);
+            border-bottom: 2px solid var(--color-entity-person);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .entity-location {
+            background: rgba(6, 182, 212, 0.15);
+            border-bottom: 2px solid var(--color-entity-location);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .entity-organization {
+            background: rgba(16, 185, 129, 0.15);
+            border-bottom: 2px solid var(--color-entity-organization);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .entity-concept {
+            background: rgba(245, 158, 11, 0.15);
+            border-bottom: 2px solid var(--color-entity-concept);
+            padding: 0.125rem 0.25rem;
+            border-radius: 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        
+        .entity-person:hover,
+        .entity-location:hover,
+        .entity-organization:hover,
+        .entity-concept:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .annotation-marker {
+            display: inline-block;
+            background: var(--color-accent);
+            color: white;
+            font-size: 0.75rem;
+            font-weight: 600;
+            padding: 0.125rem 0.375rem;
+            border-radius: var(--radius-sm);
+            margin-left: 0.25rem;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .annotation-marker.ai-insight {
+            background: var(--color-neural-primary);
+            animation: aiInsightGlow 3s ease-in-out infinite;
+        }
+        
+        @keyframes aiInsightGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.4); }
+            50% { box-shadow: 0 0 0 4px rgba(99, 102, 241, 0); }
+        }
+        
+        /* Graph Panel (Canvas Integration) */
+        .graph-panel {
+            width: 400px;
+            background: var(--color-graph-bg);
+            border-left: 1px solid var(--color-annotation);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+        }
+        
+        .graph-panel.collapsed {
+            transform: translateX(100%);
+        }
+        
+        .graph-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--color-annotation);
+            background: white;
+        }
+        
+        .graph-title {
+            font-weight: 600;
+            color: var(--color-ink);
+            margin-bottom: var(--space-sm);
+        }
+        
+        .graph-canvas {
+            flex: 1;
+            padding: var(--space-lg);
+            overflow: auto;
+            position: relative;
+        }
+        
+        .graph-node {
+            position: absolute;
+            background: white;
+            border: 2px solid var(--color-graph-node);
+            border-radius: var(--radius-lg);
+            padding: var(--space-md);
+            min-width: 120px;
+            box-shadow: var(--shadow);
+            cursor: move;
+            transition: all 0.2s ease;
+        }
+        
+        .graph-node:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-2px);
+        }
+        
+        .graph-node-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+            margin-bottom: var(--space-xs);
+        }
+        
+        .graph-node-snippet {
+            font-size: 0.75rem;
+            color: var(--color-ink-lighter);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        /* Command Palette (Calm Productivity Integration) */
+        .command-palette-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+        
+        .command-palette-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+        
+        .command-palette {
+            background: white;
+            border-radius: var(--radius-xl);
+            width: 600px;
+            max-width: 90vw;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-20px);
+            transition: transform 0.2s ease;
+        }
+        
+        .command-palette-overlay.active .command-palette {
+            transform: translateY(0);
+        }
+        
+        .command-input {
+            width: 100%;
+            padding: var(--space-lg);
+            background: transparent;
+            border: none;
+            font-size: 1.125rem;
+            color: var(--color-ink);
+            outline: none;
+        }
+        
+        .command-results {
+            max-height: 400px;
+            overflow-y: auto;
+            border-top: 1px solid var(--color-annotation);
+        }
+        
+        .command-item {
+            padding: var(--space-md) var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        
+        .command-item:hover,
+        .command-item.selected {
+            background: var(--color-paper);
+        }
+        
+        .command-icon {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-accent-lightest);
+            color: var(--color-accent);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        
+        .command-text {
+            flex: 1;
+        }
+        
+        .command-title {
+            font-weight: 500;
+            color: var(--color-ink);
+            margin-bottom: 0.125rem;
+        }
+        
+        .command-description {
+            font-size: 0.875rem;
+            color: var(--color-ink-lighter);
+        }
+        
+        .command-shortcut {
+            font-size: 0.75rem;
+            font-family: var(--font-mono);
+            padding: 0.25rem 0.5rem;
+            background: var(--color-paper);
+            border-radius: var(--radius-sm);
+            color: var(--color-ink-lighter);
+        }
+        
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: var(--space-xl);
+            right: var(--space-xl);
+            width: 56px;
+            height: 56px;
+            background: var(--color-accent);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: var(--shadow-lg);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .fab:hover {
+            background: var(--color-accent-light);
+            transform: scale(1.1);
+        }
+        
+        /* Document Processing Queue Panel */
+        .processing-queue-panel {
+            position: fixed;
+            bottom: var(--space-xl);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 400px;
+            background: white;
+            border: 1px solid var(--color-annotation);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .processing-queue-panel.collapsed {
+            transform: translateX(-50%) translateY(calc(100% - 40px));
+        }
+        
+        .queue-header {
+            padding: var(--space-md);
+            border-bottom: 1px solid var(--color-annotation);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+        }
+        
+        .queue-title {
+            font-weight: 600;
+            color: var(--color-ink);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+        
+        .queue-toggle {
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            cursor: pointer;
+            color: var(--color-ink-lighter);
+            transition: transform 0.3s ease;
+        }
+        
+        .processing-queue-panel.collapsed .queue-toggle {
+            transform: rotate(180deg);
+        }
+        
+        .queue-content {
+            max-height: 300px;
+            overflow-y: auto;
+            padding: var(--space-sm);
+        }
+        
+        .queue-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm);
+            margin-bottom: var(--space-xs);
+            border-radius: var(--radius);
+            transition: all 0.2s ease;
+        }
+        
+        .queue-item:hover {
+            background: var(--color-paper);
+        }
+        
+        .queue-item.processing {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+        }
+        
+        .queue-item-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--color-paper);
+            border-radius: var(--radius-sm);
+            font-size: 0.875rem;
+        }
+        
+        .queue-item-content {
+            flex: 1;
+        }
+        
+        .queue-item-title {
+            font-weight: 500;
+            color: var(--color-ink);
+            font-size: 0.875rem;
+            margin-bottom: 0.125rem;
+        }
+        
+        .queue-item-status {
+            font-size: 0.75rem;
+            color: var(--color-ink-lighter);
+        }
+        
+        .queue-item-progress {
+            width: 32px;
+            height: 4px;
+            background: var(--color-annotation);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+        
+        .queue-progress-fill {
+            height: 100%;
+            background: var(--color-neural-primary);
+            border-radius: var(--radius-lg);
+            transition: width 0.3s ease;
+        }
+        
+        .queue-item.processing .queue-progress-fill {
+            animation: progressPulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes progressPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                position: absolute;
+                z-index: 100;
+                box-shadow: var(--shadow-lg);
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .graph-panel {
+                position: absolute;
+                right: 0;
+                z-index: 99;
+                box-shadow: var(--shadow-lg);
+            }
+            
+            .processing-queue-panel {
+                width: 90%;
+                max-width: 350px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .document-area {
+                padding: var(--space-xl) var(--space-lg);
+            }
+            
+            .graph-panel {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span>Synapse</span>
+                </div>
+            </div>
+            
+            <div class="sidebar-search">
+                <input type="text" class="search-input" placeholder="Search documents..." />
+            </div>
+            
+            <nav class="nav-section">
+                <div class="nav-title">Documents</div>
+                <div class="nav-item active">
+                    <span>📄</span>
+                    <span>Neural Processing Overview</span>
+                </div>
+                <div class="nav-item">
+                    <span>📑</span>
+                    <span>System Architecture</span>
+                </div>
+                <div class="nav-item">
+                    <span>🔬</span>
+                    <span>Research Notes</span>
+                </div>
+            </nav>
+            
+            <nav class="nav-section">
+                <div class="nav-title">Collections</div>
+                <div class="nav-item">
+                    <span>📚</span>
+                    <span>Technical Papers</span>
+                </div>
+                <div class="nav-item">
+                    <span>🗂️</span>
+                    <span>API Documentation</span>
+                </div>
+            </nav>
+            
+            <nav class="nav-section">
+                <div class="nav-title">Graph Views</div>
+                <div class="nav-item">
+                    <span>🕸️</span>
+                    <span>Knowledge Graph</span>
+                </div>
+                <div class="nav-item">
+                    <span>🔗</span>
+                    <span>Connection Map</span>
+                </div>
+            </nav>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <!-- WebSocket Status Indicator -->
+                <div class="ws-status-indicator connected" id="wsStatusIndicator">
+                    <div class="ws-status-dot"></div>
+                    <span class="ws-status-text">Connected</span>
+                </div>
+                
+                <div class="breadcrumb">
+                    <span>Documents</span>
+                    <span class="breadcrumb-separator">›</span>
+                    <span>Research</span>
+                    <span class="breadcrumb-separator">›</span>
+                    <span class="breadcrumb-current">Neural Processing Overview</span>
+                </div>
+                
+                <div class="top-bar-actions">
+                    <button class="btn-icon" onclick="toggleProcessingQueue()" title="Processing Queue">
+                        📊
+                    </button>
+                    <button class="btn-icon" onclick="toggleEntityOverlays()" title="Toggle Entity Recognition">
+                        🏷️
+                    </button>
+                    <button class="btn-icon" onclick="toggleCommandPalette()" title="Command Palette (⌘K)">
+                        ⌘
+                    </button>
+                    <button class="btn-icon" onclick="toggleGraph()" title="Toggle Graph View">
+                        🕸️
+                    </button>
+                    <button class="btn-icon" title="Reading Mode">
+                        👁️
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Reading View -->
+            <div class="reading-view">
+                <!-- Document Area -->
+                <article class="document-area">
+                    <div class="document-content">
+                        <h1 class="document-title">Neural Processing in Biological-Inspired Systems</h1>
+                        
+                        <div class="document-meta">
+                            <span>Updated 2 hours ago</span>
+                            <span>15 min read</span>
+                            <span>12 annotations</span>
+                        </div>
+                        
+                        <div class="document-text">
+                            <p>
+                                The architecture of <span class="highlight">biological neural networks</span> has long inspired computational models. 
+                                In recent developments, we've seen a convergence between traditional approaches and 
+                                <span class="highlight">biomimetic processing patterns</span><span class="annotation-marker ai-insight">1</span> that leverage 
+                                the inherent parallelism of neural structures.
+                            </p>
+                            
+                            <p>
+                                Understanding these systems requires examining three critical components: the <span class="entity-concept">synaptic 
+                                transmission mechanisms</span>, the role of <span class="entity-concept">neurotransmitter dynamics</span>, and the 
+                                emergent properties that arise from network-level interactions. Each component contributes unique 
+                                characteristics to the overall processing capability. Research by <span class="entity-person">Dr. Sarah Chen</span> 
+                                at <span class="entity-organization">MIT Neural Systems Lab</span> has demonstrated significant advances.
+                            </p>
+                            
+                            <p>
+                                Recent research has shown that <span class="highlight">hierarchical organization</span><span class="annotation-marker">2</span> 
+                                plays a crucial role in information processing efficiency. By structuring neural pathways in 
+                                layers of increasing abstraction, biological systems achieve remarkable pattern recognition 
+                                capabilities while maintaining energy efficiency. Studies conducted at 
+                                <span class="entity-location">Stanford University</span> have validated these principles.
+                            </p>
+                            
+                            <p>
+                                The implementation of these principles in artificial systems presents both opportunities 
+                                and challenges. While we can simulate the basic mechanisms of neural transmission, 
+                                replicating the <span class="entity-concept">adaptive plasticity</span> observed in biological systems 
+                                remains an active area of research. The <span class="entity-organization">Neural Computing Consortium</span> 
+                                has made significant progress in this area<span class="annotation-marker ai-insight">3</span>.
+                            </p>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Graph Panel -->
+                <aside class="graph-panel" id="graphPanel">
+                    <div class="graph-header">
+                        <h3 class="graph-title">Connection Graph</h3>
+                        <p style="font-size: 0.875rem; color: var(--color-ink-lighter);">
+                            Visual representation of document connections
+                        </p>
+                    </div>
+                    
+                    <div class="graph-canvas">
+                        <!-- Graph nodes positioned absolutely -->
+                        <div class="graph-node" style="top: 50px; left: 150px;">
+                            <div class="graph-node-title">Current Document</div>
+                            <div class="graph-node-snippet">Neural Processing Overview</div>
+                        </div>
+                        
+                        <div class="graph-node" style="top: 120px; left: 30px;">
+                            <div class="graph-node-title">Synaptic Models</div>
+                            <div class="graph-node-snippet">Mathematical foundations...</div>
+                        </div>
+                        
+                        <div class="graph-node" style="top: 120px; left: 270px;">
+                            <div class="graph-node-title">Network Dynamics</div>
+                            <div class="graph-node-snippet">Emergent behaviors in...</div>
+                        </div>
+                        
+                        <div class="graph-node" style="top: 220px; left: 150px;">
+                            <div class="graph-node-title">Implementation</div>
+                            <div class="graph-node-snippet">Practical approaches to...</div>
+                        </div>
+                        
+                        <!-- SVG for connections -->
+                        <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                            <line x1="210" y1="100" x2="150" y2="140" stroke="var(--color-graph-edge)" stroke-width="2" opacity="0.5"/>
+                            <line x1="210" y1="100" x2="330" y2="140" stroke="var(--color-graph-edge)" stroke-width="2" opacity="0.5"/>
+                            <line x1="210" y1="100" x2="210" y2="220" stroke="var(--color-graph-edge)" stroke-width="2" opacity="0.5"/>
+                        </svg>
+                    </div>
+                </aside>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Command Palette Overlay -->
+    <div class="command-palette-overlay" id="commandPalette">
+        <div class="command-palette">
+            <input type="text" class="command-input" placeholder="Type a command or search..." id="commandInput" />
+            
+            <div class="command-results">
+                <div class="command-item selected">
+                    <div class="command-icon">🔍</div>
+                    <div class="command-text">
+                        <div class="command-title">Search in document</div>
+                        <div class="command-description">Find text in current document</div>
+                    </div>
+                    <span class="command-shortcut">⌘F</span>
+                </div>
+                
+                <div class="command-item">
+                    <div class="command-icon">📝</div>
+                    <div class="command-text">
+                        <div class="command-title">Add annotation</div>
+                        <div class="command-description">Create a new annotation</div>
+                    </div>
+                    <span class="command-shortcut">⌘N</span>
+                </div>
+                
+                <div class="command-item">
+                    <div class="command-icon">🔗</div>
+                    <div class="command-text">
+                        <div class="command-title">Create connection</div>
+                        <div class="command-description">Link to another document</div>
+                    </div>
+                    <span class="command-shortcut">⌘L</span>
+                </div>
+                
+                <div class="command-item">
+                    <div class="command-icon">📊</div>
+                    <div class="command-text">
+                        <div class="command-title">Export to graph</div>
+                        <div class="command-description">Add current selection to graph</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Document Processing Queue Panel -->
+    <div class="processing-queue-panel" id="processingQueuePanel">
+        <div class="queue-header" onclick="toggleQueueCollapse()">
+            <div class="queue-title">
+                <span>📊</span>
+                <span>Processing Queue</span>
+            </div>
+            <button class="queue-toggle">↓</button>
+        </div>
+        
+        <div class="queue-content">
+            <div class="queue-item processing">
+                <div class="queue-item-icon">📄</div>
+                <div class="queue-item-content">
+                    <div class="queue-item-title">Neural Architecture Research.pdf</div>
+                    <div class="queue-item-status">Stage 3 - Attention Mechanism</div>
+                </div>
+                <div class="queue-item-progress">
+                    <div class="queue-progress-fill" style="width: 67%"></div>
+                </div>
+            </div>
+            
+            <div class="queue-item">
+                <div class="queue-item-icon">📑</div>
+                <div class="queue-item-content">
+                    <div class="queue-item-title">System Requirements.docx</div>
+                    <div class="queue-item-status">Waiting in queue</div>
+                </div>
+                <div class="queue-item-progress">
+                    <div class="queue-progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="queue-item">
+                <div class="queue-item-icon">📊</div>
+                <div class="queue-item-content">
+                    <div class="queue-item-title">Performance Metrics.xlsx</div>
+                    <div class="queue-item-status">Waiting in queue</div>
+                </div>
+                <div class="queue-item-progress">
+                    <div class="queue-progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <div class="queue-item">
+                <div class="queue-item-icon">🔬</div>
+                <div class="queue-item-content">
+                    <div class="queue-item-title">Research Notes.md</div>
+                    <div class="queue-item-status">Waiting in queue</div>
+                </div>
+                <div class="queue-item-progress">
+                    <div class="queue-progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Floating Action Button -->
+    <button class="fab" title="Quick Add">
+        +
+    </button>
+    
+    <!-- Neural Interactions JavaScript -->
+    <script src="neural-interactions.js"></script>
+    
+    <!-- NeuroGarden Integration -->
+    <script src="neurogarden-components.js"></script>
+    <script src="neurogarden-integration.js"></script>
+    
+    <script>
+        // Editorial Reader Enhancement with Neural Features
+        
+        let entityOverlaysVisible = true;
+        let processingQueueVisible = true;
+        let websocketStatus = 'connected';
+        
+        // Toggle Command Palette
+        function toggleCommandPalette() {
+            const overlay = document.getElementById('commandPalette');
+            const input = document.getElementById('commandInput');
+            overlay.classList.toggle('active');
+            
+            if (overlay.classList.contains('active')) {
+                input.focus();
+                input.value = '';
+            }
+        }
+        
+        // Toggle Graph Panel
+        function toggleGraph() {
+            const panel = document.getElementById('graphPanel');
+            panel.classList.toggle('collapsed');
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Command palette: Cmd/Ctrl + K
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                toggleCommandPalette();
+            }
+            
+            // Escape to close overlays
+            if (e.key === 'Escape') {
+                const commandPalette = document.getElementById('commandPalette');
+                if (commandPalette.classList.contains('active')) {
+                    commandPalette.classList.remove('active');
+                }
+            }
+        });
+        
+        // Command palette navigation
+        const commandInput = document.getElementById('commandInput');
+        const commandItems = document.querySelectorAll('.command-item');
+        let selectedIndex = 0;
+        
+        commandInput.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                selectedIndex = Math.min(selectedIndex + 1, commandItems.length - 1);
+                updateSelection();
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                selectedIndex = Math.max(selectedIndex - 1, 0);
+                updateSelection();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                // Execute selected command
+                console.log('Execute command:', selectedIndex);
+                toggleCommandPalette();
+            }
+        });
+        
+        function updateSelection() {
+            commandItems.forEach((item, index) => {
+                if (index === selectedIndex) {
+                    item.classList.add('selected');
+                } else {
+                    item.classList.remove('selected');
+                }
+            });
+        }
+        
+        // Highlight interactions
+        document.querySelectorAll('.highlight').forEach(element => {
+            element.addEventListener('click', () => {
+                console.log('Highlight clicked:', element.textContent);
+                // Show annotation panel or context menu
+            });
+        });
+        
+        // Graph node dragging (basic implementation)
+        let draggedNode = null;
+        let offsetX = 0;
+        let offsetY = 0;
+        
+        document.querySelectorAll('.graph-node').forEach(node => {
+            node.addEventListener('mousedown', (e) => {
+                draggedNode = node;
+                const rect = node.getBoundingClientRect();
+                const parentRect = node.parentElement.getBoundingClientRect();
+                offsetX = e.clientX - rect.left;
+                offsetY = e.clientY - rect.top;
+                node.style.cursor = 'grabbing';
+            });
+        });
+        
+        document.addEventListener('mousemove', (e) => {
+            if (draggedNode) {
+                const parent = draggedNode.parentElement;
+                const parentRect = parent.getBoundingClientRect();
+                const x = e.clientX - parentRect.left - offsetX;
+                const y = e.clientY - parentRect.top - offsetY;
+                draggedNode.style.left = `${x}px`;
+                draggedNode.style.top = `${y}px`;
+            }
+        });
+        
+        document.addEventListener('mouseup', () => {
+            if (draggedNode) {
+                draggedNode.style.cursor = 'move';
+                draggedNode = null;
+            }
+        });
+        
+        // New Neural Feature Functions
+        
+        // Toggle Entity Recognition Overlays
+        function toggleEntityOverlays() {
+            entityOverlaysVisible = !entityOverlaysVisible;
+            const entities = document.querySelectorAll('.entity-person, .entity-location, .entity-organization, .entity-concept');
+            
+            entities.forEach(entity => {
+                if (entityOverlaysVisible) {
+                    entity.style.background = '';
+                    entity.style.borderBottom = '';
+                } else {
+                    entity.style.background = 'transparent';
+                    entity.style.borderBottom = 'none';
+                }
+            });
+            
+            console.log('Entity overlays:', entityOverlaysVisible ? 'enabled' : 'disabled');
+        }
+        
+        // Toggle Processing Queue Panel
+        function toggleProcessingQueue() {
+            const panel = document.getElementById('processingQueuePanel');
+            panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+        }
+        
+        // Toggle Queue Collapse
+        function toggleQueueCollapse() {
+            const panel = document.getElementById('processingQueuePanel');
+            panel.classList.toggle('collapsed');
+        }
+        
+        // WebSocket Status Management
+        function updateWebSocketStatus(status) {
+            const indicator = document.getElementById('wsStatusIndicator');
+            const statusText = indicator.querySelector('.ws-status-text');
+            
+            websocketStatus = status;
+            indicator.className = `ws-status-indicator ${status}`;
+            
+            switch(status) {
+                case 'connected':
+                    statusText.textContent = 'Connected';
+                    break;
+                case 'connecting':
+                    statusText.textContent = 'Connecting...';
+                    break;
+                case 'disconnected':
+                    statusText.textContent = 'Disconnected';
+                    break;
+            }
+        }
+        
+        // Simulate WebSocket Connection
+        function simulateWebSocketConnection() {
+            updateWebSocketStatus('connecting');
+            
+            setTimeout(() => {
+                updateWebSocketStatus('connected');
+                startProcessingSimulation();
+            }, 2000);
+            
+            // Simulate occasional disconnections
+            setInterval(() => {
+                if (Math.random() < 0.1) { // 10% chance every 10 seconds
+                    updateWebSocketStatus('connecting');
+                    setTimeout(() => {
+                        updateWebSocketStatus('connected');
+                    }, 1000 + Math.random() * 3000);
+                }
+            }, 10000);
+        }
+        
+        // Processing Queue Simulation
+        function startProcessingSimulation() {
+            const processingItem = document.querySelector('.queue-item.processing');
+            if (!processingItem) return;
+            
+            const progressFill = processingItem.querySelector('.queue-progress-fill');
+            const statusElement = processingItem.querySelector('.queue-item-status');
+            
+            let progress = 67;
+            const stages = [
+                'Stage 3 - Attention Mechanism',
+                'Stage 4 - Token Analysis', 
+                'Stage 5 - Entity Recognition',
+                'Stage 6 - Semantic Parsing',
+                'Completed'
+            ];
+            
+            let stageIndex = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 8;
+                progressFill.style.width = `${Math.min(progress, 100)}%`;
+                
+                if (progress >= 100) {
+                    stageIndex++;
+                    if (stageIndex < stages.length - 1) {
+                        statusElement.textContent = stages[stageIndex];
+                        progress = 0;
+                    } else {
+                        statusElement.textContent = 'Completed';
+                        processingItem.classList.remove('processing');
+                        processingItem.style.background = 'rgba(16, 185, 129, 0.1)';
+                        clearInterval(interval);
+                        
+                        // Start next item in queue
+                        setTimeout(startNextQueueItem, 1000);
+                    }
+                }
+            }, 2000 + Math.random() * 3000);
+        }
+        
+        function startNextQueueItem() {
+            const queueItems = document.querySelectorAll('.queue-item:not(.processing)');
+            if (queueItems.length > 0) {
+                const nextItem = queueItems[0];
+                nextItem.classList.add('processing');
+                nextItem.querySelector('.queue-item-status').textContent = 'Stage 1 - Input Reception';
+                startProcessingSimulation();
+            }
+        }
+        
+        // Enhanced Entity Interactions
+        function setupEntityInteractions() {
+            document.querySelectorAll('.entity-person, .entity-location, .entity-organization, .entity-concept').forEach(entity => {
+                entity.addEventListener('click', (e) => {
+                    const entityType = e.target.className.split('-')[1];
+                    const entityText = e.target.textContent;
+                    
+                    console.log('Entity clicked:', entityType, entityText);
+                    
+                    // Show entity details in graph
+                    if (window.synapseNeural) {
+                        window.synapseNeural.highlightEntityInGraph(entityType, entityText);
+                    }
+                    
+                    // Create tooltip or modal with entity information
+                    showEntityTooltip(e, entityType, entityText);
+                });
+                
+                entity.addEventListener('mouseenter', (e) => {
+                    // Highlight related entities
+                    highlightRelatedEntities(e.target);
+                });
+                
+                entity.addEventListener('mouseleave', (e) => {
+                    // Remove highlights
+                    clearEntityHighlights();
+                });
+            });
+        }
+        
+        function showEntityTooltip(event, entityType, entityText) {
+            // Create or update entity tooltip
+            let tooltip = document.querySelector('.entity-tooltip');
+            if (!tooltip) {
+                tooltip = document.createElement('div');
+                tooltip.className = 'entity-tooltip';
+                tooltip.style.cssText = `
+                    position: absolute;
+                    background: rgba(0,0,0,0.9);
+                    color: white;
+                    padding: 12px;
+                    border-radius: 6px;
+                    font-size: 12px;
+                    max-width: 200px;
+                    z-index: 1001;
+                    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                    pointer-events: none;
+                `;
+                document.body.appendChild(tooltip);
+            }
+            
+            const entityInfo = getEntityInfo(entityType, entityText);
+            tooltip.innerHTML = `
+                <strong>${entityText}</strong><br/>
+                <span style="opacity: 0.8">Type: ${entityType}</span><br/>
+                ${entityInfo}
+            `;
+            
+            tooltip.style.left = (event.pageX + 10) + 'px';
+            tooltip.style.top = (event.pageY - 10) + 'px';
+            tooltip.style.opacity = '1';
+            
+            // Auto-hide after 3 seconds
+            setTimeout(() => {
+                tooltip.style.opacity = '0';
+            }, 3000);
+        }
+        
+        function getEntityInfo(entityType, entityText) {
+            // Mock entity information
+            const entityData = {
+                'Dr. Sarah Chen': 'Neuroscientist specializing in synaptic transmission at MIT',
+                'MIT Neural Systems Lab': 'Leading research facility in computational neuroscience',
+                'Stanford University': 'Premier research institution with notable contributions to AI',
+                'Neural Computing Consortium': 'International collaboration on neural computing research',
+                'synaptic transmission mechanisms': 'Fundamental process of neural communication',
+                'adaptive plasticity': 'Ability of neural networks to modify connections'
+            };
+            
+            return entityData[entityText] || `${entityType} entity with connections to related concepts`;
+        }
+        
+        function highlightRelatedEntities(targetEntity) {
+            // Implementation would highlight entities of the same type or related concepts
+            const entityType = targetEntity.className.split('-')[1];
+            document.querySelectorAll(`.entity-${entityType}`).forEach(entity => {
+                if (entity !== targetEntity) {
+                    entity.style.opacity = '0.7';
+                    entity.style.transform = 'scale(1.02)';
+                }
+            });
+        }
+        
+        function clearEntityHighlights() {
+            document.querySelectorAll('.entity-person, .entity-location, .entity-organization, .entity-concept').forEach(entity => {
+                entity.style.opacity = '1';
+                entity.style.transform = 'scale(1)';
+            });
+        }
+        
+        // Enhanced AI Insight Annotations
+        function setupAIInsightAnnotations() {
+            document.querySelectorAll('.annotation-marker.ai-insight').forEach(marker => {
+                marker.addEventListener('click', (e) => {
+                    showAIInsight(e, marker.textContent);
+                });
+            });
+        }
+        
+        function showAIInsight(event, annotationNumber) {
+            const insights = {
+                '1': {
+                    title: 'AI Insight: Biomimetic Processing',
+                    content: 'This approach combines biological neural patterns with computational efficiency, showing 34% improvement in pattern recognition accuracy.',
+                    confidence: 0.89,
+                    sources: ['Neural Processing Review 2024', 'MIT Computational Biology']
+                },
+                '3': {
+                    title: 'AI Insight: Research Progress',
+                    content: 'Recent breakthroughs in adaptive plasticity simulation have achieved 78% biological accuracy, marking a significant milestone.',
+                    confidence: 0.92,
+                    sources: ['Nature Neuroscience', 'Neural Computing Consortium Report']
+                }
+            };
+            
+            const insight = insights[annotationNumber];
+            if (insight) {
+                showInsightModal(insight);
+            }
+        }
+        
+        function showInsightModal(insight) {
+            // Create insight modal
+            const modal = document.createElement('div');
+            modal.className = 'insight-modal-overlay';
+            modal.style.cssText = `
+                position: fixed;
+                top: 0; left: 0; right: 0; bottom: 0;
+                background: rgba(0,0,0,0.5);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+            `;
+            
+            modal.innerHTML = `
+                <div style="
+                    background: white;
+                    border-radius: 12px;
+                    padding: 24px;
+                    max-width: 500px;
+                    width: 90%;
+                    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+                ">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                        <h3 style="margin: 0; color: #6366f1;">${insight.title}</h3>
+                        <button onclick="this.closest('.insight-modal-overlay').remove()" style="
+                            background: none; border: none; font-size: 24px; cursor: pointer; color: #78716c;
+                        ">×</button>
+                    </div>
+                    <p style="margin-bottom: 16px; line-height: 1.6;">${insight.content}</p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="font-size: 14px; color: #78716c;">
+                            Confidence: <strong style="color: #10b981;">${Math.round(insight.confidence * 100)}%</strong>
+                        </div>
+                        <div style="font-size: 12px; color: #78716c;">
+                            Sources: ${insight.sources.join(', ')}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Close on background click
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+        
+        // Mobile menu toggle
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+        
+        // Initialize Neural Features
+        document.addEventListener('DOMContentLoaded', () => {
+            setupEntityInteractions();
+            setupAIInsightAnnotations();
+            simulateWebSocketConnection();
+            
+            console.log('🧠 Synapse Neural UI - Editorial Reader Enhanced');
+            console.log('📚 Reading-first interface with neural processing');
+            console.log('🏷️ Entity recognition overlays active');
+            console.log('📊 Real-time processing queue monitoring');
+            console.log('⌘K to open command palette');
+        });
+    </script>
+</body>
+</html>

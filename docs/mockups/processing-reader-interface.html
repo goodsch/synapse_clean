@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing Reader Interface - Synapse</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #020617;
+            --card-bg: #1e293b;
+            --reader-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --highlight-yellow: rgba(254, 243, 199, 0.3);
+            --highlight-green: rgba(209, 250, 229, 0.3);
+            --highlight-blue: rgba(219, 234, 254, 0.3);
+            --highlight-purple: rgba(237, 233, 254, 0.3);
+            --gradient-neural: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--darker-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-neural);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .font-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .font-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .font-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Main Layout - Three Column */
+        .main-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Mini Processing Pipeline Sidebar */
+        .pipeline-sidebar {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .pipeline-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .pipeline-header h3 {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .pipeline-status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        .mini-pipeline-layer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.5rem 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            border-left: 2px solid var(--border-color);
+            transition: all 0.3s ease;
+        }
+
+        .mini-pipeline-layer.active {
+            border-left-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .mini-pipeline-layer.processing {
+            border-left-color: var(--warning-color);
+            background: rgba(245, 158, 11, 0.1);
+            animation: processingPulse 2s infinite;
+        }
+
+        @keyframes processingPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .mini-layer-name {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .mini-layer-progress {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        .layer-icon {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .layer-icon.completed { background: var(--success-color); }
+        .layer-icon.processing { 
+            background: var(--warning-color); 
+            animation: pulse 1.5s infinite;
+        }
+        .layer-icon.pending { background: var(--border-color); }
+
+        /* Quick Metrics */
+        .quick-metrics {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: var(--gradient-neural);
+            border-radius: 8px;
+            color: white;
+        }
+
+        .quick-metrics h4 {
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .metric-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.8rem;
+        }
+
+        .metric-row:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Reading Area */
+        .reading-area {
+            padding: 3rem 4rem;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            background: var(--reader-bg);
+            font-family: 'Charter', 'Georgia', serif;
+        }
+
+        .chapter-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .reading-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        .reading-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .reading-content h2 {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .reading-content h3 {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 0.75rem 0;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Enhanced Highlighting */
+        .highlight {
+            border-radius: 3px;
+            padding: 0 3px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .highlight:hover {
+            transform: scale(1.02);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .highlight.yellow { 
+            background: var(--highlight-yellow); 
+            border-bottom: 2px solid #f59e0b;
+        }
+        .highlight.green { 
+            background: var(--highlight-green); 
+            border-bottom: 2px solid #10b981;
+        }
+        .highlight.blue { 
+            background: var(--highlight-blue); 
+            border-bottom: 2px solid #2563eb;
+        }
+        .highlight.purple { 
+            background: var(--highlight-purple); 
+            border-bottom: 2px solid #7c3aed;
+        }
+
+        /* Activity Feed Sidebar */
+        .activity-sidebar {
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+
+        .activity-header {
+            display: flex;
+            align-items: center;
+            justify-content: between;
+            margin-bottom: 1.5rem;
+        }
+
+        .activity-header h3 {
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .live-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+        }
+
+        .live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        .live-indicator span {
+            font-size: 0.8rem;
+            color: var(--success-color);
+        }
+
+        .activity-item {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            border-left: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item.new {
+            border-left-color: var(--success-color);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .activity-item.processing {
+            border-left-color: var(--warning-color);
+            background: rgba(245, 158, 11, 0.05);
+        }
+
+        .activity-item.completed {
+            border-left-color: var(--accent-color);
+            background: rgba(6, 182, 212, 0.05);
+        }
+
+        .activity-time {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .activity-title {
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-description {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .activity-tag {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            background: rgba(37, 99, 235, 0.2);
+            border-radius: 3px;
+            font-size: 0.7rem;
+            color: var(--primary-color);
+            margin-top: 0.5rem;
+        }
+
+        /* Progress Indicators */
+        .progress-section {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+        }
+
+        .progress-section h4 {
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 3px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-neural);
+            border-radius: 2px;
+            width: 73%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Contextual Panel */
+        .contextual-panel {
+            position: absolute;
+            right: -340px;
+            top: 0;
+            width: 300px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+        }
+
+        .contextual-panel.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .contextual-panel h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .context-item {
+            display: block;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .context-item:hover {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--text-primary);
+            transform: translateX(2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 240px 1fr 280px;
+            }
+            
+            .reading-area {
+                padding: 2rem 3rem;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .pipeline-sidebar, .activity-sidebar {
+                display: none;
+            }
+            
+            .reading-area {
+                padding: 2rem;
+                background: var(--dark-bg);
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🔄</div>
+            <div>
+                <h1 style="font-size: 1.1rem; font-weight: 600;">Processing Reader</h1>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Real-time Analysis Interface</p>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="font-controls">
+                <button class="font-btn" onclick="adjustFontSize(-1)">A-</button>
+                <button class="font-btn" onclick="adjustFontSize(1)">A+</button>
+            </div>
+            <button class="btn" onclick="togglePipelineView()">⚡ Pipeline</button>
+            <button class="btn" onclick="toggleAnnotationMode()">📝 Annotate</button>
+            <button class="btn" onclick="showFullDashboard()">📊 Dashboard</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Mini Processing Pipeline Sidebar -->
+        <aside class="pipeline-sidebar">
+            <div class="pipeline-header">
+                <h3>Processing Pipeline</h3>
+                <div class="pipeline-status"></div>
+            </div>
+            
+            <div class="mini-pipeline-layers">
+                <div class="mini-pipeline-layer active">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon completed"></div>
+                        <span class="mini-layer-name">Lexical</span>
+                    </div>
+                    <span class="mini-layer-progress">100%</span>
+                </div>
+                
+                <div class="mini-pipeline-layer active">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon completed"></div>
+                        <span class="mini-layer-name">Syntactic</span>
+                    </div>
+                    <span class="mini-layer-progress">100%</span>
+                </div>
+                
+                <div class="mini-pipeline-layer active">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon completed"></div>
+                        <span class="mini-layer-name">Entity Extraction</span>
+                    </div>
+                    <span class="mini-layer-progress">100%</span>
+                </div>
+                
+                <div class="mini-pipeline-layer processing">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon processing"></div>
+                        <span class="mini-layer-name">Conceptual</span>
+                    </div>
+                    <span class="mini-layer-progress">78%</span>
+                </div>
+                
+                <div class="mini-pipeline-layer">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon pending"></div>
+                        <span class="mini-layer-name">Relational</span>
+                    </div>
+                    <span class="mini-layer-progress">0%</span>
+                </div>
+                
+                <div class="mini-pipeline-layer">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon pending"></div>
+                        <span class="mini-layer-name">Contextual</span>
+                    </div>
+                    <span class="mini-layer-progress">0%</span>
+                </div>
+                
+                <div class="mini-pipeline-layer">
+                    <div style="display: flex; align-items: center;">
+                        <div class="layer-icon pending"></div>
+                        <span class="mini-layer-name">Cross-linking</span>
+                    </div>
+                    <span class="mini-layer-progress">0%</span>
+                </div>
+            </div>
+
+            <div class="quick-metrics">
+                <h4>📊 Live Metrics</h4>
+                <div class="metric-row">
+                    <span>Entities</span>
+                    <span>2.1K</span>
+                </div>
+                <div class="metric-row">
+                    <span>Concepts</span>
+                    <span>847</span>
+                </div>
+                <div class="metric-row">
+                    <span>Relations</span>
+                    <span>1.5K</span>
+                </div>
+                <div class="metric-row">
+                    <span>Accuracy</span>
+                    <span>99.2%</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Reading Area -->
+        <main class="reading-area">
+            <h1 class="chapter-title">Processing Reader Interface</h1>
+            
+            <div class="reading-content">
+                <p>The <span class="highlight blue" data-concept="processing-reader">Processing Reader Interface</span> revolutionizes how we consume information by providing <span class="highlight yellow" data-concept="real-time-processing">real-time AI processing</span> alongside traditional reading. This innovative layout combines a mini processing pipeline, clean reading area, and live activity feed.</p>
+
+                <p>As you read, the left sidebar displays a <span class="highlight green" data-concept="mini-pipeline">compressed view of the 15-layer processing pipeline</span>, showing which layers are active, completed, or pending. This gives readers immediate insight into how their content is being analyzed and structured.</p>
+
+                <h2>Three-Column Layout Advantages</h2>
+
+                <p>The three-column design maintains the excellent readability of traditional reading interfaces while adding contextual processing information. The <span class="highlight purple" data-concept="center-column">central reading column</span> remains uncluttered and focused, using the same typography and spacing principles that make reading enjoyable.</p>
+
+                <p>The <span class="highlight yellow" data-concept="activity-feed">right sidebar activity feed</span> provides live updates about processing discoveries, relationship mapping, and concept connections. This creates a dynamic reading experience where you can see the AI working alongside your reading process.</p>
+
+                <h2>Processing Visualization</h2>
+
+                <p>Each processing layer in the mini pipeline shows its current status with <span class="highlight green" data-concept="visual-indicators">color-coded visual indicators</span>. Completed layers show green, processing layers pulse with orange, and pending layers remain neutral. Progress percentages give precise insight into processing completion.</p>
+
+                <p>The <span class="highlight blue" data-concept="neural-gradient">neural gradient color scheme</span> maintains visual consistency with the broader Synapse system while ensuring the interface remains readable and non-distracting during extended reading sessions.</p>
+
+                <!-- Contextual Panel -->
+                <div class="contextual-panel" id="contextualPanel">
+                    <h4>Processing Context</h4>
+                    <a href="#" class="context-item">Real-time Processing Pipeline</a>
+                    <a href="#" class="context-item">Multi-column Layout Design</a>
+                    <a href="#" class="context-item">Activity Feed Integration</a>
+                    <a href="#" class="context-item">Visual Processing Indicators</a>
+                    <a href="#" class="context-item">Reading Experience Optimization</a>
+                </div>
+            </div>
+        </main>
+
+        <!-- Activity Feed Sidebar -->
+        <aside class="activity-sidebar">
+            <div class="activity-header">
+                <h3>Live Activity</h3>
+            </div>
+            
+            <div class="live-indicator">
+                <div class="live-dot"></div>
+                <span>Processing active</span>
+            </div>
+
+            <div class="activity-feed">
+                <div class="activity-item new">
+                    <div class="activity-time">Just now</div>
+                    <div class="activity-title">Conceptual mapping in progress</div>
+                    <div class="activity-description">Analyzing "processing reader interface" relationships</div>
+                    <div class="activity-tag">Semantic</div>
+                </div>
+
+                <div class="activity-item processing">
+                    <div class="activity-time">2 min ago</div>
+                    <div class="activity-title">Entity extraction completed</div>
+                    <div class="activity-description">Found 23 key entities in current section</div>
+                    <div class="activity-tag">Entities</div>
+                </div>
+
+                <div class="activity-item completed">
+                    <div class="activity-time">3 min ago</div>
+                    <div class="activity-title">Cross-reference discovered</div>
+                    <div class="activity-description">Linked to "three-column design patterns"</div>
+                    <div class="activity-tag">Relations</div>
+                </div>
+
+                <div class="activity-item completed">
+                    <div class="activity-time">5 min ago</div>
+                    <div class="activity-title">Syntactic analysis complete</div>
+                    <div class="activity-description">Grammar structures mapped for paragraph 3</div>
+                    <div class="activity-tag">Syntax</div>
+                </div>
+
+                <div class="activity-item completed">
+                    <div class="activity-time">7 min ago</div>
+                    <div class="activity-title">New concept identified</div>
+                    <div class="activity-description">"Mini processing pipeline" added to knowledge graph</div>
+                    <div class="activity-tag">Concepts</div>
+                </div>
+
+                <div class="activity-item completed">
+                    <div class="activity-time">8 min ago</div>
+                    <div class="activity-title">Lexical tokenization finished</div>
+                    <div class="activity-description">147 tokens processed in current view</div>
+                    <div class="activity-tag">Lexical</div>
+                </div>
+            </div>
+
+            <div class="progress-section">
+                <h4>Reading Progress</h4>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <div class="progress-text">73% complete • 6 min remaining</div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        let fontSize = 1.1;
+        let annotationMode = false;
+        let pipelineExpanded = true;
+
+        // Font size adjustment
+        function adjustFontSize(delta) {
+            fontSize += delta * 0.1;
+            fontSize = Math.max(0.8, Math.min(2.0, fontSize));
+            document.querySelector('.reading-content').style.fontSize = fontSize + 'rem';
+        }
+
+        // Toggle pipeline view
+        function togglePipelineView() {
+            const sidebar = document.querySelector('.pipeline-sidebar');
+            pipelineExpanded = !pipelineExpanded;
+            
+            if (pipelineExpanded) {
+                sidebar.style.display = 'block';
+                document.querySelector('.main-container').style.gridTemplateColumns = '280px 1fr 320px';
+            } else {
+                sidebar.style.display = 'none';
+                document.querySelector('.main-container').style.gridTemplateColumns = '1fr 320px';
+            }
+            
+            const btn = document.querySelector('button[onclick="togglePipelineView()"]');
+            btn.textContent = pipelineExpanded ? '⚡ Pipeline' : '⚡ Show Pipeline';
+        }
+
+        // Annotation mode
+        function toggleAnnotationMode() {
+            annotationMode = !annotationMode;
+            document.body.style.cursor = annotationMode ? 'crosshair' : 'default';
+            
+            const btn = document.querySelector('button[onclick="toggleAnnotationMode()"]');
+            btn.textContent = annotationMode ? '✅ Annotating' : '📝 Annotate';
+            btn.style.background = annotationMode ? 'var(--success-color)' : '';
+        }
+
+        // Show full dashboard
+        function showFullDashboard() {
+            alert('Opening Full Processing Dashboard...');
+        }
+
+        // Highlight interactions
+        document.addEventListener('DOMContentLoaded', () => {
+            const highlights = document.querySelectorAll('.highlight');
+            const contextualPanel = document.getElementById('contextualPanel');
+            
+            highlights.forEach(highlight => {
+                highlight.addEventListener('mouseenter', (e) => {
+                    const rect = e.target.getBoundingClientRect();
+                    contextualPanel.style.top = (rect.top - 50) + 'px';
+                    contextualPanel.classList.add('show');
+                });
+                
+                highlight.addEventListener('mouseleave', () => {
+                    setTimeout(() => {
+                        if (!contextualPanel.matches(':hover')) {
+                            contextualPanel.classList.remove('show');
+                        }
+                    }, 200);
+                });
+            });
+            
+            contextualPanel.addEventListener('mouseleave', () => {
+                contextualPanel.classList.remove('show');
+            });
+            
+            simulateRealTimeUpdates();
+        });
+
+        // Simulate real-time processing updates
+        function simulateRealTimeUpdates() {
+            const activities = [
+                { 
+                    title: "New relationship mapped", 
+                    description: "Connected reading patterns with user preferences",
+                    tag: "Relations",
+                    type: "completed"
+                },
+                { 
+                    title: "Contextual analysis active", 
+                    description: "Processing paragraph context and meaning",
+                    tag: "Context",
+                    type: "processing"
+                },
+                { 
+                    title: "Concept cluster identified", 
+                    description: "UI design principles grouped together",
+                    tag: "Concepts",
+                    type: "new"
+                },
+                { 
+                    title: "Cross-document linking", 
+                    description: "Found similar patterns in related documents",
+                    tag: "Links",
+                    type: "completed"
+                }
+            ];
+            
+            setInterval(() => {
+                // Update metrics
+                const metrics = document.querySelectorAll('.metric-row span:last-child, .quick-metrics .metric-row span:last-child');
+                metrics.forEach(metric => {
+                    if (metric.textContent.includes('K') || metric.textContent.includes('%')) {
+                        let currentValue = parseInt(metric.textContent.replace(/[^\d]/g, ''));
+                        if (!isNaN(currentValue)) {
+                            const increment = Math.floor(Math.random() * 3) + 1;
+                            const suffix = metric.textContent.includes('K') ? 'K' : '%';
+                            metric.textContent = (currentValue + increment) + suffix;
+                        }
+                    }
+                });
+                
+                // Add new activity
+                if (Math.random() > 0.6) {
+                    const activityFeed = document.querySelector('.activity-feed');
+                    const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+                    
+                    const newActivity = document.createElement('div');
+                    newActivity.className = `activity-item ${randomActivity.type}`;
+                    newActivity.innerHTML = `
+                        <div class="activity-time">Just now</div>
+                        <div class="activity-title">${randomActivity.title}</div>
+                        <div class="activity-description">${randomActivity.description}</div>
+                        <div class="activity-tag">${randomActivity.tag}</div>
+                    `;
+                    
+                    activityFeed.insertBefore(newActivity, activityFeed.firstChild);
+                    
+                    // Remove old activities
+                    if (activityFeed.children.length > 8) {
+                        activityFeed.removeChild(activityFeed.lastChild);
+                    }
+                }
+                
+                // Update pipeline progress
+                const processingLayer = document.querySelector('.mini-pipeline-layer.processing .mini-layer-progress');
+                if (processingLayer) {
+                    let currentProgress = parseInt(processingLayer.textContent);
+                    if (currentProgress < 95) {
+                        processingLayer.textContent = (currentProgress + Math.floor(Math.random() * 3) + 1) + '%';
+                    }
+                }
+            }, 4000);
+        }
+
+        // Reading progress
+        let progress = 73;
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            progress = Math.min(100, Math.max(73, scrollPercent));
+            document.querySelector('.progress-fill').style.width = progress + '%';
+        });
+    </script>
+</body>
+</html>

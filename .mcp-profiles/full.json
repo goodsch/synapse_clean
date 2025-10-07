@@ -1,0 +1,57 @@
+{
+  "mcpServers": {
+    "serena": {
+      "command": "npx",
+      "args": ["-y", "@plutus-solutions/serena-mcp"]
+    },
+    "plane": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "--network=host",
+        "-e", "PLANE_API_URL=http://192.168.86.60:8887",
+        "-e", "PLANE_API_KEY=plane_api_9d5d-a419a0cb0ee0",
+        "-e", "PLANE_WORKSPACE_SLUG=synapse",
+        "ghcr.io/jaykchen/plane-mcp:latest"
+      ]
+    },
+    "slack-block-mcp": {
+      "command": "npx",
+      "args": ["-y", "@openagent/mcp-slack-block"],
+      "env": {
+        "SLACK_BOT_TOKEN": "YOUR_SLACK_BOT_TOKEN",
+        "SLACK_APP_TOKEN": "YOUR_SLACK_APP_TOKEN"
+      }
+    },
+    "claude-flow": {
+      "command": "npx",
+      "args": ["claude-flow@alpha", "mcp", "start"]
+    },
+    "ruv-swarm": {
+      "command": "npx",
+      "args": ["ruv-swarm", "mcp", "start"]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upshift-dev/context7-mcp@latest"]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@executeautomation/playwright-mcp-server"]
+    },
+    "sequential-thinking": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"]
+    },
+    "task-master-ai": {
+      "command": "npx",
+      "args": ["-y", "task-master-ai"],
+      "env": {
+        "ANTHROPIC_API_KEY": "${ANTHROPIC_API_KEY}",
+        "PERPLEXITY_API_KEY": "${PERPLEXITY_API_KEY}"
+      }
+    }
+  }
+}

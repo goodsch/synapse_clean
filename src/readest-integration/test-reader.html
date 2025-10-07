@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Synapse Reader Test - Neural Processing</title>
+    <style>
+        /* Import the styles from ProcessingReader.module.css */
+        :root {
+            --primary-accent: #3b82f6;
+            --background: #ffffff;
+            --surface: #fafafa;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --neural-blue: rgba(0, 212, 255, 0.3);
+            --neural-purple: rgba(123, 63, 242, 0.3);
+            --neural-gold: rgba(255, 184, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        /* Neural overlay styles */
+        .neural-entity {
+            position: relative;
+            display: inline-block;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .neural-entity.person {
+            background: var(--neural-purple);
+            border-bottom: 2px solid rgba(123, 63, 242, 0.6);
+        }
+
+        .neural-entity.concept {
+            background: var(--neural-blue);
+            border-bottom: 2px solid rgba(0, 212, 255, 0.6);
+        }
+
+        .neural-entity.organization {
+            background: var(--neural-gold);
+            border-bottom: 2px solid rgba(255, 184, 0, 0.6);
+        }
+
+        .neural-entity:hover {
+            filter: brightness(1.2);
+        }
+
+        .neural-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s;
+            z-index: 1000;
+            margin-bottom: 8px;
+        }
+
+        .neural-entity:hover .neural-tooltip {
+            opacity: 1;
+        }
+
+        .neural-tooltip::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 6px solid transparent;
+            border-top-color: rgba(0, 0, 0, 0.9);
+        }
+
+        /* Settings panel */
+        .settings-panel {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            z-index: 2000;
+            min-width: 200px;
+        }
+
+        .settings-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .setting-item {
+            margin-bottom: 12px;
+        }
+
+        .setting-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .setting-label input {
+            cursor: pointer;
+        }
+
+        /* Load sample button */
+        .load-sample-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 8px 16px;
+            background: var(--primary-accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            z-index: 2000;
+        }
+
+        .load-sample-btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Main container structure from ProcessingReader -->
+    <div id="root"></div>
+
+    <!-- Settings Panel -->
+    <div class="settings-panel">
+        <div class="settings-title">Neural Features</div>
+        <div class="setting-item">
+            <label class="setting-label">
+                <input type="checkbox" id="enableOverlay" checked>
+                Enable Neural Overlay
+            </label>
+        </div>
+        <div class="setting-item">
+            <label class="setting-label">
+                <input type="checkbox" id="showEntities" checked>
+                Show Entities
+            </label>
+        </div>
+        <div class="setting-item">
+            <label class="setting-label">
+                <input type="checkbox" id="showDecay" checked>
+                Show Decay Status
+            </label>
+        </div>
+        <div class="setting-item">
+            <label class="setting-label">
+                <input type="checkbox" id="simulateProcessing" checked>
+                Simulate Processing
+            </label>
+        </div>
+    </div>
+
+    <!-- Load Sample Button -->
+    <button class="load-sample-btn" onclick="loadSampleDocument()">
+        Load Sample Document
+    </button>
+
+    <script>
+        // Sample document content with entities marked
+        const sampleContent = `
+            <div class="content-section">
+                <h3>Abstract</h3>
+                <p>
+                    This paper presents a comprehensive analysis of 
+                    <span class="neural-entity concept">neural network architectures
+                        <span class="neural-tooltip">CONCEPT • Confidence: 95%</span>
+                    </span> 
+                    specifically designed for autonomous systems. We explore the integration of 
+                    <span class="neural-entity concept">deep learning models
+                        <span class="neural-tooltip">CONCEPT • Confidence: 92%</span>
+                    </span> 
+                    with real-time decision-making processes, focusing on efficiency and adaptability 
+                    in dynamic environments.
+                </p>
+                <p>
+                    The research was conducted at 
+                    <span class="neural-entity organization">MIT AI Laboratory
+                        <span class="neural-tooltip">ORGANIZATION • Confidence: 88%</span>
+                    </span> 
+                    in collaboration with 
+                    <span class="neural-entity person">Dr. Sarah Chen
+                        <span class="neural-tooltip">PERSON • Confidence: 90%</span>
+                    </span> 
+                    and her team.
+                </p>
+            </div>
+            <div class="content-section">
+                <h3>1. Introduction</h3>
+                <p>
+                    The field of 
+                    <span class="neural-entity concept">autonomous systems
+                        <span class="neural-tooltip">CONCEPT • Confidence: 94%</span>
+                    </span> 
+                    has witnessed unprecedented growth in recent years, driven by advances in 
+                    <span class="neural-entity concept">artificial intelligence
+                        <span class="neural-tooltip">CONCEPT • Confidence: 96%</span>
+                    </span> 
+                    and 
+                    <span class="neural-entity concept">machine learning
+                        <span class="neural-tooltip">CONCEPT • Confidence: 95%</span>
+                    </span>. 
+                    Neural networks serve as the backbone of modern autonomous systems, enabling them 
+                    to perceive, reason, and act in complex environments.
+                </p>
+            </div>
+        `;
+
+        // Initialize the reader interface
+        function initializeReader() {
+            const container = document.getElementById('root');
+            container.innerHTML = `
+                <div class="main-container" style="display: grid; grid-template-columns: 280px 1fr 320px; min-height: 100vh;">
+                    <!-- Processing Pipeline -->
+                    <div class="processing-pipeline" style="padding: 32px 24px; border-right: 1px solid var(--border);">
+                        <div class="pipeline-header" style="margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light);">
+                            <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">Processing Pipeline</h2>
+                            <p style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Document Analysis</p>
+                        </div>
+                        ${generatePipelineStages()}
+                    </div>
+
+                    <!-- Reading Area -->
+                    <div class="reading-area" style="padding: 32px 48px; overflow-y: auto;">
+                        <div class="document-header" style="margin-bottom: 48px; padding-bottom: 24px; border-bottom: 1px solid var(--border-light);">
+                            <h1 style="font-size: 32px; font-weight: 700; margin-bottom: 16px;">Neural Network Architectures</h1>
+                            <div style="display: flex; gap: 24px; font-size: 14px; color: var(--text-secondary);">
+                                <span>📄 Research Paper</span>
+                                <span>🔬 AI/ML</span>
+                                <span>⏱️ 15 min read</span>
+                                <span style="background: rgba(59, 130, 246, 0.1); color: var(--primary-accent); padding: 2px 8px; border-radius: 12px; font-size: 12px;">PROCESSING</span>
+                            </div>
+                        </div>
+                        <div id="documentContent" style="font-size: 16px; line-height: 1.7;">
+                            Click "Load Sample Document" to begin
+                        </div>
+                    </div>
+
+                    <!-- Activity Feed -->
+                    <div class="activity-feed" style="padding: 32px 24px; border-left: 1px solid var(--border); background: var(--surface);">
+                        <div class="feed-header" style="margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light);">
+                            <h2 style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">Activity Feed</h2>
+                            <p style="font-size: 13px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Processing Updates</p>
+                        </div>
+                        <div id="activityFeed">
+                            <div style="padding: 24px; text-align: center; color: var(--text-muted); font-size: 14px;">
+                                No activity yet
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function generatePipelineStages() {
+            const stages = [
+                { id: 1, title: 'Document Ingestion', status: 'pending' },
+                { id: 2, title: 'Text Extraction', status: 'pending' },
+                { id: 3, title: 'Semantic Analysis', status: 'pending' },
+                { id: 4, title: 'Knowledge Mapping', status: 'pending' },
+                { id: 5, title: 'Integration', status: 'pending' }
+            ];
+
+            return stages.map(stage => `
+                <div class="pipeline-stage ${stage.status}" style="padding: 16px 0; border-bottom: 1px solid var(--border-light);">
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                        <div style="width: 24px; height: 24px; border: 2px solid var(--border); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600;">${stage.id}</div>
+                        <div style="font-size: 14px; font-weight: 500;">${stage.title}</div>
+                    </div>
+                    <div style="margin-left: 36px; margin-top: 8px; height: 2px; background: var(--border-light); border-radius: 1px;">
+                        <div class="progress-fill" style="height: 100%; width: 0%; background: var(--primary-accent); transition: width 0.3s ease;"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function loadSampleDocument() {
+            const contentDiv = document.getElementById('documentContent');
+            contentDiv.innerHTML = sampleContent;
+            
+            // Add activity
+            addActivity('Document Loaded', 'Sample neural network paper loaded');
+            
+            // Start simulated processing
+            if (document.getElementById('simulateProcessing').checked) {
+                simulateProcessing();
+            }
+        }
+
+        function addActivity(title, description) {
+            const feedDiv = document.getElementById('activityFeed');
+            const now = new Date().toLocaleTimeString();
+            
+            const activityHTML = `
+                <div style="padding: 16px 0; border-bottom: 1px solid var(--border-light);">
+                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 4px;">${now}</div>
+                    <div style="font-size: 14px; font-weight: 500; margin-bottom: 2px;">${title}</div>
+                    <div style="font-size: 13px; color: var(--text-secondary);">${description}</div>
+                </div>
+            `;
+            
+            feedDiv.innerHTML = activityHTML + feedDiv.innerHTML;
+        }
+
+        function simulateProcessing() {
+            const stages = document.querySelectorAll('.pipeline-stage');
+            let currentStage = 0;
+            
+            const processStage = () => {
+                if (currentStage >= stages.length) return;
+                
+                const stage = stages[currentStage];
+                const progressBar = stage.querySelector('.progress-fill');
+                
+                // Activate stage
+                stage.style.background = 'var(--surface)';
+                progressBar.style.background = 'var(--primary-accent)';
+                
+                // Animate progress
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += Math.random() * 20 + 10;
+                    if (progress >= 100) {
+                        progress = 100;
+                        clearInterval(interval);
+                        
+                        // Complete stage
+                        progressBar.style.background = 'var(--success)';
+                        progressBar.style.width = '100%';
+                        
+                        // Add activity
+                        const stageTitle = stage.querySelector('div[style*="font-size: 14px"]').textContent;
+                        addActivity(stageTitle, 'Completed successfully');
+                        
+                        // Next stage
+                        currentStage++;
+                        setTimeout(processStage, 1000);
+                    } else {
+                        progressBar.style.width = progress + '%';
+                    }
+                }, 500);
+            };
+            
+            processStage();
+        }
+
+        // Toggle neural overlay
+        document.getElementById('enableOverlay').addEventListener('change', (e) => {
+            const entities = document.querySelectorAll('.neural-entity');
+            entities.forEach(entity => {
+                entity.style.opacity = e.target.checked ? '1' : '0.3';
+            });
+        });
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', initializeReader);
+    </script>
+</body>
+</html>

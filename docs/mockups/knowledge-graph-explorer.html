@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Graph Explorer - Synapse</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --dark-bg: #0f172a;
+            --darker-bg: #020617;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --gradient-neural: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
+            --node-ai: #8b5cf6;
+            --node-concept: #06b6d4;
+            --node-entity: #10b981;
+            --node-document: #f59e0b;
+            --edge-strong: #3b82f6;
+            --edge-medium: #6b7280;
+            --edge-weak: #374151;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: var(--darker-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-neural);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .search-container {
+            flex: 1;
+            max-width: 500px;
+            margin: 0 2rem;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 0.9rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .btn.active {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            height: calc(100vh - 80px);
+        }
+
+        /* Sidebar - Filters */
+        .sidebar-left {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+
+        .filter-section {
+            margin-bottom: 2rem;
+        }
+
+        .filter-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .filter-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.5rem 0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .filter-item:hover {
+            color: var(--primary-color);
+        }
+
+        .node-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .slider-container {
+            margin: 1rem 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 4px;
+            border-radius: 2px;
+            background: var(--border-color);
+            outline: none;
+            appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .layout-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .layout-btn {
+            padding: 0.5rem;
+            background: var(--darker-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .layout-btn:hover, .layout-btn.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Graph Container */
+        .graph-container {
+            position: relative;
+            background: var(--darker-bg);
+            overflow: hidden;
+        }
+
+        #graph-svg {
+            width: 100%;
+            height: 100%;
+            cursor: grab;
+        }
+
+        #graph-svg:active {
+            cursor: grabbing;
+        }
+
+        .graph-controls {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .zoom-btn {
+            width: 40px;
+            height: 40px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+        .zoom-btn:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .minimap {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 200px;
+            height: 150px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .minimap svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Sidebar - Details */
+        .sidebar-right {
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+        }
+
+        .travel-path {
+            margin-bottom: 2rem;
+        }
+
+        .path-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--darker-bg);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .path-item:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .path-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .node-details {
+            background: var(--darker-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .node-details h3 {
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .node-meta {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .meta-item {
+            text-align: center;
+        }
+
+        .meta-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .connections-list {
+            margin-top: 1rem;
+        }
+
+        .connection-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .connection-item:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .connection-strength {
+            width: 60px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            border-radius: 2px;
+        }
+
+        .strength-strong { background: var(--edge-strong); }
+        .strength-medium { background: var(--edge-medium); }
+        .strength-weak { background: var(--edge-weak); }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 250px 1fr 300px;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar-left, .sidebar-right {
+                display: none;
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+            
+            .search-container {
+                margin: 0 1rem;
+            }
+        }
+
+        /* Node and Edge Styles */
+        .node {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .node:hover {
+            filter: brightness(1.3);
+        }
+
+        .node.selected {
+            stroke: var(--primary-color);
+            stroke-width: 3;
+        }
+
+        .edge {
+            transition: all 0.3s ease;
+        }
+
+        .edge:hover {
+            stroke-width: 3;
+            filter: brightness(1.5);
+        }
+
+        .node-label {
+            font-size: 11px;
+            fill: var(--text-primary);
+            text-anchor: middle;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🕸️</div>
+            <div>
+                <h1 style="font-size: 1.1rem; font-weight: 600;">Knowledge Graph</h1>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">Explorer</p>
+            </div>
+        </div>
+        
+        <div class="search-container">
+            <div class="search-icon">🔍</div>
+            <input type="text" class="search-input" placeholder="Search concepts, entities, documents..." id="searchInput">
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="centerGraph()">🎯 Center</button>
+            <button class="btn" onclick="expandAll()">📐 Expand</button>
+            <button class="btn" onclick="openInReader()">📖 Reader</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar - Filters -->
+        <aside class="sidebar-left">
+            <div class="filter-section">
+                <h3 class="filter-title">Node Types</h3>
+                <div class="filter-item" onclick="toggleFilter('ai')">
+                    <input type="checkbox" checked>
+                    <div class="node-color" style="background: var(--node-ai);"></div>
+                    <span>AI Concepts</span>
+                </div>
+                <div class="filter-item" onclick="toggleFilter('concept')">
+                    <input type="checkbox" checked>
+                    <div class="node-color" style="background: var(--node-concept);"></div>
+                    <span>Concepts</span>
+                </div>
+                <div class="filter-item" onclick="toggleFilter('entity')">
+                    <input type="checkbox" checked>
+                    <div class="node-color" style="background: var(--node-entity);"></div>
+                    <span>Entities</span>
+                </div>
+                <div class="filter-item" onclick="toggleFilter('document')">
+                    <input type="checkbox" checked>
+                    <div class="node-color" style="background: var(--node-document);"></div>
+                    <span>Documents</span>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Connection Strength</h3>
+                <div class="slider-container">
+                    <input type="range" min="0" max="100" value="30" class="slider" id="strengthSlider">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+                        <span>Weak</span>
+                        <span>Strong</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Layout</h3>
+                <div class="layout-options">
+                    <button class="layout-btn active" onclick="setLayout('force')">Force</button>
+                    <button class="layout-btn" onclick="setLayout('hierarchical')">Tree</button>
+                    <button class="layout-btn" onclick="setLayout('circular')">Circular</button>
+                    <button class="layout-btn" onclick="setLayout('grid')">Grid</button>
+                </div>
+            </div>
+
+            <div class="filter-section">
+                <h3 class="filter-title">Zoom Level</h3>
+                <div class="slider-container">
+                    <input type="range" min="10" max="200" value="100" class="slider" id="zoomSlider">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
+                        <span>Macro</span>
+                        <span>Micro</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Graph Container -->
+        <main class="graph-container">
+            <svg id="graph-svg" viewBox="0 0 800 600">
+                <!-- Graph content will be generated by JavaScript -->
+            </svg>
+            
+            <!-- Graph Controls -->
+            <div class="graph-controls">
+                <button class="zoom-btn" onclick="zoomIn()">+</button>
+                <button class="zoom-btn" onclick="zoomOut()">−</button>
+                <button class="zoom-btn" onclick="resetZoom()">⌂</button>
+            </div>
+
+            <!-- Minimap -->
+            <div class="minimap">
+                <svg id="minimap-svg" viewBox="0 0 200 150">
+                    <!-- Minimap content -->
+                </svg>
+            </div>
+        </main>
+
+        <!-- Right Sidebar - Details -->
+        <aside class="sidebar-right">
+            <div class="travel-path">
+                <h3 class="filter-title">Travel Path</h3>
+                <div class="path-item">
+                    <div class="path-icon" style="background: var(--node-ai);">🧠</div>
+                    <span>Neural Networks</span>
+                </div>
+                <div class="path-item">
+                    <div class="path-icon" style="background: var(--node-concept);">💡</div>
+                    <span>Deep Learning</span>
+                </div>
+                <div class="path-item">
+                    <div class="path-icon" style="background: var(--node-entity);">⚡</div>
+                    <span>Transformers</span>
+                </div>
+            </div>
+
+            <div class="node-details" id="nodeDetails">
+                <h3>Transformer Architecture</h3>
+                <div class="node-meta">
+                    <div class="meta-item">
+                        <div class="meta-value">23</div>
+                        <div class="meta-label">Connections</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-value">5</div>
+                        <div class="meta-label">Documents</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+                    A neural network architecture that relies entirely on attention mechanisms to draw global dependencies between input and output.
+                </p>
+                
+                <h4 style="margin-bottom: 0.75rem; color: var(--text-primary);">Connected Concepts</h4>
+                <div class="connections-list">
+                    <div class="connection-item" onclick="navigateToNode('attention')">
+                        <span>Attention Mechanism</span>
+                        <div class="connection-strength">
+                            <div class="strength-fill strength-strong" style="width: 90%;"></div>
+                        </div>
+                    </div>
+                    <div class="connection-item" onclick="navigateToNode('bert')">
+                        <span>BERT</span>
+                        <div class="connection-strength">
+                            <div class="strength-fill strength-strong" style="width: 85%;"></div>
+                        </div>
+                    </div>
+                    <div class="connection-item" onclick="navigateToNode('gpt')">
+                        <span>GPT Models</span>
+                        <div class="connection-strength">
+                            <div class="strength-fill strength-medium" style="width: 70%;"></div>
+                        </div>
+                    </div>
+                    <div class="connection-item" onclick="navigateToNode('seq2seq')">
+                        <span>Seq2Seq</span>
+                        <div class="connection-strength">
+                            <div class="strength-fill strength-weak" style="width: 45%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="node-details">
+                <h3>Related Documents</h3>
+                <div class="connections-list">
+                    <div class="connection-item" onclick="openDocument('attention-paper')">
+                        <span>📄 Attention Is All You Need</span>
+                    </div>
+                    <div class="connection-item" onclick="openDocument('bert-paper')">
+                        <span>📄 BERT: Pre-training of Deep...</span>
+                    </div>
+                    <div class="connection-item" onclick="openDocument('transformer-tutorial')">
+                        <span>🎥 The Illustrated Transformer</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        let currentZoom = 1;
+        let panX = 0;
+        let panY = 0;
+        let selectedNode = null;
+        let isDragging = false;
+        let dragStart = { x: 0, y: 0 };
+
+        // Sample graph data
+        const graphData = {
+            nodes: [
+                { id: 'transformer', label: 'Transformer', type: 'ai', x: 400, y: 300 },
+                { id: 'attention', label: 'Attention Mechanism', type: 'concept', x: 300, y: 200 },
+                { id: 'bert', label: 'BERT', type: 'ai', x: 500, y: 200 },
+                { id: 'gpt', label: 'GPT', type: 'ai', x: 600, y: 300 },
+                { id: 'neural-net', label: 'Neural Network', type: 'concept', x: 200, y: 300 },
+                { id: 'deep-learning', label: 'Deep Learning', type: 'concept', x: 300, y: 400 },
+                { id: 'nlp', label: 'Natural Language Processing', type: 'entity', x: 500, y: 400 },
+                { id: 'paper1', label: 'Attention Is All You Need', type: 'document', x: 400, y: 150 }
+            ],
+            edges: [
+                { source: 'transformer', target: 'attention', strength: 'strong' },
+                { source: 'transformer', target: 'bert', strength: 'strong' },
+                { source: 'transformer', target: 'gpt', strength: 'medium' },
+                { source: 'attention', target: 'neural-net', strength: 'medium' },
+                { source: 'bert', target: 'nlp', strength: 'strong' },
+                { source: 'gpt', target: 'nlp', strength: 'strong' },
+                { source: 'neural-net', target: 'deep-learning', strength: 'strong' },
+                { source: 'transformer', target: 'paper1', strength: 'strong' }
+            ]
+        };
+
+        function initializeGraph() {
+            const svg = document.getElementById('graph-svg');
+            const minimap = document.getElementById('minimap-svg');
+            
+            renderGraph(svg, graphData);
+            renderMinimap(minimap, graphData);
+            
+            // Add event listeners
+            svg.addEventListener('mousedown', startDrag);
+            svg.addEventListener('mousemove', drag);
+            svg.addEventListener('mouseup', endDrag);
+            svg.addEventListener('wheel', handleZoom);
+        }
+
+        function renderGraph(svg, data) {
+            svg.innerHTML = '';
+            
+            // Create edges
+            data.edges.forEach(edge => {
+                const source = data.nodes.find(n => n.id === edge.source);
+                const target = data.nodes.find(n => n.id === edge.target);
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', source.x);
+                line.setAttribute('y1', source.y);
+                line.setAttribute('x2', target.x);
+                line.setAttribute('y2', target.y);
+                line.setAttribute('stroke', `var(--edge-${edge.strength})`);
+                line.setAttribute('stroke-width', edge.strength === 'strong' ? 2 : edge.strength === 'medium' ? 1.5 : 1);
+                line.setAttribute('class', 'edge');
+                svg.appendChild(line);
+            });
+            
+            // Create nodes
+            data.nodes.forEach(node => {
+                const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                group.setAttribute('class', 'node');
+                group.setAttribute('data-id', node.id);
+                group.addEventListener('click', () => selectNode(node));
+                
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x);
+                circle.setAttribute('cy', node.y);
+                circle.setAttribute('r', 12);
+                circle.setAttribute('fill', `var(--node-${node.type})`);
+                
+                const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                text.setAttribute('x', node.x);
+                text.setAttribute('y', node.y + 25);
+                text.setAttribute('class', 'node-label');
+                text.textContent = node.label;
+                
+                group.appendChild(circle);
+                group.appendChild(text);
+                svg.appendChild(group);
+            });
+            
+            updateTransform();
+        }
+
+        function renderMinimap(svg, data) {
+            svg.innerHTML = '';
+            
+            // Scale down for minimap
+            const scale = 0.25;
+            
+            data.edges.forEach(edge => {
+                const source = data.nodes.find(n => n.id === edge.source);
+                const target = data.nodes.find(n => n.id === edge.target);
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', source.x * scale);
+                line.setAttribute('y1', source.y * scale);
+                line.setAttribute('x2', target.x * scale);
+                line.setAttribute('y2', target.y * scale);
+                line.setAttribute('stroke', '#6b7280');
+                line.setAttribute('stroke-width', 0.5);
+                svg.appendChild(line);
+            });
+            
+            data.nodes.forEach(node => {
+                const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+                circle.setAttribute('cx', node.x * scale);
+                circle.setAttribute('cy', node.y * scale);
+                circle.setAttribute('r', 2);
+                circle.setAttribute('fill', `var(--node-${node.type})`);
+                svg.appendChild(circle);
+            });
+        }
+
+        function selectNode(node) {
+            selectedNode = node;
+            
+            // Update visual selection
+            document.querySelectorAll('.node').forEach(n => n.classList.remove('selected'));
+            document.querySelector(`[data-id="${node.id}"]`).classList.add('selected');
+            
+            // Update details panel
+            updateNodeDetails(node);
+        }
+
+        function updateNodeDetails(node) {
+            const details = document.getElementById('nodeDetails');
+            const connections = graphData.edges.filter(e => e.source === node.id || e.target === node.id);
+            
+            details.innerHTML = `
+                <h3>${node.label}</h3>
+                <div class="node-meta">
+                    <div class="meta-item">
+                        <div class="meta-value">${connections.length}</div>
+                        <div class="meta-label">Connections</div>
+                    </div>
+                    <div class="meta-item">
+                        <div class="meta-value">${Math.floor(Math.random() * 10) + 1}</div>
+                        <div class="meta-label">Documents</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">
+                    ${getNodeDescription(node)}
+                </p>
+                
+                <h4 style="margin-bottom: 0.75rem; color: var(--text-primary);">Connected Concepts</h4>
+                <div class="connections-list">
+                    ${connections.map(conn => {
+                        const connectedNode = graphData.nodes.find(n => 
+                            n.id === (conn.source === node.id ? conn.target : conn.source)
+                        );
+                        const strength = conn.strength === 'strong' ? 90 : conn.strength === 'medium' ? 70 : 45;
+                        return `
+                            <div class="connection-item" onclick="navigateToNode('${connectedNode.id}')">
+                                <span>${connectedNode.label}</span>
+                                <div class="connection-strength">
+                                    <div class="strength-fill strength-${conn.strength}" style="width: ${strength}%;"></div>
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+
+        function getNodeDescription(node) {
+            const descriptions = {
+                'transformer': 'A neural network architecture that relies entirely on attention mechanisms.',
+                'attention': 'A mechanism that allows models to focus on relevant parts of the input.',
+                'bert': 'Bidirectional Encoder Representations from Transformers for language understanding.',
+                'gpt': 'Generative Pre-trained Transformer for text generation tasks.',
+                'neural-net': 'A computing system inspired by biological neural networks.',
+                'deep-learning': 'Machine learning using deep neural networks with multiple layers.',
+                'nlp': 'A field combining computational linguistics with machine learning.',
+                'paper1': 'Foundational paper introducing the Transformer architecture.'
+            };
+            return descriptions[node.id] || 'A concept in the knowledge graph.';
+        }
+
+        function startDrag(event) {
+            isDragging = true;
+            dragStart.x = event.clientX - panX;
+            dragStart.y = event.clientY - panY;
+        }
+
+        function drag(event) {
+            if (isDragging) {
+                panX = event.clientX - dragStart.x;
+                panY = event.clientY - dragStart.y;
+                updateTransform();
+            }
+        }
+
+        function endDrag() {
+            isDragging = false;
+        }
+
+        function handleZoom(event) {
+            event.preventDefault();
+            const delta = event.deltaY > 0 ? 0.9 : 1.1;
+            currentZoom *= delta;
+            currentZoom = Math.max(0.1, Math.min(5, currentZoom));
+            updateTransform();
+            
+            // Update zoom slider
+            document.getElementById('zoomSlider').value = currentZoom * 100;
+        }
+
+        function updateTransform() {
+            const svg = document.getElementById('graph-svg');
+            svg.style.transform = `translate(${panX}px, ${panY}px) scale(${currentZoom})`;
+        }
+
+        function zoomIn() {
+            currentZoom *= 1.2;
+            currentZoom = Math.min(5, currentZoom);
+            updateTransform();
+        }
+
+        function zoomOut() {
+            currentZoom *= 0.8;
+            currentZoom = Math.max(0.1, currentZoom);
+            updateTransform();
+        }
+
+        function resetZoom() {
+            currentZoom = 1;
+            panX = 0;
+            panY = 0;
+            updateTransform();
+        }
+
+        function centerGraph() {
+            panX = 0;
+            panY = 0;
+            currentZoom = 1;
+            updateTransform();
+        }
+
+        function expandAll() {
+            // Simulate expanding all connections
+            alert('Expanding all connections...');
+        }
+
+        function openInReader() {
+            // Navigate to NeuroGarden reader
+            alert('Opening in NeuroGarden Reader...');
+        }
+
+        function toggleFilter(type) {
+            // Toggle node visibility
+            console.log('Toggling filter:', type);
+        }
+
+        function setLayout(layout) {
+            document.querySelectorAll('.layout-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            console.log('Setting layout:', layout);
+        }
+
+        function navigateToNode(nodeId) {
+            const node = graphData.nodes.find(n => n.id === nodeId);
+            if (node) {
+                selectNode(node);
+                
+                // Center on the node
+                panX = 400 - node.x * currentZoom;
+                panY = 300 - node.y * currentZoom;
+                updateTransform();
+            }
+        }
+
+        function openDocument(docId) {
+            alert(`Opening document: ${docId}`);
+        }
+
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', (event) => {
+            const query = event.target.value.toLowerCase();
+            const matchingNodes = graphData.nodes.filter(node => 
+                node.label.toLowerCase().includes(query)
+            );
+            
+            // Highlight matching nodes
+            document.querySelectorAll('.node').forEach(node => {
+                const nodeId = node.getAttribute('data-id');
+                const isMatch = matchingNodes.some(n => n.id === nodeId);
+                node.style.opacity = query === '' || isMatch ? '1' : '0.3';
+            });
+        });
+
+        // Initialize the graph when the page loads
+        document.addEventListener('DOMContentLoaded', initializeGraph);
+
+        // Zoom slider
+        document.getElementById('zoomSlider').addEventListener('input', (event) => {
+            currentZoom = event.target.value / 100;
+            updateTransform();
+        });
+    </script>
+</body>
+</html>

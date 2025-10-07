@@ -1,0 +1,1 @@
+gemini mcp add --scope project shrimp-task-manager node /home/chris/dev/github/clone/mcp-shrimp-task-manager/dist/index.js -e DATA_DIR=/home/chris/.shrimp/data/synapse-clean -e TEMPLATES_USE=en -e ENABLE_GUI=true

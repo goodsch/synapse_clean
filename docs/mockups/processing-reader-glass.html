@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassmorphism Processing Reader - Synapse NeuroGarden</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --glass-hover: rgba(255, 255, 255, 0.25);
+            --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-secondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-accent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --neon-blue: #00d4ff;
+            --neon-purple: #9b59b6;
+            --neon-pink: #e74c3c;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --text-muted: rgba(255, 255, 255, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .glass-panel:hover {
+            background: var(--glass-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 350px;
+            gap: 24px;
+            padding: 24px;
+            min-height: 100vh;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Processing Pipeline - Left Column */
+        .processing-pipeline {
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+        }
+
+        .pipeline-header {
+            padding: 24px;
+            text-align: center;
+            background: var(--gradient-primary);
+            border-radius: 20px 20px 0 0;
+            margin-bottom: -1px;
+        }
+
+        .pipeline-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .pipeline-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .pipeline-content {
+            padding: 24px;
+        }
+
+        .pipeline-stage {
+            position: relative;
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .pipeline-stage:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(8px);
+        }
+
+        .pipeline-stage.active {
+            background: var(--gradient-accent);
+            box-shadow: 0 0 20px var(--neon-blue);
+            border-color: var(--neon-blue);
+        }
+
+        .pipeline-stage.completed {
+            background: var(--gradient-secondary);
+            box-shadow: 0 0 15px var(--neon-pink);
+        }
+
+        .stage-number {
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .stage-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            padding-left: 8px;
+        }
+
+        .stage-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            padding-left: 8px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 3px;
+            margin-top: 12px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-accent);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .neon-glow {
+            animation: neonPulse 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes neonPulse {
+            from { box-shadow: 0 0 5px var(--neon-blue), 0 0 10px var(--neon-blue); }
+            to { box-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue), 0 0 30px var(--neon-blue); }
+        }
+
+        /* Reading Area - Center Column */
+        .reading-area {
+            position: relative;
+        }
+
+        .document-header {
+            padding: 32px 40px;
+            text-align: center;
+            margin-bottom: 24px;
+            background: var(--gradient-primary);
+            border-radius: 20px;
+        }
+
+        .doc-title {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(45deg, #fff, #e0e0e0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .doc-meta {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .doc-content {
+            padding: 40px;
+            line-height: 1.8;
+            font-size: 16px;
+            max-width: none;
+        }
+
+        .content-section {
+            margin-bottom: 32px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            border-left: 4px solid var(--neon-blue);
+        }
+
+        .content-section h3 {
+            font-size: 20px;
+            margin-bottom: 16px;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .highlight {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.2), rgba(155, 89, 182, 0.2));
+            padding: 2px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        /* Activity Feed - Right Column */
+        .activity-feed {
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+        }
+
+        .feed-header {
+            padding: 24px;
+            text-align: center;
+            background: var(--gradient-secondary);
+            border-radius: 20px 20px 0 0;
+            margin-bottom: -1px;
+        }
+
+        .feed-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feed-content {
+            padding: 24px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            padding: 16px 20px;
+            margin-bottom: 16px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.02);
+        }
+
+        .activity-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--gradient-accent);
+        }
+
+        .activity-item.processing::before {
+            background: var(--gradient-accent);
+            animation: neonPulse 1.5s ease-in-out infinite;
+        }
+
+        .activity-item.completed::before {
+            background: var(--gradient-secondary);
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .activity-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        /* Floating Action Button */
+        .fab {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 64px;
+            height: 64px;
+            background: var(--gradient-accent);
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .fab:hover {
+            transform: scale(1.1);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4), 0 0 20px var(--neon-blue);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 280px 1fr 320px;
+                gap: 20px;
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 16px;
+                padding: 16px;
+            }
+            
+            .processing-pipeline,
+            .activity-feed {
+                position: static;
+            }
+            
+            .fab {
+                bottom: 24px;
+                right: 24px;
+                width: 56px;
+                height: 56px;
+                font-size: 20px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--gradient-accent);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--gradient-secondary);
+        }
+
+        /* Floating particles animation */
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) translateX(0px); opacity: 0; }
+            50% { transform: translateY(-100px) translateX(50px); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="floating-particles"></div>
+
+    <div class="main-container">
+        <!-- Processing Pipeline - Left Column -->
+        <div class="processing-pipeline glass-panel">
+            <div class="pipeline-header">
+                <h2 class="pipeline-title">Processing Pipeline</h2>
+                <p class="pipeline-subtitle">Neural Analysis Chain</p>
+            </div>
+            <div class="pipeline-content">
+                <div class="pipeline-stage completed" data-stage="1">
+                    <div class="stage-number">1</div>
+                    <div class="stage-title">Document Ingestion</div>
+                    <div class="stage-description">PDF parsed and segmented</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <div class="pipeline-stage completed" data-stage="2">
+                    <div class="stage-number">2</div>
+                    <div class="stage-title">Text Extraction</div>
+                    <div class="stage-description">Content structured and cleaned</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 100%;"></div>
+                    </div>
+                </div>
+                
+                <div class="pipeline-stage active neon-glow" data-stage="3">
+                    <div class="stage-number">3</div>
+                    <div class="stage-title">Semantic Analysis</div>
+                    <div class="stage-description">Extracting key concepts...</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 75%;"></div>
+                    </div>
+                </div>
+                
+                <div class="pipeline-stage" data-stage="4">
+                    <div class="stage-number">4</div>
+                    <div class="stage-title">Knowledge Mapping</div>
+                    <div class="stage-description">Building concept relationships</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 25%;"></div>
+                    </div>
+                </div>
+                
+                <div class="pipeline-stage" data-stage="5">
+                    <div class="stage-number">5</div>
+                    <div class="stage-title">Integration</div>
+                    <div class="stage-description">Merging with knowledge base</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reading Area - Center Column -->
+        <div class="reading-area glass-panel">
+            <div class="document-header">
+                <h1 class="doc-title">Neural Network Architectures for Autonomous Systems</h1>
+                <div class="doc-meta">
+                    <span>📄 Research Paper</span>
+                    <span>🔬 AI/ML</span>
+                    <span>⏱️ 15 min read</span>
+                    <span>📊 Processing: 75%</span>
+                </div>
+            </div>
+            
+            <div class="doc-content">
+                <div class="content-section">
+                    <h3>Abstract</h3>
+                    <p>This paper presents a comprehensive analysis of <span class="highlight">neural network architectures</span> specifically designed for autonomous systems. We explore the integration of <span class="highlight">deep learning models</span> with real-time decision-making processes, focusing on efficiency and adaptability in dynamic environments.</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>1. Introduction</h3>
+                    <p>The field of autonomous systems has witnessed unprecedented growth in recent years, driven by advances in artificial intelligence and machine learning. <span class="highlight">Neural networks</span> serve as the backbone of modern autonomous systems, enabling them to perceive, reason, and act in complex environments.</p>
+                    
+                    <p>Traditional approaches to autonomous system design often relied on rule-based algorithms and classical control theory. However, the complexity of real-world scenarios necessitates more sophisticated approaches that can handle <span class="highlight">uncertainty, noise, and dynamic conditions</span>.</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>2. Methodology</h3>
+                    <p>Our research methodology encompasses both theoretical analysis and practical implementation of various neural network architectures. We evaluate performance across multiple metrics including <span class="highlight">computational efficiency, accuracy, and real-time performance</span>.</p>
+                    
+                    <p>The experimental setup involves simulation environments that mimic real-world conditions, allowing us to test the robustness and reliability of different architectural approaches under controlled yet realistic scenarios.</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>3. Results and Analysis</h3>
+                    <p>Our findings demonstrate significant improvements in performance when using <span class="highlight">hybrid neural architectures</span> that combine convolutional layers for spatial feature extraction with recurrent components for temporal pattern recognition.</p>
+                    
+                    <p>The integration of attention mechanisms further enhances the system's ability to focus on relevant information, leading to more robust decision-making in complex scenarios.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Feed - Right Column -->
+        <div class="activity-feed glass-panel">
+            <div class="feed-header">
+                <h2 class="feed-title">Processing Activity</h2>
+                <p class="pipeline-subtitle">Real-time Updates</p>
+            </div>
+            <div class="feed-content">
+                <div class="activity-item processing">
+                    <div class="activity-time">2 seconds ago</div>
+                    <div class="activity-title">Semantic Analysis Active</div>
+                    <div class="activity-description">Extracting key concepts from Section 3...</div>
+                </div>
+                
+                <div class="activity-item completed">
+                    <div class="activity-time">15 seconds ago</div>
+                    <div class="activity-title">Named Entity Recognition</div>
+                    <div class="activity-description">Identified 47 technical terms and concepts</div>
+                </div>
+                
+                <div class="activity-item completed">
+                    <div class="activity-time">32 seconds ago</div>
+                    <div class="activity-title">Paragraph Segmentation</div>
+                    <div class="activity-description">Document structured into 15 logical sections</div>
+                </div>
+                
+                <div class="activity-item completed">
+                    <div class="activity-time">1 minute ago</div>
+                    <div class="activity-title">Text Extraction Complete</div>
+                    <div class="activity-description">Successfully processed 12 pages of content</div>
+                </div>
+                
+                <div class="activity-item completed">
+                    <div class="activity-time">2 minutes ago</div>
+                    <div class="activity-title">Document Upload</div>
+                    <div class="activity-description">Neural_Networks_Autonomous_Systems.pdf</div>
+                </div>
+                
+                <div class="activity-item completed">
+                    <div class="activity-time">3 minutes ago</div>
+                    <div class="activity-title">Queue Position</div>
+                    <div class="activity-description">Processing started - Position #1</div>
+                </div>
+                
+                <div class="activity-item completed">
+                    <div class="activity-time">5 minutes ago</div>
+                    <div class="activity-title">File Validation</div>
+                    <div class="activity-description">Document format verified and accepted</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <button class="fab" title="Upload New Document">
+        <span>+</span>
+    </button>
+
+    <script>
+        // Create floating particles
+        function createParticles() {
+            const container = document.querySelector('.floating-particles');
+            const particleCount = 20;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 3 + 3) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Simulate progress updates
+        function updateProgress() {
+            const progressBars = document.querySelectorAll('.pipeline-stage:not(.completed) .progress-fill');
+            
+            progressBars.forEach(bar => {
+                const currentWidth = parseInt(bar.style.width) || 0;
+                if (currentWidth < 100) {
+                    const newWidth = Math.min(currentWidth + Math.random() * 10, 100);
+                    bar.style.width = newWidth + '%';
+                    
+                    if (newWidth >= 100) {
+                        const stage = bar.closest('.pipeline-stage');
+                        setTimeout(() => {
+                            stage.classList.remove('active');
+                            stage.classList.add('completed');
+                            
+                            const nextStage = stage.nextElementSibling;
+                            if (nextStage && nextStage.classList.contains('pipeline-stage')) {
+                                nextStage.classList.add('active', 'neon-glow');
+                            }
+                        }, 500);
+                    }
+                }
+            });
+        }
+
+        // Add new activity items
+        function addActivity() {
+            const activities = [
+                'Concept relationship mapping completed',
+                'Cross-reference analysis finished',
+                'Bibliography extraction complete',
+                'Citation network established',
+                'Knowledge graph updated'
+            ];
+            
+            const feedContent = document.querySelector('.feed-content');
+            const activity = document.createElement('div');
+            activity.className = 'activity-item processing';
+            activity.innerHTML = `
+                <div class="activity-time">just now</div>
+                <div class="activity-title">${activities[Math.floor(Math.random() * activities.length)]}</div>
+                <div class="activity-description">Neural processing pipeline active...</div>
+            `;
+            
+            feedContent.insertBefore(activity, feedContent.firstChild);
+            
+            // Mark as completed after 3 seconds
+            setTimeout(() => {
+                activity.classList.remove('processing');
+                activity.classList.add('completed');
+                activity.querySelector('.activity-description').textContent = 'Processing completed successfully';
+            }, 3000);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            createParticles();
+            
+            // Update progress every 2 seconds
+            setInterval(updateProgress, 2000);
+            
+            // Add new activity every 8 seconds
+            setInterval(addActivity, 8000);
+            
+            // Hover effects for pipeline stages
+            document.querySelectorAll('.pipeline-stage').forEach(stage => {
+                stage.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(12px) scale(1.02)';
+                });
+                
+                stage.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(8px) scale(1)';
+                });
+            });
+            
+            // FAB click handler
+            document.querySelector('.fab').addEventListener('click', function() {
+                alert('Upload new document functionality would be implemented here');
+            });
+        });
+    </script>
+</body>
+</html>

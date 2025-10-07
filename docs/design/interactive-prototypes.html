@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claude-flow Interactive Prototypes</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .prototype-section {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #0f172a;
+        }
+
+        .section-subtitle {
+            font-size: 1rem;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .demo-container {
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 2rem;
+            background: #fafafa;
+            position: relative;
+            min-height: 400px;
+        }
+
+        .demo-label {
+            position: absolute;
+            top: -12px;
+            left: 1rem;
+            background: white;
+            color: #64748b;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            border-radius: 4px;
+        }
+
+        /* Command Palette Prototype */
+        .command-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding-top: 10vh;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .command-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .command-palette {
+            background: white;
+            border-radius: 12px;
+            width: 600px;
+            max-width: 90vw;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transform: translateY(-20px);
+            transition: transform 0.2s ease;
+            overflow: hidden;
+        }
+
+        .command-overlay.active .command-palette {
+            transform: translateY(0);
+        }
+
+        .command-input {
+            width: 100%;
+            padding: 1.5rem;
+            border: none;
+            font-size: 1.1rem;
+            outline: none;
+            background: transparent;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .command-results {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .command-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-left: 3px solid transparent;
+        }
+
+        .command-item:hover {
+            background: #f1f5f9;
+        }
+
+        .command-item.selected {
+            background: #3b82f6;
+            color: white;
+            border-left-color: #1d4ed8;
+        }
+
+        .command-icon {
+            width: 32px;
+            height: 32px;
+            background: #f1f5f9;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .selected .command-icon {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .command-content {
+            flex: 1;
+        }
+
+        .command-title {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+        }
+
+        .command-description {
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        .command-shortcut {
+            font-size: 0.75rem;
+            opacity: 0.6;
+            background: rgba(0, 0, 0, 0.1);
+            padding: 0.2rem 0.4rem;
+            border-radius: 3px;
+            font-family: 'Monaco', monospace;
+        }
+
+        .selected .command-shortcut {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Entity Hover Card Prototype */
+        .reading-content {
+            font-family: 'Source Serif Pro', serif;
+            font-size: 1.2rem;
+            line-height: 1.8;
+            max-width: 65ch;
+            margin: 0 auto;
+        }
+
+        .concept-link {
+            color: #3b82f6;
+            text-decoration: none;
+            border-bottom: 1px dotted #93c5fd;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 0.1rem 0.2rem;
+            border-radius: 3px;
+        }
+
+        .concept-link:hover {
+            background: #dbeafe;
+            border-bottom-style: solid;
+        }
+
+        .entity-card {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            width: 350px;
+            z-index: 100;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.2s ease;
+            pointer-events: none;
+        }
+
+        .concept-link:hover .entity-card {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .entity-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .entity-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #3b82f6, #1d4ed8);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .entity-info {
+            flex: 1;
+        }
+
+        .entity-title {
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.25rem;
+        }
+
+        .entity-type {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .entity-description {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .entity-connections {
+            margin-bottom: 1rem;
+        }
+
+        .connections-title {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.5rem;
+        }
+
+        .connection-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .connection-tag {
+            background: #f1f5f9;
+            color: #3b82f6;
+            padding: 0.25rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .connection-tag:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .mini-graph {
+            background: #f8fafc;
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            position: relative;
+            height: 80px;
+        }
+
+        .graph-node {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #3b82f6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.6rem;
+            font-weight: 600;
+        }
+
+        .graph-node.center {
+            background: #1d4ed8;
+            width: 24px;
+            height: 24px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .graph-node.connected {
+            background: #94a3b8;
+        }
+
+        .entity-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .entity-action {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            padding: 0.5rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-weight: 500;
+        }
+
+        .entity-action:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .entity-action.primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .entity-action.primary:hover {
+            background: #1d4ed8;
+        }
+
+        /* Pencil Hover Prototype */
+        .pencil-demo {
+            position: relative;
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            border: 1px solid #e2e8f0;
+        }
+
+        .pencil-cursor {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(59, 130, 246, 0.3);
+            border: 2px solid #3b82f6;
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            transition: all 0.1s ease;
+            z-index: 10;
+        }
+
+        .pencil-demo:hover .pencil-cursor {
+            opacity: 1;
+        }
+
+        .pencil-preview {
+            position: absolute;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 0.5rem;
+            font-size: 0.8rem;
+            color: #475569;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transition: all 0.2s ease;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .pencil-demo:hover .pencil-preview {
+            opacity: 1;
+        }
+
+        .squeeze-palette {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            opacity: 0;
+            transform: translateY(-50%) scale(0.9);
+            transition: all 0.2s ease;
+        }
+
+        .pencil-demo.squeezed .squeeze-palette {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .palette-tool {
+            width: 40px;
+            height: 40px;
+            background: #f1f5f9;
+            border: none;
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+        }
+
+        .palette-tool:last-child {
+            margin-bottom: 0;
+        }
+
+        .palette-tool:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .palette-tool.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        /* Controls */
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .control-btn.secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .control-btn.secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: #dcfce7;
+            color: #166534;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #16a34a;
+            border-radius: 50%;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .prototype-section {
+                padding: 2rem 1.5rem;
+            }
+            
+            .command-palette {
+                width: 90vw;
+            }
+            
+            .entity-card {
+                width: 300px;
+                max-width: 90vw;
+            }
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+Pro:wght@400;600&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Command Palette Prototype -->
+        <div class="prototype-section">
+            <h2 class="section-title">1. Command Palette (VS Code/Linear Pattern)</h2>
+            <p class="section-subtitle">Universal verb surface for keyboard-first workflows. Press ⌘K or click the button to test.</p>
+            
+            <div class="controls">
+                <button class="control-btn" onclick="openCommandPalette()">Open Command Palette (⌘K)</button>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    Ready for commands
+                </div>
+            </div>
+            
+            <div class="demo-container">
+                <div class="demo-label">Try typing: highlight, note, compare, graph</div>
+                <div style="text-align: center; padding: 3rem; color: #64748b;">
+                    <div style="font-size: 3rem; margin-bottom: 1rem;">⌘</div>
+                    <div>Press ⌘K to access any action instantly</div>
+                    <div style="font-size: 0.9rem; margin-top: 0.5rem; opacity: 0.7;">Keyboard-first design reduces cognitive load</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Entity Hover Cards Prototype -->
+        <div class="prototype-section">
+            <h2 class="section-title">2. Entity Hover Cards (X-Ray + Logseq Pattern)</h2>
+            <p class="section-subtitle">Contextual information without disrupting reading flow. Hover over concepts to see connections.</p>
+            
+            <div class="demo-container">
+                <div class="demo-label">Hover over blue concept links</div>
+                <div class="reading-content">
+                    <p>
+                        Progress in manufacturing is measured by the production of high-quality goods. The unit of progress for 
+                        <span class="concept-link">Lean Startups
+                            <div class="entity-card">
+                                <div class="entity-header">
+                                    <div class="entity-icon">LS</div>
+                                    <div class="entity-info">
+                                        <div class="entity-title">Lean Startup</div>
+                                        <div class="entity-type">Methodology</div>
+                                    </div>
+                                </div>
+                                <div class="entity-description">
+                                    A methodology for developing businesses through validated learning and iterative design cycles.
+                                </div>
+                                <div class="entity-connections">
+                                    <div class="connections-title">Connected Concepts</div>
+                                    <div class="connection-tags">
+                                        <div class="connection-tag">MVP</div>
+                                        <div class="connection-tag">Build-Measure-Learn</div>
+                                        <div class="connection-tag">Pivot</div>
+                                    </div>
+                                </div>
+                                <div class="mini-graph">
+                                    <div class="graph-node center"></div>
+                                    <div class="graph-node connected" style="top: 20%; left: 30%;"></div>
+                                    <div class="graph-node connected" style="top: 70%; right: 30%;"></div>
+                                    <div class="graph-node connected" style="top: 30%; right: 20%;"></div>
+                                    <svg style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;">
+                                        <line x1="50%" y1="50%" x2="35%" y2="25%" stroke="#cbd5e1" stroke-width="1"/>
+                                        <line x1="50%" y1="50%" x2="70%" y2="70%" stroke="#cbd5e1" stroke-width="1"/>
+                                        <line x1="50%" y1="50%" x2="80%" y2="35%" stroke="#cbd5e1" stroke-width="1"/>
+                                    </svg>
+                                </div>
+                                <div class="entity-actions">
+                                    <button class="entity-action primary">Add to Notes</button>
+                                    <button class="entity-action">View Graph</button>
+                                    <button class="entity-action">Sources</button>
+                                </div>
+                            </div>
+                        </span> 
+                        is validated learning—a rigorous method for demonstrating progress when one is embedded in the soil of extreme uncertainty.
+                    </p>
+                    <p>
+                        Validated learning is the process of demonstrating empirically that a team has discovered valuable truths about a startup's present and future business prospects. It is more concrete than 
+                        <span class="concept-link">market forecasting
+                            <div class="entity-card">
+                                <div class="entity-header">
+                                    <div class="entity-icon">MF</div>
+                                    <div class="entity-info">
+                                        <div class="entity-title">Market Forecasting</div>
+                                        <div class="entity-type">Technique</div>
+                                    </div>
+                                </div>
+                                <div class="entity-description">
+                                    Traditional business planning that attempts to predict future market conditions through analysis.
+                                </div>
+                                <div class="entity-connections">
+                                    <div class="connections-title">Related Concepts</div>
+                                    <div class="connection-tags">
+                                        <div class="connection-tag">Business Plans</div>
+                                        <div class="connection-tag">Predictions</div>
+                                    </div>
+                                </div>
+                                <div class="entity-actions">
+                                    <button class="entity-action primary">Compare Methods</button>
+                                    <button class="entity-action">Add to Notes</button>
+                                </div>
+                            </div>
+                        </span> 
+                        or classical business planning.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pencil Hover Prototype -->
+        <div class="prototype-section">
+            <h2 class="section-title">3. Apple Pencil Interactions (Goodnotes Pattern)</h2>
+            <p class="section-subtitle">Hover preview and squeeze palette for seamless iPad experience. Hover and click "Squeeze" to test.</p>
+            
+            <div class="controls">
+                <button class="control-btn secondary" onclick="togglePencilMode()">Toggle Pencil Mode</button>
+                <button class="control-btn secondary" onclick="simulateSqueeze()">Simulate Squeeze</button>
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    Pencil Ready
+                </div>
+            </div>
+            
+            <div class="demo-container">
+                <div class="demo-label">Move cursor to see hover preview • Click squeeze to see tool palette</div>
+                <div class="pencil-demo" id="pencilDemo">
+                    <div class="pencil-cursor" id="pencilCursor"></div>
+                    <div class="pencil-preview" id="pencilPreview">
+                        Pencil: Ready to annotate
+                    </div>
+                    <div class="squeeze-palette" id="squeezePalette">
+                        <button class="palette-tool active">✏️</button>
+                        <button class="palette-tool">🖊️</button>
+                        <button class="palette-tool">✨</button>
+                        <button class="palette-tool">📝</button>
+                        <button class="palette-tool">🗑️</button>
+                    </div>
+                    
+                    <div style="padding: 2rem; text-align: center;">
+                        <div style="font-size: 1.2rem; margin-bottom: 1rem; color: #475569;">iPad Canvas Area</div>
+                        <div style="background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 3rem; color: #64748b;">
+                            <div style="margin-bottom: 1rem;">✍️ Handwriting recognition ready</div>
+                            <div style="font-size: 0.9rem;">Hover to see pencil preview • Squeeze for tool palette</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Command Palette Overlay -->
+        <div class="command-overlay" id="commandOverlay">
+            <div class="command-palette">
+                <input type="text" class="command-input" id="commandInput" placeholder="Search commands..." autocomplete="off">
+                <div class="command-results" id="commandResults">
+                    <!-- Commands will be populated by JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Command Palette Data
+        const commands = [
+            {
+                icon: '🎯',
+                title: 'Highlight selected text',
+                description: 'Create a highlighted annotation',
+                shortcut: '⌘H',
+                keywords: ['highlight', 'mark', 'annotate']
+            },
+            {
+                icon: '📝',
+                title: 'Add to notes',
+                description: 'Create a new note block',
+                shortcut: '⌘N',
+                keywords: ['note', 'add', 'create', 'write']
+            },
+            {
+                icon: '🔗',
+                title: 'Create concept link',
+                description: 'Link selected text to concept',
+                shortcut: '⌘L',
+                keywords: ['link', 'concept', 'connect', 'entity']
+            },
+            {
+                icon: '⚖️',
+                title: 'Compare in Parallel Read',
+                description: 'Open side-by-side comparison',
+                shortcut: '⌘P',
+                keywords: ['compare', 'parallel', 'split', 'side']
+            },
+            {
+                icon: '🌐',
+                title: 'Open in knowledge graph',
+                description: 'View in graph explorer',
+                shortcut: '⌘G',
+                keywords: ['graph', 'explore', 'network', 'connections']
+            },
+            {
+                icon: '📊',
+                title: 'View concept timeline',
+                description: 'See concept evolution over time',
+                shortcut: '⌘T',
+                keywords: ['timeline', 'history', 'evolution', 'time']
+            },
+            {
+                icon: '🔍',
+                title: 'Search across sources',
+                description: 'Global search in all content',
+                shortcut: '⌘F',
+                keywords: ['search', 'find', 'global', 'all']
+            },
+            {
+                icon: '📋',
+                title: 'Copy as citation',
+                description: 'Copy with proper attribution',
+                shortcut: '⌘C',
+                keywords: ['copy', 'cite', 'citation', 'reference']
+            }
+        ];
+
+        let selectedIndex = 0;
+        let filteredCommands = [...commands];
+
+        // Command Palette Functions
+        function openCommandPalette() {
+            document.getElementById('commandOverlay').classList.add('active');
+            document.getElementById('commandInput').focus();
+            renderCommands('');
+        }
+
+        function closeCommandPalette() {
+            document.getElementById('commandOverlay').classList.remove('active');
+            document.getElementById('commandInput').value = '';
+            selectedIndex = 0;
+        }
+
+        function renderCommands(query) {
+            const resultsContainer = document.getElementById('commandResults');
+            
+            if (query.trim() === '') {
+                filteredCommands = [...commands];
+            } else {
+                filteredCommands = commands.filter(cmd => 
+                    cmd.keywords.some(keyword => keyword.includes(query.toLowerCase())) ||
+                    cmd.title.toLowerCase().includes(query.toLowerCase())
+                );
+            }
+
+            resultsContainer.innerHTML = filteredCommands.map((cmd, index) => `
+                <div class="command-item ${index === selectedIndex ? 'selected' : ''}" onclick="executeCommand(${index})">
+                    <div class="command-icon">${cmd.icon}</div>
+                    <div class="command-content">
+                        <div class="command-title">${cmd.title}</div>
+                        <div class="command-description">${cmd.description}</div>
+                    </div>
+                    <div class="command-shortcut">${cmd.shortcut}</div>
+                </div>
+            `).join('');
+        }
+
+        function executeCommand(index) {
+            const command = filteredCommands[index];
+            alert(`Executing: ${command.title}`);
+            closeCommandPalette();
+        }
+
+        // Keyboard Events
+        document.addEventListener('keydown', function(e) {
+            // Open command palette with Cmd+K or Ctrl+K
+            if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+                e.preventDefault();
+                openCommandPalette();
+                return;
+            }
+
+            // Handle command palette navigation
+            if (document.getElementById('commandOverlay').classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeCommandPalette();
+                } else if (e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    selectedIndex = Math.min(selectedIndex + 1, filteredCommands.length - 1);
+                    renderCommands(document.getElementById('commandInput').value);
+                } else if (e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    selectedIndex = Math.max(selectedIndex - 1, 0);
+                    renderCommands(document.getElementById('commandInput').value);
+                } else if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (filteredCommands[selectedIndex]) {
+                        executeCommand(selectedIndex);
+                    }
+                }
+            }
+        });
+
+        // Command input handling
+        document.getElementById('commandInput').addEventListener('input', function(e) {
+            selectedIndex = 0;
+            renderCommands(e.target.value);
+        });
+
+        // Close command palette when clicking outside
+        document.getElementById('commandOverlay').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCommandPalette();
+            }
+        });
+
+        // Pencil Interactions
+        let pencilMode = false;
+        let squeezed = false;
+
+        function togglePencilMode() {
+            pencilMode = !pencilMode;
+            const demo = document.getElementById('pencilDemo');
+            if (pencilMode) {
+                demo.style.cursor = 'none';
+            } else {
+                demo.style.cursor = 'auto';
+            }
+        }
+
+        function simulateSqueeze() {
+            const demo = document.getElementById('pencilDemo');
+            squeezed = !squeezed;
+            if (squeezed) {
+                demo.classList.add('squeezed');
+            } else {
+                demo.classList.remove('squeezed');
+            }
+        }
+
+        // Pencil cursor tracking
+        document.getElementById('pencilDemo').addEventListener('mousemove', function(e) {
+            if (!pencilMode) return;
+            
+            const rect = this.getBoundingClientRect();
+            const cursor = document.getElementById('pencilCursor');
+            const preview = document.getElementById('pencilPreview');
+            
+            cursor.style.left = (e.clientX - rect.left - 10) + 'px';
+            cursor.style.top = (e.clientY - rect.top - 10) + 'px';
+            
+            preview.style.left = (e.clientX - rect.left + 20) + 'px';
+            preview.style.top = (e.clientY - rect.top - 30) + 'px';
+        });
+
+        // Tool palette interactions
+        document.querySelectorAll('.palette-tool').forEach((tool, index) => {
+            tool.addEventListener('click', function() {
+                document.querySelectorAll('.palette-tool').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                
+                const tools = ['Pencil', 'Pen', 'Highlighter', 'Text', 'Eraser'];
+                document.getElementById('pencilPreview').textContent = `${tools[index]}: Ready to use`;
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show initial state
+            renderCommands('');
+        });
+    </script>
+</body>
+</html>

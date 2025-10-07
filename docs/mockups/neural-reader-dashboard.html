@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Reader Dashboard - Synapse</title>
+    <style>
+        :root {
+            --primary-color: #2563eb;
+            --secondary-color: #7c3aed;
+            --accent-color: #06b6d4;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --dark-bg: #0f172a;
+            --darker-bg: #020617;
+            --card-bg: #1e293b;
+            --reader-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --highlight-yellow: rgba(254, 243, 199, 0.3);
+            --highlight-green: rgba(209, 250, 229, 0.3);
+            --highlight-blue: rgba(219, 234, 254, 0.3);
+            --highlight-purple: rgba(237, 233, 254, 0.3);
+            --gradient-neural: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 50%, var(--accent-color) 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            line-height: 1.7;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        /* Neural Network Background Animation */
+        .neural-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.08;
+        }
+
+        .neural-node {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--accent-color);
+            border-radius: 50%;
+            animation: pulse 4s infinite ease-in-out;
+        }
+
+        .neural-connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            animation: flow 3s infinite linear;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.5); }
+        }
+
+        @keyframes flow {
+            0% { transform: translateX(-100%); opacity: 0; }
+            50% { opacity: 0.3; }
+            100% { transform: translateX(100%); opacity: 0; }
+        }
+
+        /* Header */
+        .header {
+            position: sticky;
+            top: 0;
+            background: var(--darker-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 100;
+            backdrop-filter: blur(20px);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--gradient-neural);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            animation: logoGlow 3s infinite ease-in-out;
+        }
+
+        @keyframes logoGlow {
+            0%, 100% { box-shadow: 0 0 5px rgba(37, 99, 235, 0.3); }
+            50% { box-shadow: 0 0 15px rgba(37, 99, 235, 0.6); }
+        }
+
+        .controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn:hover {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .metrics-btn {
+            background: var(--gradient-neural);
+            border: none;
+            color: white;
+        }
+
+        .metrics-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(37, 99, 235, 0.4);
+        }
+
+        /* Main Layout */
+        .main-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Table of Contents with Neural Metrics */
+        .toc {
+            background: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .neural-metrics {
+            background: rgba(37, 99, 235, 0.1);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .neural-metrics h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .metric-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-size: 0.85rem;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+        }
+
+        .metric-value {
+            color: var(--accent-color);
+            font-weight: 600;
+        }
+
+        .processing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(16, 185, 129, 0.1);
+            border-radius: 6px;
+            margin-top: 1rem;
+        }
+
+        .processing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success-color);
+            animation: pulse 2s infinite;
+        }
+
+        .toc h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .toc-item {
+            display: block;
+            padding: 0.75rem 0;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border-left: 2px solid transparent;
+            padding-left: 1rem;
+            margin-left: -1rem;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .toc-item:hover, .toc-item.active {
+            color: var(--primary-color);
+            border-left-color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        /* Reading Area with Glassmorphism */
+        .reading-area {
+            padding: 3rem 4rem;
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            background: rgba(30, 41, 59, 0.3);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--border-color);
+            border-right: 1px solid var(--border-color);
+        }
+
+        .chapter-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            background: var(--gradient-neural);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .reading-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            font-family: 'Charter', 'Georgia', serif;
+        }
+
+        .reading-content p {
+            margin-bottom: 1.5rem;
+        }
+
+        .reading-content h2 {
+            font-size: 1.5rem;
+            margin: 2rem 0 1rem 0;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .reading-content h3 {
+            font-size: 1.25rem;
+            margin: 1.5rem 0 0.75rem 0;
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Enhanced Highlighting with Neural Effects */
+        .highlight {
+            border-radius: 4px;
+            padding: 0 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.3);
+        }
+
+        .highlight:hover {
+            transform: scale(1.02);
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2), 0 0 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .highlight.yellow { 
+            background: var(--highlight-yellow); 
+            border-left: 3px solid #f59e0b;
+        }
+        .highlight.green { 
+            background: var(--highlight-green); 
+            border-left: 3px solid #10b981;
+        }
+        .highlight.blue { 
+            background: var(--highlight-blue); 
+            border-left: 3px solid #2563eb;
+        }
+        .highlight.purple { 
+            background: var(--highlight-purple); 
+            border-left: 3px solid #7c3aed;
+        }
+
+        /* Contextual Overlay with Neural Styling */
+        .contextual-links {
+            position: absolute;
+            right: -340px;
+            top: 0;
+            width: 300px;
+            background: var(--card-bg);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-color);
+        }
+
+        .contextual-links.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .contextual-links h4 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .context-link {
+            display: block;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(37, 99, 235, 0.1);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            border-left: 3px solid transparent;
+        }
+
+        .context-link:hover {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--text-primary);
+            border-left-color: var(--primary-color);
+            transform: translateX(4px);
+        }
+
+        /* Enhanced Sidebar with Live Processing */
+        .sidebar {
+            background: var(--card-bg);
+            border-left: 1px solid var(--border-color);
+            padding: 2rem 1.5rem;
+            overflow-y: auto;
+            backdrop-filter: blur(10px);
+        }
+
+        .live-processing {
+            background: var(--gradient-neural);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .live-processing::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: sweep 3s infinite;
+        }
+
+        @keyframes sweep {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .live-processing h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .processing-items {
+            list-style: none;
+        }
+
+        .processing-items li {
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .processing-status {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.7);
+            animation: pulse 2s infinite;
+        }
+
+        .sidebar-section {
+            margin-bottom: 2rem;
+        }
+
+        .sidebar-section h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .annotation {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .annotation:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .annotation-text {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .annotation-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--gradient-neural);
+            border-radius: 2px;
+            width: 67%;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 20px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: progressShimmer 2s infinite;
+        }
+
+        @keyframes progressShimmer {
+            0% { transform: translateX(-20px); }
+            100% { transform: translateX(100px); }
+        }
+
+        .ai-assistant {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-top: 2rem;
+        }
+
+        .ai-assistant h3 {
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .ai-assistant p {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 1rem;
+        }
+
+        .ai-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .ai-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Font Size Controls */
+        .font-controls {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .font-btn {
+            width: 32px;
+            height: 32px;
+            border: 1px solid var(--border-color);
+            background: var(--card-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .font-btn:hover {
+            background: var(--primary-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1400px) {
+            .main-container {
+                grid-template-columns: 260px 1fr 300px;
+            }
+            
+            .reading-area {
+                padding: 2rem 3rem;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 220px 1fr 260px;
+            }
+            
+            .reading-area {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 968px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .toc, .sidebar {
+                display: none;
+            }
+            
+            .reading-area {
+                padding: 2rem;
+                background: var(--dark-bg);
+            }
+            
+            .header {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Neural Network Background -->
+    <div class="neural-bg" id="neuralBg"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo">
+            <div class="logo-icon">🧠</div>
+            <div>
+                <h1 style="font-size: 1.1rem; font-weight: 600;">Neural Reader</h1>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">AI-Powered Reading Interface</p>
+            </div>
+        </div>
+        <div class="controls">
+            <div class="font-controls">
+                <button class="font-btn" onclick="adjustFontSize(-1)">A-</button>
+                <button class="font-btn" onclick="adjustFontSize(1)">A+</button>
+            </div>
+            <button class="btn metrics-btn" onclick="toggleMetrics()">📊 Neural Metrics</button>
+            <button class="btn" onclick="toggleAnnotationMode()">📝 Annotate</button>
+            <button class="btn" onclick="showKnowledgeGraph()">🕸️ Graph</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Table of Contents with Neural Metrics -->
+        <nav class="toc">
+            <div class="neural-metrics">
+                <h3>⚡ Live Processing</h3>
+                <div class="metric-item">
+                    <span class="metric-label">Concepts Mapped</span>
+                    <span class="metric-value">847</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Relations Found</span>
+                    <span class="metric-value">1.2K</span>
+                </div>
+                <div class="metric-item">
+                    <span class="metric-label">Accuracy Rate</span>
+                    <span class="metric-value">99.4%</span>
+                </div>
+                <div class="processing-indicator">
+                    <div class="processing-dot"></div>
+                    <span style="font-size: 0.8rem;">Processing active</span>
+                </div>
+            </div>
+
+            <h3>Contents</h3>
+            <a href="#intro" class="toc-item active">Introduction</a>
+            <a href="#neural" class="toc-item">Neural Architecture</a>
+            <a href="#cortex" class="toc-item">Cortex Processing</a>
+            <a href="#garden" class="toc-item">NeuroGarden Interface</a>
+            <a href="#integration" class="toc-item">System Integration</a>
+            <a href="#future" class="toc-item">Future Directions</a>
+        </nav>
+
+        <!-- Reading Area -->
+        <main class="reading-area">
+            <h1 class="chapter-title">Synapse: Neural Reading Experience</h1>
+            
+            <div class="reading-content">
+                <p>The <span class="highlight blue" data-concept="synapse-system">Synapse neural reading system</span> transforms how we interact with information through <span class="highlight yellow" data-concept="live-processing">live AI processing</span> and contextual understanding. This revolutionary interface combines the elegance of traditional reading with the power of neural networks.</p>
+
+                <p>At its foundation, the system employs <span class="highlight green" data-concept="real-time-analysis">real-time semantic analysis</span> to understand not just what you're reading, but how concepts connect across your entire knowledge base. The <span class="highlight purple" data-concept="neural-backend">neural processing backend</span> continuously maps relationships and suggests relevant connections.</p>
+
+                <h2>Live Processing Pipeline</h2>
+
+                <p>As you read, the system performs <span class="highlight yellow" data-concept="15-layer-processing">15-layer hierarchical processing</span> in real-time. This includes lexical analysis, entity extraction, and conceptual mapping. The processing happens seamlessly in the background, with live metrics displayed in the sidebar.</p>
+
+                <p>The interface adapts to your reading patterns, learning which <span class="highlight green" data-concept="adaptive-highlighting">highlights and annotations</span> are most valuable to you. Neural algorithms predict which concepts you'll want to explore further, pre-loading contextual information.</p>
+
+                <h2>Glassmorphism and Visual Design</h2>
+
+                <p>The reading experience uses <span class="highlight blue" data-concept="glassmorphism">glassmorphism design principles</span> with backdrop filters and translucent elements that create depth without distraction. The <span class="highlight purple" data-concept="neural-animations">subtle neural network animations</span> in the background reinforce the AI-powered nature of the system.</p>
+
+                <p>Every interaction is enhanced with <span class="highlight yellow" data-concept="micro-interactions">thoughtful micro-interactions</span> and smooth transitions. The color scheme uses a neural gradient that reflects the system's artificial intelligence capabilities while maintaining excellent readability.</p>
+
+                <!-- Contextual Overlay -->
+                <div class="contextual-links" id="contextualLinks">
+                    <h4>Related Concepts</h4>
+                    <a href="#" class="context-link">Neural Network Architecture</a>
+                    <a href="#" class="context-link">Real-time Processing</a>
+                    <a href="#" class="context-link">Semantic Analysis</a>
+                    <a href="#" class="context-link">Knowledge Graphs</a>
+                    <a href="#" class="context-link">Glassmorphism Design</a>
+                </div>
+            </div>
+        </main>
+
+        <!-- Enhanced Sidebar -->
+        <aside class="sidebar">
+            <div class="live-processing">
+                <h3>🤖 Live AI Processing</h3>
+                <ul class="processing-items">
+                    <li><div class="processing-status"></div>Analyzing semantic structure...</li>
+                    <li><div class="processing-status"></div>Mapping concept relationships</li>
+                    <li><div class="processing-status"></div>Updating knowledge graph</li>
+                    <li><div class="processing-status"></div>Generating insights</li>
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Reading Progress</h3>
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted);">67% complete • 8 min remaining</p>
+            </div>
+
+            <div class="sidebar-section">
+                <h3>Neural Annotations</h3>
+                <div class="annotation">
+                    <div class="annotation-text">"The real-time processing is fascinating"</div>
+                    <div class="annotation-meta">AI-enhanced • 1 min ago</div>
+                </div>
+                <div class="annotation">
+                    <div class="annotation-text">"Connected to 3 related papers automatically"</div>
+                    <div class="annotation-meta">Neural link • 3 min ago</div>
+                </div>
+                <div class="annotation">
+                    <div class="annotation-text">"Glassmorphism design principles noted"</div>
+                    <div class="annotation-meta">Visual analysis • 5 min ago</div>
+                </div>
+            </div>
+
+            <div class="ai-assistant">
+                <h3>🧠 Neural Assistant</h3>
+                <p>I'm processing this content in real-time and can help you understand complex concepts or find connections.</p>
+                <input type="text" class="ai-input" placeholder="Ask about neural processing...">
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        let fontSize = 1.1;
+        let annotationMode = false;
+        let metricsVisible = true;
+
+        // Neural background animation
+        function createNeuralBackground() {
+            const bg = document.getElementById('neuralBg');
+            const nodeCount = 25;
+            
+            for (let i = 0; i < nodeCount; i++) {
+                const node = document.createElement('div');
+                node.className = 'neural-node';
+                node.style.left = Math.random() * 100 + '%';
+                node.style.top = Math.random() * 100 + '%';
+                node.style.animationDelay = Math.random() * 4 + 's';
+                bg.appendChild(node);
+            }
+            
+            // Create connections
+            for (let i = 0; i < 15; i++) {
+                const connection = document.createElement('div');
+                connection.className = 'neural-connection';
+                connection.style.left = Math.random() * 100 + '%';
+                connection.style.top = Math.random() * 100 + '%';
+                connection.style.width = Math.random() * 150 + 80 + 'px';
+                connection.style.transform = `rotate(${Math.random() * 360}deg)`;
+                connection.style.animationDelay = Math.random() * 3 + 's';
+                bg.appendChild(connection);
+            }
+        }
+
+        // Font size adjustment
+        function adjustFontSize(delta) {
+            fontSize += delta * 0.1;
+            fontSize = Math.max(0.8, Math.min(2.0, fontSize));
+            document.querySelector('.reading-content').style.fontSize = fontSize + 'rem';
+        }
+
+        // Toggle metrics
+        function toggleMetrics() {
+            const metrics = document.querySelector('.neural-metrics');
+            metricsVisible = !metricsVisible;
+            metrics.style.display = metricsVisible ? 'block' : 'none';
+            
+            const btn = document.querySelector('.metrics-btn');
+            btn.textContent = metricsVisible ? '📊 Neural Metrics' : '📊 Show Metrics';
+        }
+
+        // Annotation mode
+        function toggleAnnotationMode() {
+            annotationMode = !annotationMode;
+            document.body.style.cursor = annotationMode ? 'crosshair' : 'default';
+            
+            const btn = document.querySelector('button[onclick="toggleAnnotationMode()"]');
+            btn.textContent = annotationMode ? '✅ Annotating' : '📝 Annotate';
+            btn.style.background = annotationMode ? 'var(--success-color)' : '';
+        }
+
+        // Show knowledge graph
+        function showKnowledgeGraph() {
+            alert('Opening Neural Knowledge Graph...');
+        }
+
+        // Highlight interactions
+        document.addEventListener('DOMContentLoaded', () => {
+            const highlights = document.querySelectorAll('.highlight');
+            const contextualLinks = document.getElementById('contextualLinks');
+            
+            highlights.forEach(highlight => {
+                highlight.addEventListener('mouseenter', (e) => {
+                    const rect = e.target.getBoundingClientRect();
+                    contextualLinks.style.top = (rect.top - 50) + 'px';
+                    contextualLinks.classList.add('show');
+                });
+                
+                highlight.addEventListener('mouseleave', () => {
+                    setTimeout(() => {
+                        if (!contextualLinks.matches(':hover')) {
+                            contextualLinks.classList.remove('show');
+                        }
+                    }, 200);
+                });
+            });
+            
+            contextualLinks.addEventListener('mouseleave', () => {
+                contextualLinks.classList.remove('show');
+            });
+            
+            createNeuralBackground();
+            simulateRealTimeUpdates();
+        });
+
+        // Simulate live processing updates
+        function simulateRealTimeUpdates() {
+            setInterval(() => {
+                // Update metrics
+                const metrics = document.querySelectorAll('.metric-value');
+                metrics.forEach(metric => {
+                    let currentValue = parseInt(metric.textContent.replace(/[^\d]/g, ''));
+                    if (!isNaN(currentValue)) {
+                        const increment = Math.floor(Math.random() * 3) + 1;
+                        const suffix = metric.textContent.includes('K') ? 'K' : 
+                                     metric.textContent.includes('%') ? '%' : '';
+                        metric.textContent = (currentValue + increment) + suffix;
+                    }
+                });
+            }, 3000);
+        }
+
+        // Reading progress
+        let progress = 67;
+        window.addEventListener('scroll', () => {
+            const scrollPercent = (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100;
+            progress = Math.min(100, Math.max(67, scrollPercent));
+            document.querySelector('.progress-fill').style.width = progress + '%';
+        });
+
+        // TOC navigation
+        document.querySelectorAll('.toc-item').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                document.querySelectorAll('.toc-item').forEach(i => i.classList.remove('active'));
+                item.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

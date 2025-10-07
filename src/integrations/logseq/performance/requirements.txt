@@ -1,0 +1,10 @@
+# Performance Optimization Dependencies
+# For Logseq batch processing and incremental sync
+
+# Delta encoding (optional but recommended)
+diff-match-patch>=20200713
+
+# Already required by base Synapse
+# asyncio (built-in)
+# aiosqlite (required by logseq_db)
+# psycopg (required for PostgreSQL)

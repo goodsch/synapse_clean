@@ -1,0 +1,6 @@
+# EPUB Generation Requirements
+ebooklib>=0.18
+lxml>=4.9.0
+Pillow>=10.0.0  # For image processing
+beautifulsoup4>=4.12.0
+html5lib>=1.1

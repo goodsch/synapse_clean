@@ -1,0 +1,51 @@
+# Multi-stage Production Dockerfile for NeuroGarden UI
+# Optimized for smallest possible image size
+
+# Stage 1: Builder
+FROM node:18-alpine as builder
+
+WORKDIR /build
+
+# Copy package files
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci --only=production && \
+    npm cache clean --force
+
+# Copy source code
+COPY . .
+
+# Build arguments for environment injection
+ARG VITE_API_BASE_URL=/api
+ARG VITE_WS_URL=wss://localhost
+
+ENV VITE_API_BASE_URL=$VITE_API_BASE_URL
+ENV VITE_WS_URL=$VITE_WS_URL
+
+# Build for production
+RUN npm run build
+
+# Stage 2: Production Runtime
+FROM nginx:alpine
+
+# Create non-root user
+RUN addgroup -g 1000 neurogarden && \
+    adduser -D -u 1000 -G neurogarden neurogarden
+
+# Copy built assets from builder
+COPY --from=builder --chown=neurogarden:neurogarden /build/dist /app/dist
+
+# Create necessary directories
+RUN mkdir -p /var/cache/nginx /var/log/nginx && \
+    chown -R neurogarden:neurogarden /var/cache/nginx /var/log/nginx /app/dist
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+    CMD test -f /app/dist/index.html || exit 1
+
+# Switch to non-root user
+USER neurogarden
+
+# The nginx container will serve from /app/dist
+VOLUME ["/app/dist"]

@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimalist Processing Reader - Synapse NeuroGarden</title>
+    <style>
+        :root {
+            --primary-accent: #3b82f6;
+            --background: #ffffff;
+            --surface: #fafafa;
+            --border: #e5e7eb;
+            --border-light: #f3f4f6;
+            --text-primary: #111827;
+            --text-secondary: #6b7280;
+            --text-muted: #9ca3af;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --font-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+            background: var(--background);
+            color: var(--text-primary);
+            line-height: 1.6;
+            font-size: 16px;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 280px 1fr 320px;
+            min-height: 100vh;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Minimal borders and separators */
+        .vertical-separator {
+            width: 1px;
+            background: var(--border);
+        }
+
+        /* Processing Pipeline - Left Column */
+        .processing-pipeline {
+            padding: 32px 24px;
+            border-right: 1px solid var(--border);
+        }
+
+        .pipeline-header {
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .pipeline-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .pipeline-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .pipeline-stage {
+            position: relative;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .pipeline-stage:last-child {
+            border-bottom: none;
+        }
+
+        .pipeline-stage:hover {
+            background: var(--surface);
+            margin: 0 -16px;
+            padding-left: 16px;
+            padding-right: 16px;
+            border-radius: 6px;
+            border-bottom: none;
+        }
+
+        .pipeline-stage:hover + .pipeline-stage {
+            border-top: 1px solid var(--border-light);
+        }
+
+        .stage-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stage-number {
+            width: 24px;
+            height: 24px;
+            border: 2px solid var(--border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
+        }
+
+        .pipeline-stage.completed .stage-number {
+            background: var(--success);
+            border-color: var(--success);
+            color: white;
+        }
+
+        .pipeline-stage.active .stage-number {
+            background: var(--primary-accent);
+            border-color: var(--primary-accent);
+            color: white;
+        }
+
+        .stage-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .stage-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-left: 36px;
+        }
+
+        .progress-indicator {
+            margin-left: 36px;
+            margin-top: 8px;
+            height: 2px;
+            background: var(--border-light);
+            border-radius: 1px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--primary-accent);
+            border-radius: 1px;
+            transition: width 0.3s ease;
+        }
+
+        .pipeline-stage.completed .progress-fill {
+            background: var(--success);
+        }
+
+        /* Reading Area - Center Column */
+        .reading-area {
+            padding: 32px 48px;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .document-header {
+            margin-bottom: 48px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .doc-title {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .doc-meta {
+            display: flex;
+            gap: 24px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .meta-icon {
+            width: 16px;
+            height: 16px;
+            opacity: 0.7;
+        }
+
+        .doc-content {
+            font-size: 16px;
+            line-height: 1.7;
+            color: var(--text-primary);
+        }
+
+        .content-section {
+            margin-bottom: 40px;
+        }
+
+        .content-section h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-primary);
+            border-left: 3px solid var(--primary-accent);
+            padding-left: 16px;
+        }
+
+        .content-section p {
+            margin-bottom: 16px;
+        }
+
+        .highlight {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-accent);
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-weight: 500;
+        }
+
+        /* Activity Feed - Right Column */
+        .activity-feed {
+            padding: 32px 24px;
+            border-left: 1px solid var(--border);
+            background: var(--surface);
+        }
+
+        .feed-header {
+            margin-bottom: 32px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .feed-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .feed-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .activity-item {
+            position: relative;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border-light);
+            transition: all 0.2s ease;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-item:hover {
+            background: var(--background);
+            margin: 0 -16px;
+            padding-left: 16px;
+            padding-right: 16px;
+            border-radius: 6px;
+            border-bottom: none;
+        }
+
+        .activity-item:hover + .activity-item {
+            border-top: 1px solid var(--border-light);
+        }
+
+        .activity-indicator {
+            position: absolute;
+            left: -24px;
+            top: 20px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--border);
+        }
+
+        .activity-item.processing .activity-indicator {
+            background: var(--primary-accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+            animation: pulse 2s infinite;
+        }
+
+        .activity-item.completed .activity-indicator {
+            background: var(--success);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+            70% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+        }
+
+        .activity-time {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            font-family: var(--font-mono);
+        }
+
+        .activity-title {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .activity-description {
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        /* Upload Button */
+        .upload-button {
+            position: fixed;
+            bottom: 32px;
+            right: 32px;
+            width: 56px;
+            height: 56px;
+            background: var(--primary-accent);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            transition: all 0.2s ease;
+            z-index: 1000;
+        }
+
+        .upload-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
+        }
+
+        .upload-button:active {
+            transform: translateY(0);
+        }
+
+        /* Status indicators */
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-processing {
+            background: rgba(59, 130, 246, 0.1);
+            color: var(--primary-accent);
+        }
+
+        .status-completed {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 260px 1fr 300px;
+            }
+            
+            .reading-area {
+                padding: 32px 32px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto auto 1fr;
+            }
+            
+            .processing-pipeline,
+            .activity-feed {
+                border: none;
+                border-bottom: 1px solid var(--border);
+                padding: 24px;
+            }
+            
+            .reading-area {
+                padding: 24px;
+            }
+            
+            .upload-button {
+                bottom: 24px;
+                right: 24px;
+                width: 48px;
+                height: 48px;
+                font-size: 20px;
+            }
+        }
+
+        /* Smooth scrolling */
+        html {
+            scroll-behavior: smooth;
+        }
+
+        /* Typography refinements */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        /* Focus states */
+        .pipeline-stage:focus,
+        .activity-item:focus,
+        .upload-button:focus {
+            outline: 2px solid var(--primary-accent);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Processing Pipeline - Left Column -->
+        <div class="processing-pipeline">
+            <div class="pipeline-header">
+                <h2 class="pipeline-title">Processing Pipeline</h2>
+                <p class="pipeline-subtitle">Document Analysis</p>
+            </div>
+            
+            <div class="pipeline-stage completed" tabindex="0">
+                <div class="stage-indicator">
+                    <div class="stage-number">1</div>
+                    <div class="stage-title">Document Ingestion</div>
+                </div>
+                <div class="stage-description">PDF parsed and validated</div>
+                <div class="progress-indicator">
+                    <div class="progress-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+            
+            <div class="pipeline-stage completed" tabindex="0">
+                <div class="stage-indicator">
+                    <div class="stage-number">2</div>
+                    <div class="stage-title">Text Extraction</div>
+                </div>
+                <div class="stage-description">Content structured and cleaned</div>
+                <div class="progress-indicator">
+                    <div class="progress-fill" style="width: 100%;"></div>
+                </div>
+            </div>
+            
+            <div class="pipeline-stage active" tabindex="0">
+                <div class="stage-indicator">
+                    <div class="stage-number">3</div>
+                    <div class="stage-title">Semantic Analysis</div>
+                </div>
+                <div class="stage-description">Extracting key concepts...</div>
+                <div class="progress-indicator">
+                    <div class="progress-fill" style="width: 78%;"></div>
+                </div>
+            </div>
+            
+            <div class="pipeline-stage" tabindex="0">
+                <div class="stage-indicator">
+                    <div class="stage-number">4</div>
+                    <div class="stage-title">Knowledge Mapping</div>
+                </div>
+                <div class="stage-description">Building concept relationships</div>
+                <div class="progress-indicator">
+                    <div class="progress-fill" style="width: 15%;"></div>
+                </div>
+            </div>
+            
+            <div class="pipeline-stage" tabindex="0">
+                <div class="stage-indicator">
+                    <div class="stage-number">5</div>
+                    <div class="stage-title">Integration</div>
+                </div>
+                <div class="stage-description">Merging with knowledge base</div>
+                <div class="progress-indicator">
+                    <div class="progress-fill" style="width: 0%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reading Area - Center Column -->
+        <div class="reading-area">
+            <div class="document-header">
+                <h1 class="doc-title">Neural Network Architectures for Autonomous Systems</h1>
+                <div class="doc-meta">
+                    <div class="meta-item">
+                        <span>📄</span>
+                        <span>Research Paper</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>🔬</span>
+                        <span>AI/ML</span>
+                    </div>
+                    <div class="meta-item">
+                        <span>⏱️</span>
+                        <span>15 min read</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="status-badge status-processing">Processing</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="doc-content">
+                <div class="content-section">
+                    <h3>Abstract</h3>
+                    <p>This paper presents a comprehensive analysis of <span class="highlight">neural network architectures</span> specifically designed for autonomous systems. We explore the integration of <span class="highlight">deep learning models</span> with real-time decision-making processes, focusing on efficiency and adaptability in dynamic environments.</p>
+                    
+                    <p>The research addresses fundamental challenges in autonomous system design, including computational constraints, real-time performance requirements, and the need for robust operation in uncertain conditions.</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>1. Introduction</h3>
+                    <p>The field of autonomous systems has witnessed unprecedented growth in recent years, driven by advances in artificial intelligence and machine learning. <span class="highlight">Neural networks</span> serve as the backbone of modern autonomous systems, enabling them to perceive, reason, and act in complex environments.</p>
+                    
+                    <p>Traditional approaches to autonomous system design often relied on rule-based algorithms and classical control theory. However, the complexity of real-world scenarios necessitates more sophisticated approaches that can handle <span class="highlight">uncertainty, noise, and dynamic conditions</span>.</p>
+                    
+                    <p>This work contributes to the field by providing a systematic evaluation of different neural architectures and their suitability for various autonomous system applications.</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>2. Methodology</h3>
+                    <p>Our research methodology encompasses both theoretical analysis and practical implementation of various neural network architectures. We evaluate performance across multiple metrics including <span class="highlight">computational efficiency, accuracy, and real-time performance</span>.</p>
+                    
+                    <p>The experimental setup involves simulation environments that mimic real-world conditions, allowing us to test the robustness and reliability of different architectural approaches under controlled yet realistic scenarios.</p>
+                    
+                    <p>Key evaluation criteria include latency, throughput, energy consumption, and decision accuracy across diverse operational conditions.</p>
+                </div>
+
+                <div class="content-section">
+                    <h3>3. Results and Analysis</h3>
+                    <p>Our findings demonstrate significant improvements in performance when using <span class="highlight">hybrid neural architectures</span> that combine convolutional layers for spatial feature extraction with recurrent components for temporal pattern recognition.</p>
+                    
+                    <p>The integration of attention mechanisms further enhances the system's ability to focus on relevant information, leading to more robust decision-making in complex scenarios. Performance improvements of up to 34% were observed in dynamic environments.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Feed - Right Column -->
+        <div class="activity-feed">
+            <div class="feed-header">
+                <h2 class="feed-title">Activity Feed</h2>
+                <p class="feed-subtitle">Processing Updates</p>
+            </div>
+            
+            <div class="activity-item processing" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">2 sec ago</div>
+                <div class="activity-title">Semantic Analysis</div>
+                <div class="activity-description">Processing section 3 concepts...</div>
+            </div>
+            
+            <div class="activity-item completed" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">18 sec ago</div>
+                <div class="activity-title">Entity Recognition</div>
+                <div class="activity-description">Identified 47 technical terms</div>
+            </div>
+            
+            <div class="activity-item completed" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">45 sec ago</div>
+                <div class="activity-title">Structure Analysis</div>
+                <div class="activity-description">15 sections identified</div>
+            </div>
+            
+            <div class="activity-item completed" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">1 min ago</div>
+                <div class="activity-title">Text Extraction</div>
+                <div class="activity-description">12 pages processed</div>
+            </div>
+            
+            <div class="activity-item completed" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">2 min ago</div>
+                <div class="activity-title">Document Upload</div>
+                <div class="activity-description">Neural_Networks_Paper.pdf</div>
+            </div>
+            
+            <div class="activity-item completed" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">2 min ago</div>
+                <div class="activity-title">Queue Processing</div>
+                <div class="activity-description">Started - Position #1</div>
+            </div>
+            
+            <div class="activity-item completed" tabindex="0">
+                <div class="activity-indicator"></div>
+                <div class="activity-time">3 min ago</div>
+                <div class="activity-title">File Validation</div>
+                <div class="activity-description">Format verified</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Button -->
+    <button class="upload-button" title="Upload New Document" tabindex="0">
+        <span>+</span>
+    </button>
+
+    <script>
+        // Progress simulation
+        function updateProgress() {
+            const activeStage = document.querySelector('.pipeline-stage.active');
+            if (!activeStage) return;
+            
+            const progressBar = activeStage.querySelector('.progress-fill');
+            const currentWidth = parseInt(progressBar.style.width) || 0;
+            
+            if (currentWidth < 100) {
+                const increment = Math.random() * 5 + 1;
+                const newWidth = Math.min(currentWidth + increment, 100);
+                progressBar.style.width = newWidth + '%';
+                
+                if (newWidth >= 100) {
+                    setTimeout(() => {
+                        activeStage.classList.remove('active');
+                        activeStage.classList.add('completed');
+                        
+                        const nextStage = activeStage.nextElementSibling;
+                        if (nextStage && nextStage.classList.contains('pipeline-stage')) {
+                            nextStage.classList.add('active');
+                            nextStage.querySelector('.progress-fill').style.width = '5%';
+                        }
+                    }, 300);
+                }
+            }
+        }
+
+        // Add activity updates
+        function addActivity() {
+            const activities = [
+                { title: 'Concept Mapping', description: 'Relationship analysis complete' },
+                { title: 'Reference Extraction', description: 'Bibliography processed' },
+                { title: 'Citation Analysis', description: 'Network established' },
+                { title: 'Knowledge Integration', description: 'Graph updated' }
+            ];
+            
+            const feed = document.querySelector('.activity-feed');
+            const firstActivity = feed.querySelector('.activity-item');
+            
+            if (firstActivity) {
+                const activity = activities[Math.floor(Math.random() * activities.length)];
+                const newItem = document.createElement('div');
+                newItem.className = 'activity-item processing';
+                newItem.tabIndex = 0;
+                newItem.innerHTML = `
+                    <div class="activity-indicator"></div>
+                    <div class="activity-time">just now</div>
+                    <div class="activity-title">${activity.title}</div>
+                    <div class="activity-description">${activity.description}</div>
+                `;
+                
+                firstActivity.parentNode.insertBefore(newItem, firstActivity);
+                
+                // Mark as completed after delay
+                setTimeout(() => {
+                    newItem.classList.remove('processing');
+                    newItem.classList.add('completed');
+                }, 4000);
+            }
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update progress every 3 seconds
+            setInterval(updateProgress, 3000);
+            
+            // Add new activities every 10 seconds
+            setInterval(addActivity, 10000);
+            
+            // Upload button functionality
+            document.querySelector('.upload-button').addEventListener('click', function() {
+                alert('Upload functionality would be implemented here');
+            });
+            
+            // Keyboard navigation
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    if (e.target.classList.contains('pipeline-stage') || 
+                        e.target.classList.contains('activity-item')) {
+                        e.target.click();
+                        e.preventDefault();
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>

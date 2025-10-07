@@ -1,0 +1,101 @@
+# Synapse Optimized Text Processing Requirements
+# Based on 2024 ML/NLP Expert Analysis
+
+# Core FastAPI framework
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+gunicorn==21.2.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Database drivers and ORMs
+asyncpg==0.29.0
+sqlalchemy[asyncio]==2.0.23
+alembic==1.13.1
+sqlite-vss==0.1.2  # SQLite vector similarity search
+redis[hiredis]==5.0.1
+
+# Text Extraction - Optimized Stack
+PyMuPDF==1.23.26  # Primary: Fast PDF processing with OCR
+python-magic==0.4.27  # File type detection
+python-docx==1.1.0  # DOCX support
+unstructured[all]==0.11.8  # Multi-format fallback
+ebooklib==0.18  # EPUB support
+markdownify==0.11.6  # HTML to markdown
+
+# NLP Processing - 2024 Optimized
+spacy==3.7.4  # Primary NLP engine
+spacy-transformers==1.3.5  # Transformer integration
+transformers==4.36.2  # Hugging Face transformers
+torch==2.1.1  # PyTorch backend
+sentence-transformers==2.2.2  # Optimized embeddings
+
+# Vector Databases - Performance Optimized
+faiss-cpu==1.7.4  # Primary: High-performance similarity search
+# faiss-gpu==1.7.4  # Uncomment for GPU acceleration
+chromadb==0.4.18  # Development/testing alternative
+
+# Knowledge Graph - Hybrid Approach
+networkx==3.2.1  # Primary: Graph analysis and construction
+neo4j==5.15.0  # Production scaling option
+pyvis==0.3.2  # Graph visualization
+
+# Processing and Utilities
+python-multipart==0.0.6
+aiofiles==23.2.1
+beautifulsoup4==4.12.2
+trafilatura==1.6.4  # Web content extraction
+
+# Async and Concurrency
+asyncio-throttle==1.0.2  # Rate limiting
+aioredis==2.0.1  # Async Redis client
+
+# Monitoring and Performance
+prometheus-client==0.19.0
+structlog==23.2.0
+psutil==5.9.6  # System monitoring
+memory-profiler==0.61.0  # Memory usage tracking
+
+# Caching and Session Management
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Development and Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-benchmark==4.0.0  # Performance testing
+httpx==0.25.2
+factory-boy==3.3.0
+
+# Code Quality
+black==23.11.0
+isort==5.12.0
+flake8==6.1.0
+mypy==1.7.1
+
+# Configuration and CLI
+python-dotenv==1.0.0
+click==8.1.7
+rich==13.7.0
+typer==0.9.0
+
+# Specific 2024 ML Models (installed via transformers/spacy)
+# These are model identifiers, not pip packages:
+# - microsoft/layoutlmv3-base (Document layout understanding)
+# - sentence-transformers/all-MiniLM-L6-v2 (Lightweight embeddings) 
+# - allenai/longformer-base-4096 (Long document processing)
+# - google/flan-t5-small (Text summarization)
+
+# spaCy models (install separately):
+# python -m spacy download en_core_web_sm
+# python -m spacy download en_core_web_lg  # For better accuracy
+
+# Optional GPU Acceleration
+# Install CUDA-enabled versions for 3-5x speedup:
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+# pip install faiss-gpu
+
+# Production Deployment
+supervisor==4.2.5  # Process management
+nginx==1.18.0  # Reverse proxy (system package)
+certbot==2.7.4  # SSL certificates

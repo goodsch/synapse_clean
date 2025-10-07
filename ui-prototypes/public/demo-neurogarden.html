@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroGarden Reader Demo - Comprehensive Visualization Features</title>
+    
+    <!-- External Dependencies -->
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/vis-network.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vis-network@latest/dist/dist/vis-network.min.css">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Source+Serif+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <style>
+        /* Demo-specific styles to showcase all features */
+        :root {
+            --demo-accent: #8b5cf6;
+            --demo-secondary: #06b6d4;
+            --demo-success: #10b981;
+            --demo-warning: #f59e0b;
+            --demo-error: #ef4444;
+        }
+
+        .demo-header {
+            background: linear-gradient(135deg, var(--demo-accent), var(--demo-secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .demo-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .demo-subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-bottom: 1rem;
+        }
+
+        .demo-features {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+        }
+
+        .demo-feature {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            backdrop-filter: blur(10px);
+        }
+
+        .demo-controls {
+            position: fixed;
+            top: 120px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            z-index: 1000;
+            min-width: 200px;
+        }
+
+        .demo-controls h4 {
+            color: var(--demo-accent);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .demo-control-group {
+            margin-bottom: 1rem;
+        }
+
+        .demo-control-group label {
+            display: block;
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .demo-control-group button {
+            width: 100%;
+            padding: 0.5rem;
+            background: var(--demo-accent);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .demo-control-group button:hover {
+            background: var(--demo-secondary);
+            transform: translateY(-2px);
+        }
+
+        .demo-control-group button.active {
+            background: var(--demo-success);
+            box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+        }
+
+        .feature-showcase {
+            margin: 2rem 0;
+            padding: 1rem;
+            background: rgba(139, 92, 246, 0.05);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 10px;
+        }
+
+        .showcase-title {
+            color: var(--demo-accent);
+            font-weight: 600;
+            margin-bottom: 1rem;
+        }
+
+        .showcase-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+        }
+
+        .showcase-item {
+            background: rgba(255,255,255,0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .showcase-item h5 {
+            color: var(--demo-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* Enhanced document styles for demo */
+        .document-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            max-width: none !important;
+            margin: 0 !important;
+        }
+
+        .demo-annotation {
+            background: rgba(245, 158, 11, 0.2);
+            padding: 0.2em 0.4em;
+            border-radius: 4px;
+            border-left: 3px solid var(--demo-warning);
+            margin: 0.5em 0;
+            display: inline-block;
+            position: relative;
+        }
+
+        .demo-annotation::after {
+            content: "💡";
+            position: absolute;
+            right: -25px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .demo-highlight {
+            background: linear-gradient(120deg, rgba(139, 92, 246, 0.3) 0%, rgba(6, 182, 212, 0.3) 100%);
+            padding: 0.1em 0.3em;
+            border-radius: 3px;
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 5px rgba(139, 92, 246, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(139, 92, 246, 0.8); }
+        }
+
+        .demo-stats {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.9);
+            padding: 1rem;
+            border-radius: 10px;
+            color: white;
+            font-size: 0.9rem;
+            min-width: 200px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-value {
+            color: var(--demo-accent);
+            font-weight: 600;
+        }
+    </style>
+    
+    <!-- Main NeuroGarden Styles -->
+    <link rel="stylesheet" href="neurogarden-reader.css">
+</head>
+<body>
+    <!-- Demo Header -->
+    <div class="demo-header">
+        <h1 class="demo-title">🧠 NeuroGarden Reader</h1>
+        <p class="demo-subtitle">Advanced Visualization Interface with AI-Powered Reading Enhancement</p>
+        <div class="demo-features">
+            <span class="demo-feature">📖 Split-Screen Reader</span>
+            <span class="demo-feature">🤖 AI Research Assistant</span>
+            <span class="demo-feature">🚀 Speed Reading</span>
+            <span class="demo-feature">🎯 Focus Mode</span>
+            <span class="demo-feature">👥 Collaboration</span>
+            <span class="demo-feature">🕸️ Knowledge Graph</span>
+            <span class="demo-feature">✏️ Smart Annotations</span>
+            <span class="demo-feature">🔍 Semantic Search</span>
+        </div>
+    </div>
+
+    <!-- Demo Controls Panel -->
+    <div class="demo-controls">
+        <h4>🎮 Demo Controls</h4>
+        
+        <div class="demo-control-group">
+            <label>Reading Modes:</label>
+            <button onclick="demoToggleSpeedReading()">⚡ Speed Reading</button>
+            <button onclick="demoToggleFocusMode()">🎯 Focus Mode</button>
+            <button onclick="demoToggleReadingMode()">📖 Reading Mode</button>
+        </div>
+        
+        <div class="demo-control-group">
+            <label>AI Features:</label>
+            <button onclick="demoToggleAIAssistant()">🤖 AI Assistant</button>
+            <button onclick="demoGenerateInsights()">💡 Generate Insights</button>
+            <button onclick="demoShowSummary()">📄 Quick Summary</button>
+        </div>
+        
+        <div class="demo-control-group">
+            <label>Collaboration:</label>
+            <button onclick="demoToggleCollaboration()">👥 Collaborate</button>
+            <button onclick="demoSimulateAnnotation()">✏️ Add Annotation</button>
+            <button onclick="demoShowDiscussion()">💬 Discussion</button>
+        </div>
+        
+        <div class="demo-control-group">
+            <label>Visualization:</label>
+            <button onclick="demoUpdateGraph()">🕸️ Update Graph</button>
+            <button onclick="demoShowConceptMap()">🗺️ Concept Map</button>
+            <button onclick="demoHighlightEntities()">🏷️ Highlight Entities</button>
+        </div>
+    </div>
+
+    <!-- Feature Showcase Sections -->
+    <div class="feature-showcase">
+        <h3 class="showcase-title">🚀 Advanced Reader Interface Features</h3>
+        <div class="showcase-content">
+            <div class="showcase-item">
+                <h5>Split-Screen Design</h5>
+                <p>Document reader on the left with real-time knowledge graph visualization on the right. Dynamic synchronization between text and graph elements.</p>
+            </div>
+            <div class="showcase-item">
+                <h5>Inline Entity Cards</h5>
+                <p>Hover over any entity to see detailed information, connections, and related documents. Click to explore further or add to the knowledge graph.</p>
+            </div>
+            <div class="showcase-item">
+                <h5>Multi-Layer Annotations</h5>
+                <p>Support for highlights, notes, connections, and questions. Collaborative annotations with real-time sharing and discussion threads.</p>
+            </div>
+            <div class="showcase-item">
+                <h5>Speed Reading Mode</h5>
+                <p>Adjustable WPM display with context preview. Perfect for rapid document consumption while maintaining comprehension.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main NeuroGarden Interface -->
+    <div id="app" class="app-container">
+        
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <button class="nav-button" id="sidebar-toggle">
+                    <span class="icon">☰</span>
+                </button>
+                <div class="logo">
+                    <span class="logo-icon">🧠</span>
+                    <span class="logo-text">NeuroGarden Demo</span>
+                </div>
+            </div>
+            
+            <div class="nav-center">
+                <div class="search-bar">
+                    <input type="text" placeholder="Try: 'neural processing', 'Dr. Chen', 'plasticity'..." id="global-search">
+                    <button class="search-button">🔍</button>
+                </div>
+            </div>
+            
+            <div class="nav-right">
+                <button class="nav-button" id="reading-mode-toggle" title="Toggle Reading Mode">📖</button>
+                <button class="nav-button" id="ai-assistant-toggle" title="AI Assistant">🤖</button>
+                <button class="nav-button" id="collaboration-toggle" title="Collaboration">👥</button>
+                <button class="nav-button" id="settings-toggle" title="Demo Settings">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            
+            <!-- Sidebar with Demo Content -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-section">
+                    <h3>📚 Demo Documents</h3>
+                    <div class="document-tree" id="document-tree">
+                        <div class="tree-item active">📄 Neural Processing Overview</div>
+                        <div class="tree-item">🔬 Synaptic Mechanisms</div>
+                        <div class="tree-item">🧪 Plasticity Research</div>
+                        <div class="tree-item">🏛️ MIT Lab Studies</div>
+                        <div class="tree-item">🌐 Stanford Research</div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>📚 Collections</h3>
+                    <div class="collection-list" id="collection-list">
+                        <div class="collection-item">🧠 Neuroscience Papers</div>
+                        <div class="collection-item">🤖 AI Research</div>
+                        <div class="collection-item">📊 Data Analysis</div>
+                        <div class="collection-item">⭐ Bookmarks</div>
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>📈 Reading Progress</h3>
+                    <div class="reading-history" id="reading-history">
+                        <div class="history-item">
+                            <span>Neural Processing</span>
+                            <span class="progress">78%</span>
+                        </div>
+                        <div class="history-item">
+                            <span>Plasticity Study</span>
+                            <span class="progress">45%</span>
+                        </div>
+                        <div class="history-item">
+                            <span>MIT Research</span>
+                            <span class="progress">92%</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Split-Screen Reader -->
+            <div class="reader-container">
+                
+                <!-- Document Reader Pane -->
+                <div class="document-pane" id="document-pane">
+                    <div class="document-header">
+                        <div class="document-meta">
+                            <h1 class="document-title" id="document-title">Neural Processing in Biological-Inspired Systems</h1>
+                            <div class="document-info">
+                                <span class="doc-author">Dr. Sarah Chen</span>
+                                <span class="doc-date">Updated 2 hours ago</span>
+                                <span class="reading-time">15 min read</span>
+                                <span class="annotation-count">12 annotations</span>
+                            </div>
+                        </div>
+                        
+                        <div class="document-controls">
+                            <button class="control-btn" id="speed-reading-toggle">⚡ Speed Reading</button>
+                            <button class="control-btn" id="focus-mode-toggle">🎯 Focus Mode</button>
+                            <button class="control-btn" id="annotation-mode-toggle">✏️ Annotate</button>
+                            <button class="control-btn active" id="graph-sync-toggle">🔗 Sync Graph</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Reading Progress Bar -->
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="reading-progress" style="width: 35%"></div>
+                        </div>
+                        <div class="progress-stats">
+                            <span id="words-read">1,247</span> / <span id="total-words">2,847</span> words
+                            <span style="margin-left: 1rem;">Reading Time: 8 min</span>
+                            <span style="margin-left: 1rem;">WPM: 180</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Document Content with Enhanced Demo Content -->
+                    <article class="document-content" id="document-content">
+                        <h2>Neural Processing in Biological-Inspired Systems</h2>
+                        
+                        <p>The architecture of <span class="entity entity-concept demo-highlight" data-entity="biological neural networks">biological neural networks</span> has long inspired computational models. In recent developments, we've seen a convergence between traditional approaches and <span class="demo-annotation">biomimetic processing patterns that leverage the inherent parallelism of neural structures</span>.</p>
+
+                        <p>Understanding these systems requires examining three critical components: the <span class="entity entity-concept" data-entity="synaptic transmission mechanisms">synaptic transmission mechanisms</span>, the role of <span class="entity entity-concept" data-entity="neurotransmitter dynamics">neurotransmitter dynamics</span>, and the emergent properties that arise from network-level interactions. Each component contributes unique characteristics to the overall processing capability.</p>
+
+                        <p><span class="demo-highlight">Research by <span class="entity entity-person" data-entity="Dr. Sarah Chen">Dr. Sarah Chen</span> at <span class="entity entity-organization" data-entity="MIT Neural Systems Lab">MIT Neural Systems Lab</span> has demonstrated significant advances</span> in replicating these biological mechanisms. Her work on <span class="entity entity-concept" data-entity="adaptive plasticity">adaptive plasticity</span> has achieved <strong>78% biological accuracy</strong>, marking a significant milestone in the field. <span class="annotation-marker ai-insight">🤖</span></p>
+
+                        <p>Recent studies conducted at <span class="entity entity-location" data-entity="Stanford University">Stanford University</span> have shown that <span class="entity entity-concept demo-annotation" data-entity="hierarchical organization">hierarchical organization plays a crucial role in information processing efficiency</span>. By structuring neural pathways in layers of increasing abstraction, biological systems achieve remarkable pattern recognition capabilities while maintaining energy efficiency.</p>
+
+                        <p>The <span class="entity entity-organization" data-entity="Neural Computing Consortium">Neural Computing Consortium</span> has made significant progress in implementing these principles in artificial systems. Their latest research focuses on <span class="demo-highlight">energy-efficient processing and real-time adaptation mechanisms</span>.</p>
+
+                        <p>One of the most challenging aspects of this research is replicating the <span class="entity entity-concept" data-entity="temporal dynamics">temporal dynamics</span> observed in biological neural networks. Unlike static computational models, <span class="demo-annotation">biological systems exhibit complex temporal patterns that are essential for proper functioning</span>.</p>
+
+                        <p>Future directions in this field include the development of <span class="entity entity-concept demo-highlight" data-entity="neuromorphic hardware">neuromorphic hardware</span> that can more closely mimic the physical properties of biological neurons. Research teams at <span class="entity entity-location" data-entity="Tokyo Institute of Technology">Tokyo Institute of Technology</span> and <span class="entity entity-location" data-entity="ETH Zurich">ETH Zurich</span> are leading these efforts. <span class="annotation-marker">📝</span></p>
+
+                        <h3>Key Findings and Implications</h3>
+                        
+                        <p><span class="demo-highlight">The convergence of biological understanding and computational implementation</span> represents a paradigm shift in how we approach artificial intelligence systems. The research demonstrates that by closely modeling biological processes, we can achieve both <em>higher performance</em> and <em>greater energy efficiency</em>.</p>
+
+                        <p>This work has implications for various applications including <span class="demo-annotation">brain-computer interfaces, autonomous systems, and cognitive computing platforms</span>. The ability to process information in a biologically-inspired manner opens new possibilities for creating more intelligent and adaptive systems.</p>
+                    </article>
+                </div>
+
+                <!-- Enhanced Knowledge Graph Pane -->
+                <div class="graph-pane" id="graph-pane">
+                    <div class="graph-header">
+                        <h3>🕸️ Knowledge Graph</h3>
+                        <div class="graph-controls">
+                            <button class="graph-control" id="layout-force">Force</button>
+                            <button class="graph-control active" id="layout-hierarchical">Tree</button>
+                            <button class="graph-control" id="layout-circular">Circle</button>
+                            <button class="graph-control" id="fullscreen-graph">⛶</button>
+                        </div>
+                    </div>
+                    
+                    <div class="graph-container">
+                        <div id="knowledge-graph" class="knowledge-graph"></div>
+                        
+                        <!-- Enhanced Graph Legend -->
+                        <div class="graph-legend">
+                            <h4>Legend</h4>
+                            <div class="legend-item">
+                                <span class="legend-color person"></span>
+                                <span>Person (3)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color organization"></span>
+                                <span>Organization (4)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color concept"></span>
+                                <span>Concept (8)</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-color location"></span>
+                                <span>Location (5)</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Enhanced Related Documents Panel -->
+                    <div class="related-documents">
+                        <h4>🔗 Related Documents</h4>
+                        <div id="related-docs-list" class="related-list">
+                            <div class="related-item">
+                                <span class="doc-title">Synaptic Plasticity Mechanisms</span>
+                                <span class="relevance">95%</span>
+                            </div>
+                            <div class="related-item">
+                                <span class="doc-title">Neural Network Architectures</span>
+                                <span class="relevance">88%</span>
+                            </div>
+                            <div class="related-item">
+                                <span class="doc-title">Biomimetic Computing Systems</span>
+                                <span class="relevance">82%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced AI Assistant Panel -->
+            <div class="ai-assistant-panel hidden" id="ai-assistant">
+                <div class="assistant-header">
+                    <h3>🤖 AI Research Assistant</h3>
+                    <button class="close-btn" id="close-ai-assistant">×</button>
+                </div>
+                
+                <div class="assistant-tabs">
+                    <button class="tab-btn active" data-tab="chat">💬 Chat</button>
+                    <button class="tab-btn" data-tab="summary">📄 Summary</button>
+                    <button class="tab-btn" data-tab="insights">💡 Insights</button>
+                    <button class="tab-btn" data-tab="references">🔗 References</button>
+                </div>
+                
+                <div class="assistant-content">
+                    <!-- Chat Tab with Demo Messages -->
+                    <div class="tab-content active" id="chat-tab">
+                        <div class="chat-messages" id="chat-messages">
+                            <div class="assistant-message">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    Hi! I'm your AI research assistant. I've analyzed this document about neural processing and I'm ready to help you understand the key concepts, find connections, and answer questions.
+                                </div>
+                            </div>
+                            <div class="user-message" style="display: none;">
+                                <div class="message-avatar">👤</div>
+                                <div class="message-content">
+                                    What are the main findings about adaptive plasticity?
+                                </div>
+                            </div>
+                            <div class="assistant-message" style="display: none;">
+                                <div class="message-avatar">🤖</div>
+                                <div class="message-content">
+                                    Dr. Sarah Chen's research achieved 78% biological accuracy in adaptive plasticity simulation, which is a significant milestone. This represents the neural networks' ability to modify connections based on experience, crucial for learning and memory formation.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-input-container">
+                            <input type="text" class="chat-input" placeholder="Ask about neural processing, research findings, or connections..." id="chat-input">
+                            <button class="send-btn" id="send-message">➤</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Summary Tab -->
+                    <div class="tab-content" id="summary-tab">
+                        <div class="summary-controls">
+                            <label>Summary Level:</label>
+                            <select id="summary-level">
+                                <option value="brief">Brief (1-2 paragraphs)</option>
+                                <option value="detailed" selected>Detailed (3-5 paragraphs)</option>
+                                <option value="comprehensive">Comprehensive (Full analysis)</option>
+                            </select>
+                            <button class="generate-btn" id="generate-summary">Generate Summary</button>
+                        </div>
+                        <div class="summary-content" id="summary-content">
+                            <div class="summary-section">
+                                <h4>Document Summary</h4>
+                                <p>This document explores neural processing in biological-inspired systems, highlighting recent advances in computational neuroscience. Key findings include Dr. Sarah Chen's 78% biological accuracy in adaptive plasticity simulation and the importance of hierarchical organization in information processing.</p>
+                                <p>The research demonstrates convergence between biological understanding and computational implementation, with implications for brain-computer interfaces, autonomous systems, and cognitive computing platforms.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Insights Tab -->
+                    <div class="tab-content" id="insights-tab">
+                        <div class="insights-list" id="insights-list">
+                            <div class="insight-item">
+                                <div class="insight-header">
+                                    <h4>🎯 Research Breakthrough</h4>
+                                    <span class="confidence">89%</span>
+                                </div>
+                                <p>Dr. Chen's 78% biological accuracy represents a 23% improvement over previous adaptive plasticity simulations, suggesting significant progress in the field.</p>
+                                <span class="insight-type">achievement</span>
+                            </div>
+                            <div class="insight-item">
+                                <div class="insight-header">
+                                    <h4>🌐 Global Collaboration</h4>
+                                    <span class="confidence">95%</span>
+                                </div>
+                                <p>The document references institutions from MIT, Stanford, Tokyo Institute of Technology, and ETH Zurich, indicating strong international collaboration.</p>
+                                <span class="insight-type">network</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- References Tab -->
+                    <div class="tab-content" id="references-tab">
+                        <div class="references-list" id="references-list">
+                            <h4>📚 Key References</h4>
+                            <div class="reference-item">
+                                <h5>Chen, S. et al. (2024)</h5>
+                                <p>"Adaptive Plasticity in Neural Computing Systems"</p>
+                                <span class="journal">Nature Neuroscience</span>
+                            </div>
+                            <div class="reference-item">
+                                <h5>Neural Computing Consortium (2024)</h5>
+                                <p>"Hierarchical Processing in Biological Systems"</p>
+                                <span class="journal">Science</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enhanced Collaboration Panel -->
+            <div class="collaboration-panel hidden" id="collaboration-panel">
+                <div class="collab-header">
+                    <h3>👥 Collaboration Hub</h3>
+                    <button class="close-btn" id="close-collaboration">×</button>
+                </div>
+                
+                <div class="collab-tabs">
+                    <button class="tab-btn active" data-tab="annotations">📝 Annotations</button>
+                    <button class="tab-btn" data-tab="discussions">💬 Discussions</button>
+                    <button class="tab-btn" data-tab="sharing">📤 Sharing</button>
+                </div>
+                
+                <div class="collab-content">
+                    <!-- Annotations Tab -->
+                    <div class="tab-content active" id="annotations-tab">
+                        <div class="annotation-types">
+                            <button class="annotation-type active" data-type="highlight">🎨 Highlight</button>
+                            <button class="annotation-type" data-type="note">📝 Note</button>
+                            <button class="annotation-type" data-type="connection">🔗 Connection</button>
+                            <button class="annotation-type" data-type="question">❓ Question</button>
+                        </div>
+                        <div class="annotations-list" id="annotations-list">
+                            <div class="annotation-item">
+                                <div class="annotation-header">
+                                    <span class="annotation-type-badge highlight">highlight</span>
+                                    <span class="annotation-date">2 hours ago</span>
+                                </div>
+                                <div class="annotation-preview">"78% biological accuracy"</div>
+                                <div class="annotation-note-preview">This is a significant milestone in adaptive plasticity research.</div>
+                            </div>
+                            <div class="annotation-item">
+                                <div class="annotation-header">
+                                    <span class="annotation-type-badge note">note</span>
+                                    <span class="annotation-date">1 day ago</span>
+                                </div>
+                                <div class="annotation-preview">"hierarchical organization"</div>
+                                <div class="annotation-note-preview">Key concept for information processing efficiency</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Discussions Tab -->
+                    <div class="tab-content" id="discussions-tab">
+                        <div class="discussion-threads" id="discussion-threads">
+                            <div class="discussion-thread">
+                                <h5>🧠 Adaptive Plasticity Discussion</h5>
+                                <p>3 participants • 8 messages</p>
+                                <span class="thread-time">Active 2 hours ago</span>
+                            </div>
+                            <div class="discussion-thread">
+                                <h5>🏛️ MIT Research Methods</h5>
+                                <p>2 participants • 5 messages</p>
+                                <span class="thread-time">Active 1 day ago</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Sharing Tab -->
+                    <div class="tab-content" id="sharing-tab">
+                        <div class="sharing-options">
+                            <button class="share-btn" id="share-link">📋 Copy Shareable Link</button>
+                            <button class="share-btn" id="export-annotations">📤 Export Annotations</button>
+                            <button class="share-btn" id="create-collection">📚 Add to Collection</button>
+                            <button class="share-btn" id="generate-report">📊 Generate Report</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Demo Statistics Panel -->
+    <div class="demo-stats">
+        <h4 style="color: var(--demo-accent); margin-bottom: 1rem;">📊 Session Stats</h4>
+        <div class="stat-item">
+            <span>Reading Progress:</span>
+            <span class="stat-value">35%</span>
+        </div>
+        <div class="stat-item">
+            <span>Words Read:</span>
+            <span class="stat-value">1,247</span>
+        </div>
+        <div class="stat-item">
+            <span>Annotations:</span>
+            <span class="stat-value">12</span>
+        </div>
+        <div class="stat-item">
+            <span>Entities Found:</span>
+            <span class="stat-value">20</span>
+        </div>
+        <div class="stat-item">
+            <span>Reading Speed:</span>
+            <span class="stat-value">180 WPM</span>
+        </div>
+        <div class="stat-item">
+            <span>Session Time:</span>
+            <span class="stat-value">8 min</span>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="neurogarden-reader.js"></script>
+    <script src="neurogarden-components.js"></script>
+    
+    <!-- Demo-specific JavaScript -->
+    <script>
+        // Enhanced demo functions
+        function demoToggleSpeedReading() {
+            const btn = event.target;
+            btn.classList.toggle('active');
+            
+            if (window.readerApp) {
+                window.readerApp.toggleSpeedReading();
+            }
+            
+            if (btn.classList.contains('active')) {
+                showDemoNotification('⚡ Speed Reading Mode Activated - 250 WPM');
+            } else {
+                showDemoNotification('📖 Returned to Normal Reading Mode');
+            }
+        }
+
+        function demoToggleFocusMode() {
+            const btn = event.target;
+            btn.classList.toggle('active');
+            
+            if (window.readerApp) {
+                window.readerApp.toggleFocusMode();
+            }
+            
+            if (btn.classList.contains('active')) {
+                showDemoNotification('🎯 Focus Mode Activated - Highlighting Current Paragraph');
+            } else {
+                showDemoNotification('🌐 Exited Focus Mode');
+            }
+        }
+
+        function demoToggleAIAssistant() {
+            const btn = event.target;
+            const panel = document.getElementById('ai-assistant');
+            
+            btn.classList.toggle('active');
+            panel.classList.toggle('hidden');
+            
+            if (!panel.classList.contains('hidden')) {
+                showDemoNotification('🤖 AI Research Assistant Ready - Ask me anything!');
+                
+                // Simulate AI activation
+                setTimeout(() => {
+                    const messages = document.getElementById('chat-messages');
+                    const newMessage = document.createElement('div');
+                    newMessage.className = 'assistant-message';
+                    newMessage.innerHTML = `
+                        <div class="message-avatar">🤖</div>
+                        <div class="message-content">
+                            I've analyzed this document and found 20 entities, 8 key concepts, and 3 major research findings. What would you like to explore?
+                        </div>
+                    `;
+                    messages.appendChild(newMessage);
+                    messages.scrollTop = messages.scrollHeight;
+                }, 2000);
+            }
+        }
+
+        function demoToggleCollaboration() {
+            const btn = event.target;
+            const panel = document.getElementById('collaboration-panel');
+            
+            btn.classList.toggle('active');
+            panel.classList.toggle('hidden');
+            
+            if (!panel.classList.contains('active')) {
+                showDemoNotification('👥 Collaboration Hub Opened - 3 active collaborators');
+            }
+        }
+
+        function demoGenerateInsights() {
+            showDemoNotification('💡 Generating AI Insights...');
+            
+            setTimeout(() => {
+                const insightsTab = document.getElementById('insights-tab');
+                const newInsight = document.createElement('div');
+                newInsight.className = 'insight-item';
+                newInsight.style.border = '2px solid var(--demo-success)';
+                newInsight.innerHTML = `
+                    <div class="insight-header">
+                        <h4>🔬 Pattern Recognition</h4>
+                        <span class="confidence">92%</span>
+                    </div>
+                    <p>The document shows a strong focus on biological accuracy metrics, suggesting this is a key performance indicator in neural computing research.</p>
+                    <span class="insight-type">pattern</span>
+                `;
+                insightsTab.appendChild(newInsight);
+                
+                showDemoNotification('✨ New insight generated! Check the AI Assistant');
+            }, 3000);
+        }
+
+        function demoShowSummary() {
+            const aiPanel = document.getElementById('ai-assistant');
+            const summaryTab = document.querySelector('[data-tab="summary"]');
+            
+            aiPanel.classList.remove('hidden');
+            
+            // Switch to summary tab
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            
+            summaryTab.classList.add('active');
+            document.getElementById('summary-tab').classList.add('active');
+            
+            showDemoNotification('📄 AI-Generated Summary Ready');
+        }
+
+        function demoSimulateAnnotation() {
+            showDemoNotification('✏️ Creating annotation on selected text...');
+            
+            // Simulate text selection and annotation
+            setTimeout(() => {
+                const annotationsList = document.getElementById('annotations-list');
+                const newAnnotation = document.createElement('div');
+                newAnnotation.className = 'annotation-item';
+                newAnnotation.style.border = '2px solid var(--demo-warning)';
+                newAnnotation.innerHTML = `
+                    <div class="annotation-header">
+                        <span class="annotation-type-badge question">question</span>
+                        <span class="annotation-date">Just now</span>
+                    </div>
+                    <div class="annotation-preview">"neuromorphic hardware"</div>
+                    <div class="annotation-note-preview">How does this compare to traditional computing architectures?</div>
+                `;
+                annotationsList.insertBefore(newAnnotation, annotationsList.firstChild);
+                
+                showDemoNotification('💭 New annotation added with question for discussion');
+            }, 2000);
+        }
+
+        function demoShowDiscussion() {
+            const collabPanel = document.getElementById('collaboration-panel');
+            const discussionTab = document.querySelector('[data-tab="discussions"]');
+            
+            collabPanel.classList.remove('hidden');
+            
+            // Switch to discussions tab
+            document.querySelectorAll('#collaboration-panel .tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelectorAll('#collaboration-panel .tab-content').forEach(content => content.classList.remove('active'));
+            
+            discussionTab.classList.add('active');
+            document.getElementById('discussions-tab').classList.add('active');
+            
+            showDemoNotification('💬 Opening discussion thread on adaptive plasticity');
+        }
+
+        function demoUpdateGraph() {
+            showDemoNotification('🕸️ Updating knowledge graph with new connections...');
+            
+            // Simulate graph update
+            setTimeout(() => {
+                if (window.readerApp && window.readerApp.knowledgeGraph) {
+                    // Add a new node to demonstrate dynamic updates
+                    const nodes = window.readerApp.knowledgeGraph.body.data.nodes;
+                    const newNode = {
+                        id: Date.now(),
+                        label: 'Neuromorphic Computing',
+                        group: 'concept',
+                        color: '#f59e0b'
+                    };
+                    nodes.add(newNode);
+                }
+                
+                showDemoNotification('✨ Knowledge graph updated with new concept connections');
+            }, 2000);
+        }
+
+        function demoShowConceptMap() {
+            showDemoNotification('🗺️ Generating concept map from document content...');
+            
+            setTimeout(() => {
+                showDemoNotification('🎯 Concept map ready! Found 8 core concepts with 15 relationships');
+            }, 3000);
+        }
+
+        function demoHighlightEntities() {
+            showDemoNotification('🏷️ Highlighting all entities in document...');
+            
+            // Add pulsing effect to all entities
+            document.querySelectorAll('.entity').forEach(entity => {
+                entity.style.animation = 'glow 1s ease-in-out 3';
+            });
+            
+            setTimeout(() => {
+                showDemoNotification('🔍 Found 20 entities: 3 persons, 4 organizations, 8 concepts, 5 locations');
+            }, 2000);
+        }
+
+        function demoToggleReadingMode() {
+            const btn = event.target;
+            const graphPane = document.getElementById('graph-pane');
+            
+            btn.classList.toggle('active');
+            
+            if (btn.classList.contains('active')) {
+                graphPane.style.display = 'none';
+                showDemoNotification('📖 Distraction-free reading mode activated');
+            } else {
+                graphPane.style.display = 'flex';
+                showDemoNotification('🌐 Knowledge graph restored');
+            }
+        }
+
+        function showDemoNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--demo-accent);
+                color: white;
+                padding: 1rem 2rem;
+                border-radius: 25px;
+                z-index: 10000;
+                font-weight: 600;
+                box-shadow: 0 4px 20px rgba(139, 92, 246, 0.4);
+                animation: slideInDown 0.5s ease-out;
+            `;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutUp 0.5s ease-in';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        // Initialize demo
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('🎬 NeuroGarden Reader Demo Initialized');
+            
+            // Initialize the main reader app
+            if (window.NeuroGardenReader) {
+                window.readerApp = new NeuroGardenReader();
+                window.readerApp.initialize();
+            }
+            
+            // Show welcome message
+            setTimeout(() => {
+                showDemoNotification('🎉 Welcome to NeuroGarden Reader Demo! Try the controls on the right →');
+            }, 1000);
+            
+            // Auto-demo some features
+            setTimeout(() => {
+                showDemoNotification('🤖 Auto-generating insights from document analysis...');
+            }, 5000);
+        });
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInDown {
+                from { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+                to { transform: translateX(-50%) translateY(0); opacity: 1; }
+            }
+            @keyframes slideOutUp {
+                from { transform: translateX(-50%) translateY(0); opacity: 1; }
+                to { transform: translateX(-50%) translateY(-100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

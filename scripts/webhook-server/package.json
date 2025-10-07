@@ -1,0 +1,20 @@
+{
+  "name": "slack-webhook-server",
+  "version": "1.0.0",
+  "description": "Slack webhook listener for approval workflows",
+  "main": "slack-webhook-server.js",
+  "scripts": {
+    "start": "node slack-webhook-server.js",
+    "dev": "nodemon slack-webhook-server.js"
+  },
+  "dependencies": {
+    "@slack/bolt": "^3.17.1",
+    "dotenv": "^16.4.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.3"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  }
+}
